@@ -1,0 +1,24 @@
+version: ">=3.9"
+
+services:
+  # Development mode
+  dev-frontend:
+    build:
+      context: ./grocer-buddy-app
+      dockerfile: ./Dockerfile
+    container_name: grocer-buddy-dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/grocer-buddy-app
+      - /grocer-buddy-app/node_modules
+    command: ["npm", "start"]
+
+  dev-backend:
+    build:
+      context: ./GrocerBuddyApi
+      dockerfile: ./Dockerfile
+    container_name: grocer-buddy-api-dev
+    ports:
+      - "4000:4000"
+    command: ["dotnet", "watch", "run", "--urls", "http://0.0.0.0:4000"]
