@@ -478,19 +478,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\thomv\\.nuget\\packages\\": {}
+    "C:\\Users\\bartv\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\thomv\\Documents\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+      "projectUniqueName": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
       "projectName": "GrocerBuddyApi",
-      "projectPath": "C:\\Users\\thomv\\Documents\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
-      "packagesPath": "C:\\Users\\thomv\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\thomv\\Documents\\GrocerBuddy\\GrocerBuddyApi\\obj\\",
+      "projectPath": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+      "packagesPath": "C:\\Users\\bartv\\.nuget\\packages\\",
+      "outputPath": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\thomv\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\bartv\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
