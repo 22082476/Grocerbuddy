@@ -22,7 +22,7 @@ stages:
     - bash: |
         # Extract the tag name
         VERSION="${Build.SourceBranch#refs/tags/}"
-
+        echo $VERSION
         # Decide if stable or pre-release
         if [[ "$VERSION" == *-pre* ]]; then
             TAG="pre_release"
@@ -50,7 +50,7 @@ stages:
         Dockerfile: GrocerBuddyApi/Dockerfile
         buildContext: GrocerBuddyApi
         tags: |
-          $(TAG)
+          $TAG
       displayName: "Build backend runtime image"
 
     - bash: |
@@ -64,5 +64,5 @@ stages:
         command: push
         repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
         tags: |
-          $(TAG)
+          $TAG
       displayName: "Push backend runtime image"
