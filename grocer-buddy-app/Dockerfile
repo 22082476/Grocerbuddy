@@ -1,13 +1,17 @@
-# ---- Base image ----
-FROM node:18-alpine AS base
+FROM node:18-alpine AS build
 
-WORKDIR .
-
-# Copy package.json and lock file first (for caching)
+WORKDIR /app
 COPY package*.json ./
-
 RUN npm install
-
 COPY . .
+RUN npm run build
 
-EXPOSE 3000
+FROM nginx:alpine
+
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY --from=build /app/build /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

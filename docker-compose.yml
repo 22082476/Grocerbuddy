@@ -8,7 +8,7 @@ services:
       dockerfile: ./Dockerfile
     container_name: grocer-buddy-dev
     ports:
-      - "3000:3000"
+      - "80:80"
     volumes:
       - .:/grocer-buddy-app
       - /grocer-buddy-app/node_modules
