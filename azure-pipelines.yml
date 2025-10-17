@@ -1,0 +1,63 @@
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+variables:
+  DOCKERHUB_NAMESPACE: thom03
+  BACKEND_IMAGE_NAME: grocerbuddy-backend
+  DOCKER_SERVICE_CONNECTION: DOCKERHUB
+
+stages:
+- stage: BuildAndPush
+  jobs:
+  - job: BuildTestPush
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+
+    - bash: |
+        if [[ "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
+          RAW="unstable-$(Build.BuildId)"
+        else
+          RAW="$(Build.SourceBranchName)"
+        fi
+        SAFE=$(echo "$RAW" | tr '[:upper:]' '[:lower:]' | sed 's#[^a-z0-9._-]#-#g' | cut -c1-128)
+        echo "##vso[task.setvariable variable=GIT_TAG]$SAFE"
+        echo "##vso[task.setvariable variable=BACK_IMG]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$SAFE"
+      displayName: "Resolve tag and image refs"
+
+    - task: Docker@2
+      inputs:
+        command: login
+        containerRegistry: $(DOCKER_SERVICE_CONNECTION)
+      displayName: "Docker login"
+
+    - task: Docker@2
+      inputs:
+        command: build
+        repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
+        Dockerfile: GrocerBuddyApi/Dockerfile
+        buildContext: GrocerBuddyApi
+        tags: |
+          $(GIT_TAG)
+          latest
+      displayName: "Build backend runtime image"
+
+    - bash: |
+        set -e
+        echo "Backend tests on agent..."
+        dotnet test --configuration Release
+      displayName: "Run tests"
+
+    - task: Docker@2
+      inputs:
+        command: push
+        repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
+        tags: |
+          $(GIT_TAG)
+          latest
+      displayName: "Push backend runtime image"
