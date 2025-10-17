@@ -1,0 +1,77 @@
+trigger:
+  tags:
+    include:
+      - '*'
+
+pr: none
+
+variables:
+  DOCKERHUB_NAMESPACE: thom03
+  FRONTEND_IMAGE_NAME: grocerbuddy-frontend
+  DOCKER_SERVICE_CONNECTION: DOCKERHUB
+
+stages:
+- stage: BuildAndPush
+  jobs:
+  - job: BuildTestPush
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+
+    - bash: |
+        # Extract the tag name
+        VERSION="${BUILD_SOURCEBRANCH#refs/tags/}"
+        echo "Detected tag: $VERSION"
+
+        # Decide if stable or pre-release
+        if [[ "$VERSION" == *-pre* ]]; then
+            TAG="pre_release"
+        else
+            TAG="stable"
+        fi
+
+        echo "##vso[task.setvariable variable=TAG]$TAG"
+        echo "##vso[task.setvariable variable=FRONT_IMG]$(DOCKERHUB_NAMESPACE)/$(FRONTEND_IMAGE_NAME):$TAG"
+      displayName: "Resolve stable or pre-release tag"
+
+    - task: Docker@2
+      inputs:
+        command: login
+        containerRegistry: $(DOCKER_SERVICE_CONNECTION)
+      displayName: "Docker login"
+
+    # --- Build the CI (test) image ---
+    - task: Docker@2
+      inputs:
+        command: build
+        repository: $(DOCKERHUB_NAMESPACE)/$(FRONTEND_IMAGE_NAME)
+        Dockerfile: grocer-buddy-app/DockerfileCI
+        buildContext: grocer-buddy-app
+        tags: |
+          ci-$(TAG)
+      displayName: "Build frontend CI runtime image"
+
+    - bash: |
+        set -e
+        echo "Running frontend tests inside Docker CI image..."
+        docker run --rm $(DOCKERHUB_NAMESPACE)/$(FRONTEND_IMAGE_NAME):ci-$(TAG) npm run test
+      displayName: "Run npm tests in Docker CI image"
+
+    - task: Docker@2
+      inputs:
+        command: build
+        repository: $(DOCKERHUB_NAMESPACE)/$(FRONTEND_IMAGE_NAME)
+        Dockerfile: grocer-buddy-app/Dockerfile
+        buildContext: grocer-buddy-app
+        tags: |
+          $(TAG)
+      displayName: "Build frontend production runtime image"
+
+    - task: Docker@2
+      inputs:
+        command: push
+        repository: $(DOCKERHUB_NAMESPACE)/$(FRONTEND_IMAGE_NAME)
+        tags: |
+          $(TAG)
+      displayName: "Push frontend production runtime image"
