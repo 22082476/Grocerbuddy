@@ -20,15 +20,17 @@ stages:
     - checkout: self
 
     - bash: |
-        if [[ "$(Build.SourceBranch)" == "refs/heads/main" ]]; then
-          RAW="unstable-$(Build.BuildId)"
-        else
-          RAW="$(Build.SourceBranchName)"
+        # Only build unstable image for main branch
+        if [[ "$(Build.SourceBranch)" != "refs/heads/main" ]]; then
+          echo "Not main branch, skipping unstable image build."
+          exit 0
         fi
-        SAFE=$(echo "$RAW" | tr '[:upper:]' '[:lower:]' | sed 's#[^a-z0-9._-]#-#g' | cut -c1-128)
-        echo "##vso[task.setvariable variable=GIT_TAG]$SAFE"
-        echo "##vso[task.setvariable variable=BACK_IMG]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$SAFE"
-      displayName: "Resolve tag and image refs"
+
+        IMAGE_TAG="unstable"
+
+        echo "##vso[task.setvariable variable=GIT_TAG]$IMAGE_TAG"
+        echo "##vso[task.setvariable variable=BACK_IMG]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$IMAGE_TAG"
+      displayName: "Set unstable image tag"
 
     - task: Docker@2
       inputs:
@@ -43,13 +45,12 @@ stages:
         Dockerfile: GrocerBuddyApi/Dockerfile
         buildContext: GrocerBuddyApi
         tags: |
-          $(GIT_TAG)
-          latest
+          unstable
       displayName: "Build backend runtime image"
 
     - bash: |
         set -e
-        echo "Backend tests on agent..."
+        echo "Running backend tests..."
         dotnet test --configuration Release
       displayName: "Run tests"
 
@@ -58,6 +59,5 @@ stages:
         command: push
         repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
         tags: |
-          $(GIT_TAG)
-          latest
+          unstable
       displayName: "Push backend runtime image"

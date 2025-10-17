@@ -1,0 +1,66 @@
+trigger:
+  tags:
+    include:
+      - '*'
+
+pr: none
+
+variables:
+  DOCKERHUB_NAMESPACE: thom03
+  BACKEND_IMAGE_NAME: grocerbuddy-backend
+  DOCKER_SERVICE_CONNECTION: DOCKERHUB
+
+stages:
+- stage: BuildAndPush
+  jobs:
+  - job: BuildTestPush
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+
+    - bash: |
+        # Extract the tag name
+        VERSION="${Build.SourceBranch#refs/tags/}"
+
+        # Define stable and pre-release image tags
+        STABLE_TAG="stable"
+        PRE_RELEASE_TAG="pre_release"
+
+        echo "##vso[task.setvariable variable=STABLE_TAG]$STABLE_TAG"
+        echo "##vso[task.setvariable variable=PRE_RELEASE_TAG]$PRE_RELEASE_TAG"
+        echo "##vso[task.setvariable variable=BACK_IMG_STABLE]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$STABLE_TAG"
+        echo "##vso[task.setvariable variable=BACK_IMG_PRE]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$PRE_RELEASE_TAG"
+      displayName: "Resolve stable and pre-release tags"
+
+    - task: Docker@2
+      inputs:
+        command: login
+        containerRegistry: $(DOCKER_SERVICE_CONNECTION)
+      displayName: "Docker login"
+
+    - task: Docker@2
+      inputs:
+        command: build
+        repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
+        Dockerfile: GrocerBuddyApi/Dockerfile
+        buildContext: GrocerBuddyApi
+        tags: |
+          $(STABLE_TAG)
+          $(PRE_RELEASE_TAG)
+      displayName: "Build backend runtime image"
+
+    - bash: |
+        set -e
+        echo "Running backend tests..."
+        dotnet test --configuration Release
+      displayName: "Run tests"
+
+    - task: Docker@2
+      inputs:
+        command: push
+        repository: $(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME)
+        tags: |
+          $(STABLE_TAG)
+          $(PRE_RELEASE_TAG)
+      displayName: "Push backend runtime image"
