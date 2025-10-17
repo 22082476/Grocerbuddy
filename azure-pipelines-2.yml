@@ -41,7 +41,6 @@ stages:
         containerRegistry: $(DOCKER_SERVICE_CONNECTION)
       displayName: "Docker login"
 
-    # --- Build the CI (test) image ---
     - task: Docker@2
       inputs:
         command: build
