@@ -1,0 +1,26 @@
+trigger: none  
+pr:
+  branches:
+    include:
+      - main 
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  buildConfiguration: 'Release'
+
+steps:
+  - task: UseDotNet@2  
+    inputs:
+      packageType: 'sdk'
+      version: '9.0'  
+
+  - script: dotnet restore
+    displayName: 'Restore dependencies'
+
+  - script: dotnet build --configuration $(buildConfiguration) --no-restore
+    displayName: 'Build'
+
+  - script: dotnet test --no-build --verbosity normal
+    displayName: 'Run Tests'

@@ -478,19 +478,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\bartv\\.nuget\\packages\\": {}
+    "C:\\Users\\Lappie\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+      "projectUniqueName": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
       "projectName": "GrocerBuddyApi",
-      "projectPath": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
-      "packagesPath": "C:\\Users\\bartv\\.nuget\\packages\\",
-      "outputPath": "c:\\GitHub\\GrocerBuddy\\GrocerBuddyApi\\obj\\",
+      "projectPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+      "packagesPath": "C:\\Users\\Lappie\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddyApi\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\bartv\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Lappie\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
@@ -548,7 +548,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.305/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.304/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
