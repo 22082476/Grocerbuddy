@@ -23,15 +23,19 @@ stages:
         # Extract the tag name
         VERSION="${Build.SourceBranch#refs/tags/}"
 
-        # Define stable and pre-release image tags
-        STABLE_TAG="stable"
-        PRE_RELEASE_TAG="pre_release"
+        # Decide if stable or pre-release
+        if [[ "$VERSION" == *-pre* ]]; then
+            TAG="pre_release"
+            echo "Detected pre-release tag: $VERSION → $TAG"
+        else
+            TAG="stable"
+            echo "Detected stable tag: $VERSION → $TAG"
+        fi
 
-        echo "##vso[task.setvariable variable=STABLE_TAG]$STABLE_TAG"
-        echo "##vso[task.setvariable variable=PRE_RELEASE_TAG]$PRE_RELEASE_TAG"
-        echo "##vso[task.setvariable variable=BACK_IMG_STABLE]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$STABLE_TAG"
-        echo "##vso[task.setvariable variable=BACK_IMG_PRE]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$PRE_RELEASE_TAG"
-      displayName: "Resolve stable and pre-release tags"
+        # Set Azure DevOps variables
+        echo "##vso[task.setvariable variable=TAG]$TAG"
+        echo "##vso[task.setvariable variable=BACK_IMG]$(DOCKERHUB_NAMESPACE)/$(BACKEND_IMAGE_NAME):$TAG"
+        displayName: "Resolve stable or pre-release tag"
 
     - task: Docker@2
       inputs:
