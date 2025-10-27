@@ -14,6 +14,8 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+builder.Services.AddDbContext<ApplicationDbContext>();
+
 var app = builder.Build();
 
 // Enable Swagger middleware
@@ -26,16 +28,5 @@ if (app.Environment.IsDevelopment())
         c.RoutePrefix = string.Empty; // Swagger UI at root
     });
 }
-
-// Minimal API endpoints
-app.MapGet("/", () => "Hello, .NET 9 with Swagger!");
-
-app.MapGet("/greet/{name}", (string name) => $"Hello, {name}!")
-   .WithName("GreetUser")
-   .WithOpenApi();
-
-app.MapPost("/add", (int a, int b) => new { Sum = a + b })
-   .WithName("AddNumbers")
-   .WithOpenApi();
 
 app.Run();
