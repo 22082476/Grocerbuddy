@@ -1,6 +1,6 @@
 import React from 'react';
 import logo from './logo.svg';
-import WelcomePage from './welcome/Welcome';
+import WelcomePage from './screens/welcome/Welcome';
 import './App.css';
 
 function App() {
