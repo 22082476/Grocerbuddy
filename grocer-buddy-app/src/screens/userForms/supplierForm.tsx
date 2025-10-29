@@ -32,10 +32,10 @@ const SupplierForm: React.FC = () => {
         const { name, value } = e.target;
         const currentData = supplierFormData as SupplierFormData;
 
-        // Make sure only dates that haven't passed can be selected
         const selectedDate = new Date(value);
         const today = new Date();
-        today.setHours(0, 0, 0, 0); // Set to midnight for accurate comparison
+        today.setHours(0, 0, 0, 0);
+        
         if (selectedDate >= today) {
             updateSupplierFormData({
                 ...currentData,

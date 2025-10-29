@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GrocerBuddyApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+caf051ca725f1f86b695786ea75569ec10751f2b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+61a5bf619a85821cf14d07380ab7622277d3b3ed")]
 [assembly: System.Reflection.AssemblyProductAttribute("GrocerBuddyApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GrocerBuddyApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

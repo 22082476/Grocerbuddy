@@ -19,18 +19,10 @@ const RequesterForm: React.FC = () => {
         }
     };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         const currentData = requesterFormData as RequesterFormData;
-        updateRequesterFormData({
-            ...currentData,
-            [name]: value
-        });
-    };
 
-    const handleChangeTextArea = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        const currentData = requesterFormData as RequesterFormData;
         updateRequesterFormData({
             ...currentData,
             [name]: value
@@ -97,7 +89,7 @@ const RequesterForm: React.FC = () => {
                         Shopping Requests:
                         <textarea
                             value={requesterFormData?.shoppingRequests || ""}
-                            onChange={handleChangeTextArea}
+                            onChange={handleChange}
                             name="shoppingRequests"
                             required
                         />
