@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useGrocerBuddyContext } from "../../contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { RequesterFormData } from "../../contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
 import "./formStyling.styles.css";
@@ -6,7 +6,6 @@ import "./formStyling.styles.css";
 const RequesterForm: React.FC = () => {
     const { allTowns, requesterFormData, updateRequesterFormData, submitRequesterForm } = useGrocerBuddyContext();
     const [formSubmitted, setFormSubmitted] = useState(false);
-    const [isEmailValid, setIsEmailValid] = useState(false);
 
     const submitForm = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -51,15 +50,6 @@ const RequesterForm: React.FC = () => {
         }
     };
 
-    useEffect(() => {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (requesterFormData?.email) {
-            setIsEmailValid(emailRegex.test(requesterFormData.email));
-        } else {
-            setIsEmailValid(false);
-        }
-    }, [requesterFormData]);
-
     return (
         <div className="main-form-div">
             <h1>Requester Form</h1>
@@ -84,7 +74,6 @@ const RequesterForm: React.FC = () => {
                             onChange={handleChange}
                             name="email"
                             required
-                            style={{ borderColor: isEmailValid ? 'initial' : 'red' }}
                         />
                     </label>
                     <br />
