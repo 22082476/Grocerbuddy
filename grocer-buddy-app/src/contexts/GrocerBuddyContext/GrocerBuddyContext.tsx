@@ -60,6 +60,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const formattedData = {
             Name: data.name,
             Email: data.email,
+            TownModelId: data.selectedTown.id,
             TownModel: {
                 Id: data.selectedTown.id,
                 TownName: data.selectedTown.name
@@ -72,7 +73,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const submitRequesterForm = async () => {
         const payload = formatRequesterFormData(requesterFormData as RequesterFormData);
         // Implementation for submitting requester form data
-        const response = await fetch('http://localhost:5083/api/RequesterModel', {
+        const response = await fetch('http://localhost:5083/api/Request', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
