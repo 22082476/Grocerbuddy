@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj": {}
+    "C:\\Users\\Lappie\\Git\\GrocerBuddy-1\\GrocerBuddyApi\\GrocerBuddyApi.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj": {
+    "C:\\Users\\Lappie\\Git\\GrocerBuddy-1\\GrocerBuddyApi\\GrocerBuddyApi.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+        "projectUniqueName": "C:\\Users\\Lappie\\Git\\GrocerBuddy-1\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
         "projectName": "GrocerBuddyApi",
-        "projectPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddy\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
+        "projectPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy-1\\GrocerBuddyApi\\GrocerBuddyApi.csproj",
         "packagesPath": "C:\\Users\\Lappie\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy\\GrocerBuddy\\GrocerBuddyApi\\obj\\",
+        "outputPath": "C:\\Users\\Lappie\\Git\\GrocerBuddy-1\\GrocerBuddyApi\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\Lappie\\AppData\\Roaming\\NuGet\\NuGet.Config"

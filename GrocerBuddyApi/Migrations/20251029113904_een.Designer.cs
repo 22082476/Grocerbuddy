@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GrocerBuddyApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251028133939_v1")]
-    partial class v1
+    [Migration("20251029113904_een")]
+    partial class een
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

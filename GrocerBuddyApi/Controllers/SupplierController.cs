@@ -39,10 +39,15 @@ public class SupplierController : ControllerBase
         return CreatedAtAction(nameof(GetAllSuppliers), new { id = supplier.Id }, supplier);
     }
 
+    
     [HttpGet]
     public async Task<IActionResult> GetAllSuppliers()
     {
-        var suppliers = await _context.SupplierInputs.Include(s => s.TownModel).ToListAsync();
+        var suppliers = await _context.RequesterInputs
+                                   .Include(r => r.TownModel)
+                                   .ToListAsync();
         return Ok(suppliers);
     }
+
+
 }
