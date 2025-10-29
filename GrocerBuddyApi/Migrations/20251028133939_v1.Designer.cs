@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace GrocerBuddyApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251027135043_requestersuppliermodels")]
-    partial class requestersuppliermodels
+    [Migration("20251028133939_v1")]
+    partial class v1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -44,11 +44,12 @@ namespace GrocerBuddyApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Town")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("TownModelId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TownModelId");
 
                     b.ToTable("RequesterInputs");
                 });
@@ -76,13 +77,53 @@ namespace GrocerBuddyApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Town")
+                    b.Property<int>("TownModelId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TownModelId");
+
+                    b.ToTable("SupplierInputs");
+                });
+
+            modelBuilder.Entity("TownModel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TownName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SupplierInputs");
+                    b.ToTable("TownModel");
+                });
+
+            modelBuilder.Entity("RequesterInputs", b =>
+                {
+                    b.HasOne("TownModel", "TownModel")
+                        .WithMany()
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TownModel");
+                });
+
+            modelBuilder.Entity("SupplierInputs", b =>
+                {
+                    b.HasOne("TownModel", "TownModel")
+                        .WithMany()
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TownModel");
                 });
 #pragma warning restore 612, 618
         }

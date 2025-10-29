@@ -1,5 +1,5 @@
 public class TownModel
 {
-    public required string Id { get; set; }
-    public required string TownName { get; set; }
+    public int Id { get; set; }
+    public string TownName { get; set; } = string.Empty;
 }

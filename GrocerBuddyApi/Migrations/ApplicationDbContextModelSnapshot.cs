@@ -41,8 +41,8 @@ namespace GrocerBuddyApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TownModelId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("TownModelId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -74,8 +74,8 @@ namespace GrocerBuddyApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TownModelId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("TownModelId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -86,8 +86,11 @@ namespace GrocerBuddyApi.Migrations
 
             modelBuilder.Entity("TownModel", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("TownName")
                         .IsRequired()
@@ -102,7 +105,9 @@ namespace GrocerBuddyApi.Migrations
                 {
                     b.HasOne("TownModel", "TownModel")
                         .WithMany()
-                        .HasForeignKey("TownModelId");
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("TownModel");
                 });
@@ -111,7 +116,9 @@ namespace GrocerBuddyApi.Migrations
                 {
                     b.HasOne("TownModel", "TownModel")
                         .WithMany()
-                        .HasForeignKey("TownModelId");
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("TownModel");
                 });
