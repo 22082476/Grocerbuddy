@@ -16,7 +16,7 @@ const WelcomePage: React.FC = () => {
             <option value="requester">Requester</option>
             <option value="supplier">Supplier</option>
         </select>
-        <div className='form-div'>
+        <div className='form-div' style={{marginTop:"2vh"}}>
             {userType === "requester" ? <RequesterForm /> : <SupplierForm />}
         </div>
     </div>

@@ -99,6 +99,58 @@ namespace GrocerBuddyApi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TownModel");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            TownName = "Madrid"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            TownName = "Barcalona"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            TownName = "Den Haag"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            TownName = "Rotterdam"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            TownName = "San Sebastian"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            TownName = "Valencia"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            TownName = "Rome"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            TownName = "Praag"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            TownName = "Budapest"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            TownName = "Bratislava"
+                        });
                 });
 
             modelBuilder.Entity("RequesterInputs", b =>

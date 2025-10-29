@@ -17,6 +17,18 @@ builder.Services.AddSwaggerGen(c =>
 
 builder.Services.AddDbContext<ApplicationDbContext>();
 
+var reactAppPolicy = "_reactAppPolicy";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(name: reactAppPolicy,
+                      policy =>
+                      {
+                          policy.WithOrigins("http://localhost:3000") // React app URL
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                      });
+});
+
 var app = builder.Build();
 
 // Enable Swagger middleware
@@ -31,6 +43,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(reactAppPolicy);
 
 app.MapControllers();
 

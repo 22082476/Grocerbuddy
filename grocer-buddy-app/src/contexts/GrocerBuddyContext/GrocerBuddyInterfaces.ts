@@ -16,7 +16,7 @@ export interface RequesterFormData {
     name: string;
     email: string; // Needs type validation for email format
     selectedTown: Town;
-    shoppingRequests: string[];
+    shoppingRequests: string;
 }
 /*
 public required int Id { get; set; }

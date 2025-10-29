@@ -3,20 +3,28 @@ import { useGrocerBuddyContext } from './GrocerBuddyContext';
 import { Town } from './GrocerBuddyInterfaces';
 
 const GrocerBuddyController = () => {
-    const { updateTowns } = useGrocerBuddyContext();
+    const { initializeInitialStructures } = useGrocerBuddyContext();
 
     useEffect(() => {
         const fetchTownsData = async () => {
-            const response = await fetch('/api/towns');
+            // Replace with your actual API endpoint
+            const response = await fetch(
+                'http://localhost:5083/api/TownModel',
+                {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                }
+            );
             const townsData = await response.json();
-            console.log('Fetched towns data:', townsData);
             
             const formattedTowns: Town[] = townsData.map((town: any) => ({
                 id: town.id,
-                name: town.name,
+                name: town.townName,
             }));
 
-            updateTowns(formattedTowns);
+            initializeInitialStructures(formattedTowns);
         };
 
         fetchTownsData();

@@ -5,3 +5,11 @@
     justify-content: flex-start;
     align-items: center;
 }
+
+.standard-form-label {
+    display: flex;
+    flex-direction: column;
+    margin: 10px 0;
+    width: 20vw;
+    margin-top: -1vh;
+}
