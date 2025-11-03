@@ -1,0 +1,66 @@
+# Solution
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Backend (GrocerBuddyApi)
+GrocerBuddyApi/bin/
+GrocerBuddyApi/obj/
+GrocerBuddyApi/[Dd]ebug/
+GrocerBuddyApi/[Rr]elease/
+GrocerBuddyApi/[Xx]64/
+GrocerBuddyApi/[Xx]86/
+GrocerBuddyApi/Logs/
+GrocerBuddyApi/TestResults/
+GrocerBuddyApi/*.log
+GrocerBuddyApi/coverage/
+GrocerBuddyApi/*.coverage
+GrocerBuddyApi/*.coveragexml
+GrocerBuddyApi/publish/
+GrocerBuddyApi/packages/
+GrocerBuddyApi/*.nupkg
+GrocerBuddyApi/*.snupkg
+GrocerBuddyApi/Migrations/
+GrocerBuddyApi/.env
+GrocerBuddyApi/.env.*
+
+# Frontend (grocer-buddy-app)
+grocer-buddy-app/node_modules/
+grocer-buddy-app/dist/
+grocer-buddy-app/build/
+grocer-buddy-app/.env*
+grocer-buddy-app/npm-debug.log*
+grocer-buddy-app/yarn-debug.log*
+grocer-buddy-app/yarn-error.log*
+grocer-buddy-app/.turbo/
+grocer-buddy-app/.parcel-cache/
+
+# General build artifacts
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Xx]64/
+[Xx]86/
+publish/
+TestResults/
+*.log
+logs/
+coverage/
+*.coverage
+*.coveragexml
+packages/
+*.nupkg
+*.snupkg
+
+# Environment files
+.env
+.env.*
+
+# OS artifacts
+[Tt]humbs.db
+*.DS_Store

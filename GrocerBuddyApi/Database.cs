@@ -1,0 +1,64 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<RequesterInputs> RequesterInputs { get; set; }
+    public DbSet<SupplierInputs> SupplierInputs { get; set; }
+    public DbSet<TownModel> TownModel { get; set; }
+    public DbSet<BuddyTrip> BuddyTrips { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // It's good practice to call the base method first
+        base.OnModelCreating(modelBuilder);
+
+        // --- This is the new part ---
+        modelBuilder.Entity<TownModel>().HasData(
+            new TownModel { Id = 1, TownName = "Madrid" },
+            new TownModel { Id = 2, TownName = "Barcelona" },
+            new TownModel { Id = 3, TownName = "Den Haag" },
+            new TownModel { Id = 4, TownName = "Rotterdam" },
+            new TownModel { Id = 5, TownName = "San Sebastian" },
+            new TownModel { Id = 6, TownName = "Valencia" },
+            new TownModel { Id = 7, TownName = "Rome" },
+            new TownModel { Id = 8, TownName = "Praag" },
+            new TownModel { Id = 9, TownName = "Budapest" },
+            new TownModel { Id = 10, TownName = "Bratislava" }
+        );
+
+        modelBuilder.Entity<BuddyTrip>(entity =>
+        {
+            entity.Property(e => e.Date)
+                  .IsRequired();
+
+            entity.Property(e => e.Progress)
+                  .HasConversion<string>()
+                  .HasMaxLength(32);
+
+            entity.HasIndex(e => e.RequesterInputsId).IsUnique();
+            entity.HasIndex(e => e.SupplierInputsId)
+                  .IsUnique()
+                  .HasFilter("[SupplierInputsId] IS NOT NULL");
+
+            entity.HasOne(e => e.Requester)
+                  .WithOne(r => r.BuddyTrip)
+                  .HasForeignKey<BuddyTrip>(e => e.RequesterInputsId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Supplier)
+                  .WithOne(s => s.BuddyTrip)
+                  .HasForeignKey<BuddyTrip>(e => e.SupplierInputsId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Town)
+                  .WithMany()
+                  .HasForeignKey(e => e.TownModelId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+}

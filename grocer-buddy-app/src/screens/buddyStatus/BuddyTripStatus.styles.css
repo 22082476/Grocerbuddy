@@ -1,0 +1,73 @@
+.buddy-status {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: left;
+}
+
+.buddy-status h2 {
+  margin-bottom: 4px;
+}
+
+.buddy-status__hint {
+  color: #4a4a4a;
+  margin-bottom: 16px;
+}
+
+.buddy-status__controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.buddy-status__controls input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+}
+
+.buddy-status__controls button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2b7a78;
+  color: white;
+  cursor: pointer;
+}
+
+.buddy-status__controls button:disabled {
+  background-color: #9bb7b5;
+  cursor: not-allowed;
+}
+
+.buddy-status__error {
+  color: #c62828;
+  margin-bottom: 16px;
+}
+
+.buddy-status__label {
+  font-weight: 600;
+}
+
+.buddy-status__result {
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  padding: 16px;
+  background-color: #f5fffd;
+}
+
+.buddy-status__card {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e6e6e6;
+}
+
+.buddy-status__back {
+  background: none;
+  border: none;
+  color: #2b7a78;
+  cursor: pointer;
+  margin-bottom: 16px;
+  padding: 0;
+}

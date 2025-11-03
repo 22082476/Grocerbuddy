@@ -1,0 +1,41 @@
+# Build artifacts
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Xx]64/
+[Xx]86/
+
+# IDE config
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# NuGet packages
+packages/
+*.nupkg
+*.snupkg
+
+# Logs and coverage
+*.log
+logs/
+TestResults/
+*.coverage
+*.coveragexml
+coverage/
+
+# Publish output
+publish/
+
+# Environment files
+.env
+.env.*
+
+# OS artifacts
+[Tt]humbs.db
+*.DS_Store
+
