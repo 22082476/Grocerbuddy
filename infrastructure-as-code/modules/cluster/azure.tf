@@ -1,0 +1,28 @@
+provider "azurerm" {
+  features {}
+  subscription_id = var.subscription_id
+  skip_provider_registration = true
+}
+
+data "azurerm_resource_group" "rg" {
+  count = var.cloud_provider == "azure" ? 1 : 0
+  name  = var.resource_group_name
+}
+
+resource "azurerm_kubernetes_cluster" "aks" {
+  count               = var.cloud_provider == "azure" ? 1 : 0
+  name                = var.aks_cluster_name
+  location            = data.azurerm_resource_group.rg[0].location
+  resource_group_name = data.azurerm_resource_group.rg[0].name
+  dns_prefix          = var.aks_cluster_name
+
+  default_node_pool {
+    name       = "agentpool"
+    node_count = var.node_count
+    vm_size    = var.node_vm_size
+  }
+
+  identity {
+    type = "SystemAssigned"
+  }
+}

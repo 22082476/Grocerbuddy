@@ -1,13 +1,20 @@
 data "kubernetes_service" "rancher" {
   metadata {
-    name      = helm_release.rancher.name
-    namespace = kubernetes_namespace.cattle_system.metadata[0].name
+    name      = module.kubernetes.rancher_name
+    namespace = module.kubernetes.rancher_namespace
   }
+
+  depends_on = [module.kubernetes]
 }
 
+
 output "rancher_external_ip" {
-  value = data.kubernetes_service.rancher.status[0].load_balancer[0].ingress[0].ip
+  value = try(
+    data.kubernetes_service.rancher.status[0].load_balancer[0].ingress[0].ip,
+    "pending"
+  )
 }
+
 output "rancher_url" {
-  value = "https://${var.rancher_hostname}"
+  value = "https://${module.kubernetes.rancher_hostname}"
 }
