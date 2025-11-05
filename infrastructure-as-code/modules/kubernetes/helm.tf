@@ -41,6 +41,34 @@ resource "helm_release" "loki" {
   ]
 }
 
+resource "helm_release" "grafana" {
+  name       = "grafana"
+  namespace  = "monitoring"
+  repository = "https://grafana.github.io/helm-charts"
+  chart      = "grafana"
+
+  set = [
+    { name = "adminUser", value = "admin" },
+    { name = "adminPassword", value = var.grafana_admin_password },
+    { name = "service.type", value = "LoadBalancer" }
+  ]
+
+  set_sensitive = [
+  {
+    name  = "datasources.datasources.yaml"
+    value = <<-EOT
+      apiVersion: 1
+      datasources:
+        - name: Loki
+          type: loki
+          access: proxy
+          url: http://loki.monitoring.svc.cluster.local:3100
+          isDefault: false
+    EOT
+  }
+]
+}
+
 resource "helm_release" "cert_manager" {
   name       = "cert-manager"
   repository = "https://charts.jetstack.io"
