@@ -1,3 +1,3 @@
 #!/bin/sh
 envsubst < /usr/share/nginx/html/config.template.js > /usr/share/nginx/html/config.js
-exec "$@"
+exec nginx -g "daemon off;"

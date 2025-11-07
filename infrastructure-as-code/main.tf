@@ -1,4 +1,3 @@
-
 module "cluster" {
   source         = "./modules/cluster"
   cloud_provider = var.cloud_provider

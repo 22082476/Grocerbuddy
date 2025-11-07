@@ -8,7 +8,7 @@ variable "aks_cluster_name" {
 }
 
 variable "node_count" {
-  default = 1
+  default = 2
 }
 
 variable "node_vm_size" {

@@ -32,15 +32,19 @@ variable "frontend_hostname" {
     default = "grocerbuddy.eu" 
 }
 
+variable "grafana_hostname" { 
+    default = "monitoring.grocerbuddy.eu" 
+}
+
+variable "grafana_admin_user" {
+  description = "Admin user for Grafana"
+  type        = string
+  default     = "admin"
+}
+
 variable "grafana_admin_password" {
   description = "Admin password for Grafana"
   type        = string
   default     = "Admin@123"
   sensitive   = true
 }
-
-variable "lets_encrypt_email" {
-  description = "Email address for Let's Encrypt notifications"
-  type        = string
-  default     = "22082476@student.hhs.nl"
-  }

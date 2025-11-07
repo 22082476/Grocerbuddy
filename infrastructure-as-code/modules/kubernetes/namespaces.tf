@@ -1,30 +1,18 @@
-resource "kubernetes_manifest" "cattle_system" {
-  manifest = {
-    apiVersion = "v1"
-    kind       = "Namespace"
-    metadata = {
-      name = "cattle-system"
+resource "kubernetes_namespace" "cattle_system" {
+  metadata {
+    name = "cattle-system"
     }
   }
-}
 
-resource "kubernetes_manifest" "grocerbuddy" {
-  manifest = {
-    apiVersion = "v1"
-    kind       = "Namespace"
-    metadata = {
-      name = var.namespace
+resource "kubernetes_namespace" "grocerbuddy" {
+  metadata {
+    name = var.namespace
     }
   }
-}
 
-
-resource "kubernetes_manifest" "monitoring" {
-  manifest = {
-    apiVersion = "v1"
-    kind       = "Namespace"
-    metadata = {
-      name = "monitoring"
+resource "kubernetes_namespace" "monitoring" {
+  metadata {
+    name = "monitoring"
     }
   }
-}
+

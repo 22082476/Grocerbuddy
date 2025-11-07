@@ -1,6 +1,6 @@
 resource "helm_release" "rancher" {
   name       = "rancher"
-  namespace  = kubernetes_manifest.cattle_system.manifest["metadata"]["name"]
+  namespace  = kubernetes_namespace.cattle_system.metadata[0].name
   repository = "https://releases.rancher.com/server-charts/latest"
   chart      = "rancher"
 
@@ -15,7 +15,7 @@ resource "helm_release" "rancher" {
 
 resource "helm_release" "prometheus" {
   name       = "prometheus"
-  namespace  = kubernetes_manifest.monitoring.manifest["metadata"]["name"]
+    namespace  = kubernetes_namespace.monitoring.metadata[0].name
   repository = "https://prometheus-community.github.io/helm-charts"
   chart      = "kube-prometheus-stack"
 
@@ -28,7 +28,7 @@ resource "helm_release" "prometheus" {
 
 resource "helm_release" "loki" {
   name       = "loki"
-  namespace  = kubernetes_manifest.monitoring.manifest["metadata"]["name"]
+    namespace  = kubernetes_namespace.monitoring.metadata[0].name
   repository = "https://grafana.github.io/helm-charts"
   chart      = "loki-stack"
 
@@ -43,41 +43,162 @@ resource "helm_release" "loki" {
 
 resource "helm_release" "grafana" {
   name       = "grafana"
-  namespace  = "monitoring"
+  namespace  = kubernetes_namespace.monitoring.metadata[0].name
   repository = "https://grafana.github.io/helm-charts"
   chart      = "grafana"
 
+  depends_on = [
+    helm_release.prometheus,
+    helm_release.loki
+  ]
+
   set = [
-    { name = "adminUser", value = "admin" },
     { name = "adminPassword", value = var.grafana_admin_password },
-    { name = "service.type", value = "LoadBalancer" }
+    { name = "service.type", value = "LoadBalancer" },
+    { name = "persistence.enabled", value = "true" },
+    { name = "persistence.size", value = "10Gi" },
+    { name = "grafana.ini.server.root_url", value = "https://${var.grafana_hostname}/" },
+    { name = "dashboards.default.default-dashboard.enabled", value = "true" }
   ]
 
   set_sensitive = [
-  {
-    name  = "datasources.datasources.yaml"
-    value = <<-EOT
-      apiVersion: 1
-      datasources:
-        - name: Loki
-          type: loki
-          access: proxy
-          url: http://loki.monitoring.svc.cluster.local:3100
-          isDefault: false
-    EOT
-  }
-]
+    # Datasources: Prometheus + Loki
+    {
+      name  = "datasources.datasources.yaml"
+      value = <<-EOT
+        apiVersion: 1
+        datasources:
+          - name: Prometheus
+            type: prometheus
+            access: proxy
+            url: http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+            isDefault: true
+          - name: Loki
+            type: loki
+            access: proxy
+            url: http://loki.monitoring.svc.cluster.local:3100
+            isDefault: false
+      EOT
+    },
+
+    {
+      name  = "dashboards.default.default-dashboard.json"
+      value = <<-EOT
+        {
+          "apiVersion": 1,
+          "providers": [
+            {
+              "name": "default",
+              "orgId": 1,
+              "folder": "",
+              "type": "grafana.com",
+              "options": {
+                "dashboardIds": [1860, 315, 13639],
+                "refreshIntervalSeconds": 60
+              }
+            }
+          ]
+        }
+      EOT
+    }
+  ]
 }
 
-resource "helm_release" "cert_manager" {
-  name       = "cert-manager"
-  repository = "https://charts.jetstack.io"
-  chart      = "cert-manager"
-  namespace  = "cert-manager"
-  create_namespace = true
+resource "grafana_folder" "sla_alerts" {
+  title = "SLA Alerts"
+  uid   = "sla-alerts"
+}
 
-  set = [{
-    name  = "installCRDs"
-    value = true
-  }]
+resource "grafana_data_source" "prometheus-datasource" {
+  name       = "Prometheus"
+  type       = "prometheus"
+  url        = "http://prometheus-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090"
+  is_default = true
+}
+
+resource "grafana_rule_group" "sla_alerts" {
+  name             = "SLA Alerts"
+  folder_uid       = grafana_folder.sla_alerts.uid
+  interval_seconds = 60
+
+  rule {
+    name           = "Uptime < 99.9%"
+    condition      = "A < 99.9"
+    no_data_state  = "NoData"
+    exec_err_state = "Alerting"
+    labels         = { severity = "critical" }
+    annotations    = { summary = "Uptime dropped below 99.9%" }
+
+    data {
+      ref_id         = "A"
+      datasource_uid = grafana_data_source.prometheus-datasource.uid
+      relative_time_range {
+        from = 300
+        to   = 0
+      }
+      model = jsonencode({
+        datasource = {
+          type = "prometheus",
+          uid  = grafana_data_source.prometheus-datasource.uid
+        },
+        expr = "sum(rate(http_requests_total{job=~\"grocerbuddy/grocerbuddy-frontend|grocerbuddy/grocerbuddy-backend\",status=~\"2..\"}[5m])) / sum(rate(http_requests_total{job=~\"grocerbuddy/grocerbuddy-frontend|grocerbuddy/grocerbuddy-backend\"}[5m])) * 100",
+        refId = "A",
+        format = "time_series"
+      })
+    }
+  }
+
+  rule {
+    name           = "p95 Latency > 500ms"
+    condition      = "A > 0.5"
+    no_data_state  = "NoData"
+    exec_err_state = "Alerting"
+    labels         = { severity = "critical" }
+    annotations    = { summary = "p95 latency exceeds 500ms" }
+
+    data {
+      ref_id         = "A"
+      datasource_uid = grafana_data_source.prometheus-datasource.uid
+      relative_time_range {
+        from = 300
+        to   = 0
+      }
+      model = jsonencode({
+        datasource = {
+          type = "prometheus",
+          uid  = grafana_data_source.prometheus-datasource.uid
+        },
+        expr = "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=~\"grocerbuddy/grocerbuddy-frontend|grocerbuddy/grocerbuddy-backend\"}[5m])) by (le))",
+        refId = "A",
+        format = "time_series"
+      })
+    }
+  }
+
+  rule {
+    name           = "Error Rate > 1%"
+    condition      = "A > 1"
+    no_data_state  = "NoData"
+    exec_err_state = "Alerting"
+    labels         = { severity = "critical" }
+    annotations    = { summary = "Error rate exceeds 1%" }
+
+    data {
+      ref_id         = "A"
+      datasource_uid = grafana_data_source.prometheus-datasource.uid
+      relative_time_range {
+        from = 300
+        to   = 0
+      }
+      model = jsonencode({
+        datasource = {
+          type = "prometheus",
+          uid  = grafana_data_source.prometheus-datasource.uid
+        },
+        expr = "(sum(rate(http_requests_total{job=~\"grocerbuddy/grocerbuddy-frontend|grocerbuddy/grocerbuddy-backend\",status=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=~\"grocerbuddy/grocerbuddy-frontend|grocerbuddy/grocerbuddy-backend\"}[5m]))) * 100",
+        refId = "A",
+        format = "time_series"
+      })
+    }
+  }
 }

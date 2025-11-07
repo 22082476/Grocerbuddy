@@ -13,7 +13,7 @@ output "rancher_hostname" {
 data "kubernetes_service" "grafana" {
   metadata {
     name      = "prometheus-grafana"
-    namespace  = kubernetes_manifest.monitoring.manifest["metadata"]["name"]
+    namespace  = kubernetes_namespace.monitoring.metadata[0].name
   }
 }
 
@@ -31,7 +31,7 @@ output "grafana_url" {
 data "kubernetes_service" "loki" {
   metadata {
     name      = "loki"
-    namespace  = kubernetes_manifest.monitoring.manifest["metadata"]["name"]
+    namespace  = kubernetes_namespace.monitoring.metadata[0].name
   }
 }
 
