@@ -2,77 +2,149 @@ using DotNetEnv;
 using GrocerBuddyApi.Endpoints;
 using GrocerBuddyApi.Notifications.BuddyTrips;
 using GrocerBuddyApi.Services.Email;
-using Resend;
-using Microsoft.OpenApi.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Resend;
 
 var builder = WebApplication.CreateBuilder(args);
 
-Env.Load();
+LoadEnvFile(builder.Environment);
+var configuration = builder.Configuration;
 
 builder.Services.AddTransient<IEmailService, ResendEmailService>();
-builder.Services.AddHttpClient<ResendClient>();
-builder.Services.Configure<ResendClientOptions>(o =>
+builder.Services.Configure<ResendClientOptions>(options =>
 {
-    var apiKey = builder.Configuration["RESEND_API_KEY"] ?? Environment.GetEnvironmentVariable("RESEND_API_KEY");
-    if (string.IsNullOrWhiteSpace(apiKey)) throw new InvalidOperationException("RESEND_API_KEY missing.");
-    o.ApiToken = apiKey!;
+    options.ApiToken = GetRequiredSetting("RESEND_API_KEY");
 });
-builder.Services.AddTransient<IResend, ResendClient>();
+builder.Services.AddHttpClient<IResend, ResendClient>();
 builder.Services.AddScoped<IBuddyTripNotificationService, BuddyTripNotificationService>();
 builder.Services.AddMemoryCache();
 
-builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddControllers();
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "My .NET 9 API", Version = "v1" });
-});
-builder.Services.AddOpenApi();
 
-var dbConnectionString = builder.Configuration["DB_CONNECTION_STRING"] ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING");
-if (string.IsNullOrWhiteSpace(dbConnectionString))
-{
-    throw new InvalidOperationException("DB_CONNECTION_STRING missing.");
-}
-
+var connectionString = ResolveConnectionString();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(dbConnectionString));
+{
+    options.UseSqlServer(connectionString);
+    if (builder.Environment.IsDevelopment())
+    {
+        options.EnableDetailedErrors();
+        options.EnableSensitiveDataLogging();
+    }
+});
 
+var allowedOrigins = ResolveAllowedOrigins();
 var reactAppPolicy = "_reactAppPolicy";
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(name: reactAppPolicy,
-                      policy =>
-                      {
-                          policy.WithOrigins("http://localhost:3000")
-                                .AllowAnyHeader()
-                                .AllowAnyMethod();
-                      });
+    options.AddPolicy(reactAppPolicy, policy =>
+    {
+        if (allowedOrigins.Length == 0)
+        {
+            policy.AllowAnyOrigin();
+        }
+        else
+        {
+            policy.WithOrigins(allowedOrigins);
+        }
+
+        policy.AllowAnyHeader();
+        policy.AllowAnyMethod();
+    });
 });
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
-
-app.UseCors(reactAppPolicy);
-
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI(c =>
-    {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "My .NET 9 API v1");
-        c.RoutePrefix = string.Empty;
-    });
-    app.MapOpenApi();
+    app.UseHttpsRedirection();
 }
 
-app.MapGet("/", () => "Hello, .NET 9 with Swagger!").WithOpenApi();
-app.MapGet("/greet/{name}", (string name) => $"Hello, {name}!").WithOpenApi();
-app.MapPost("/add", (int a, int b) => new { Sum = a + b }).WithOpenApi();
+app.UseCors(reactAppPolicy);
 
 app.MapEmailEndpoints();
 app.MapControllers();
 
 app.Run();
+
+string[] ResolveAllowedOrigins()
+{
+    var raw = GetSetting("CORS_ALLOWED_ORIGINS");
+    if (string.IsNullOrWhiteSpace(raw))
+    {
+        return
+        [
+            "http://localhost:3000",
+            "https://localhost:3000"
+        ];
+    }
+
+    return raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+string ResolveConnectionString()
+{
+    var direct = GetSetting("DB_CONNECTION_STRING");
+    if (!string.IsNullOrWhiteSpace(direct))
+    {
+        return direct;
+    }
+
+    var host = GetRequiredSetting("DB_HOST");
+    var port = GetSetting("DB_PORT") ?? "1433";
+    var database = GetRequiredSetting("DB_NAME");
+    var user = GetRequiredSetting("DB_USERNAME");
+    var password = GetRequiredSetting("DB_PASSWORD");
+
+    var sqlBuilder = new SqlConnectionStringBuilder
+    {
+        DataSource = $"{host},{port}",
+        InitialCatalog = database,
+        UserID = user,
+        Password = password,
+        Encrypt = GetBoolSetting("DB_ENCRYPT", true),
+        TrustServerCertificate = GetBoolSetting("DB_TRUST_SERVER_CERTIFICATE", false),
+        PersistSecurityInfo = false
+    };
+
+    if (int.TryParse(GetSetting("DB_CONNECTION_TIMEOUT"), out var timeout) && timeout > 0)
+    {
+        sqlBuilder.ConnectTimeout = timeout;
+    }
+
+    return sqlBuilder.ConnectionString;
+}
+
+string? GetSetting(string key) =>
+    configuration[key] ?? Environment.GetEnvironmentVariable(key);
+
+string GetRequiredSetting(string key)
+{
+    var value = GetSetting(key);
+    if (string.IsNullOrWhiteSpace(value))
+    {
+        throw new InvalidOperationException($"{key} missing.");
+    }
+
+    return value;
+}
+
+bool GetBoolSetting(string key, bool defaultValue)
+{
+    var value = GetSetting(key);
+    if (string.IsNullOrWhiteSpace(value))
+    {
+        return defaultValue;
+    }
+
+    return bool.TryParse(value, out var parsed) ? parsed : defaultValue;
+}
+
+void LoadEnvFile(IHostEnvironment environment)
+{
+    var envPath = Path.Combine(environment.ContentRootPath, ".env");
+    if (environment.IsDevelopment() && File.Exists(envPath))
+    {
+        Env.Load(envPath);
+    }
+}
