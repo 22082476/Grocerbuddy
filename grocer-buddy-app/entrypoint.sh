@@ -1,9 +1,10 @@
 #!/bin/sh
 set -e
 
-if [ -f /usr/share/nginx/html/env.template.js ]; then
-    echo "Injecting environment variables..."
-    envsubst < /usr/share/nginx/html/env.template.js > /usr/share/nginx/html/env.js
+cp -f /usr/share/nginx/html/index.html /tmp
+
+if [ -n "$REACT_APP_API_BASE_URL" ]; then
+sed -i -e "s|REPLACE_API_URI|$REACT_APP_API_BASE_URL|g" /tmp/index.html
 fi
 
-exec nginx -g 'daemon off;'
+cat /tmp/index.html > /usr/share/nginx/html/index.html
