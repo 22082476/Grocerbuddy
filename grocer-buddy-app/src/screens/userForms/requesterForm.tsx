@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useGrocerBuddyContext } from "../../contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { RequesterFormData } from "../../contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
+import HeaderHomeButton from "../../components/headerHomeButton/HeaderHomeButton";
 import "./formStyling.styles.css";
 
 const RequesterForm: React.FC = () => {
@@ -43,62 +44,73 @@ const RequesterForm: React.FC = () => {
     };
 
     return (
-        <div className="main-form-div">
-            <h1>Requester Form</h1>
-            {!formSubmitted && 
-                <form onSubmit={submitForm}>
-                    <label className="standard-form-label">
-                        Name:
-                        <input
-                            type="text"
-                            value={requesterFormData?.name || ""}
-                            onChange={handleChange}
-                            name="name"
-                            required
-                        />
-                    </label>
-                    <br />
-                    <label className="standard-form-label">
-                        Email:
-                        <input
-                            type="email"
-                            value={requesterFormData?.email || ""}
-                            onChange={handleChange}
-                            name="email"
-                            required
-                        />
-                    </label>
-                    <br />
-                    <label className="standard-form-label">
-                        Town:
-                        <select
-                            value={requesterFormData?.selectedTown.id || ""}
-                            onChange={handleTownChange}
-                            name="selectedTown"
-                            required
-                        >
-                            {allTowns.map((town) => (
-                                <option key={town.id} value={town.id}>
-                                    {town.name}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <br />
-                    <label className="standard-form-label">
-                        Shopping Requests:
-                        <textarea
-                            value={requesterFormData?.shoppingRequests || ""}
-                            onChange={handleChange}
-                            name="shoppingRequests"
-                            required
-                        />
-                    </label>
-                    <br />
-                    <button type="submit">Submit</button>
-                </form>
-            }
-            {formSubmitted && <p>Form submitted successfully!</p>}
+        <div className="main-div">
+            <HeaderHomeButton />
+            <div className="main-form-div">
+                <label style={{marginBottom:"2vh"}}>In need of groceries?</label>
+                <label style={{marginBottom: "5vh", width: "80%", textAlign: "center"}}>Enter your contact information and the groceries you want, we'll get you in contact with a Buddy from your area!</label>
+                {!formSubmitted && 
+                    <form className="form-styling" onSubmit={submitForm}>
+                        <label className="standard-form-label">
+                            Name
+                            <input
+                                className="rounded-input-field"
+                                type="text"
+                                value={requesterFormData?.name || ""}
+                                onChange={handleChange}
+                                name="name"
+                                placeholder="Bart de Vries"
+                                required
+                            />
+                        </label>
+                        <br />
+                        <label className="standard-form-label">
+                            Email
+                            <input
+                                className="rounded-input-field"
+                                type="email"
+                                value={requesterFormData?.email || ""}
+                                onChange={handleChange}
+                                name="email"
+                                placeholder="bartdevries@outlook.com"
+                                required
+                            />
+                        </label>
+                        <br />
+                        <label className="standard-form-label">
+                            Town
+                            <select
+                                className="rounded-select-field"
+                                value={requesterFormData?.selectedTown.id || ""}
+                                onChange={handleTownChange}
+                                name="selectedTown"
+                                required
+                            >
+                                {allTowns.map((town) => (
+                                    <option key={town.id} value={town.id}>
+                                        {town.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <br />
+                        <label className="standard-form-label">
+                            Shopping Requests
+                            <textarea
+                                className="rounded-text-area"
+                                value={requesterFormData?.shoppingRequests || ""}
+                                onChange={handleChange}
+                                name="shoppingRequests"
+                                placeholder="tomatoes 1kg, milk 2L, bread whole wheat..."
+                                required
+                            />
+                        </label>
+                        <br />
+                        <button className="form-submit-button" type="submit">Submit</button>
+                    </form>
+                }
+                {formSubmitted && <p>Form submitted successfully!</p>}
+            </div>
         </div>
     );
 }

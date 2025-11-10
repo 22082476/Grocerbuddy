@@ -13,11 +13,14 @@ code {
 }
 
 :root {
+  --bg-white-colour: #FFFFFF;
   --main-bg-colour: #f9f6e8;
+  --field-bg-colour: #eae8e8;
   --main-text-colour-dark: rgb(46, 46, 46);
+  --main-text-colour-dark-placeholder: rgba(46, 46, 46, 0.515);
   --main-text-colour-light: rgb(237, 237, 237);
   --main-accent-colour: #E7A400;
-  --secondary-accent-colour: #FEE47d;
+  --secondary-accent-colour: #c68f02;
   --general-green-colour: #6CBA3A
 }
 
@@ -27,6 +30,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 p {
+  color: var(--main-text-colour-dark);
+  font-family: 'Roboto';
+}
+
+label {
   color: var(--main-text-colour-dark);
   font-family: 'Roboto';
 }

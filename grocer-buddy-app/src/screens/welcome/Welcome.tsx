@@ -12,18 +12,14 @@ const WelcomePage: React.FC = () => {
 
   return (
     <div className='main-div'>
-        <h1>Welcome to Grocer Buddy!</h1>
-        <p>Your personal grocery shopping assistant, how do you want to use our services?</p>
-        <button className='status-button' onClick={() => navigate('/buddy')}>
-          Check buddy trip status
-        </button>
-        <select value={userType} onChange={(e) => setUserType(e.target.value as UserType)}>
-            <option value="requester">Requester</option>
-            <option value="supplier">Supplier</option>
-        </select>
-        <div className='form-div' style={{marginTop:"2vh"}}>
-            {userType === "requester" ? <RequesterForm /> : <SupplierForm />}
+        <h1>Welcome to GrocerBuddy!</h1>
+        <p style={{width:"80%", textAlign:"center"}}>Your personal grocery shopping assistant, how do you want to use our services?</p>
+        <div className='usage-selection-div'>
+            <button className='status-button' onClick={() => navigate('/requester')}>Request groceries</button>
+            <button className='status-button' onClick={() => navigate('/supplier')}>Register a buddy trip</button>
+            <button className='status-button' onClick={() => navigate('/buddy')}>Check buddy trip status</button>
         </div>
+        
     </div>
   );
 }

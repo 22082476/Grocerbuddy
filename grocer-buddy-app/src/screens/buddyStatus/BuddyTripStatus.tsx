@@ -1,6 +1,7 @@
 import React, { FormEvent, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { buildApiUrl } from "../../config/api";
+import HeaderHomeButton from "../../components/headerHomeButton/HeaderHomeButton";
 import "./BuddyTripStatus.styles.css";
 
 type BuddyTripParty = {
@@ -22,7 +23,6 @@ type BuddyTripResponse = {
 const BUDDY_TRIP_ENDPOINT = "/api/BuddyTrip";
 
 const BuddyTripStatus: React.FC = () => {
-  const navigate = useNavigate();
   const { id: routeId } = useParams<{ id?: string }>();
 
   const [tripId, setTripId] = useState(routeId ?? "");
@@ -104,15 +104,12 @@ const BuddyTripStatus: React.FC = () => {
   };
 
   return (
-    <div className="buddy-status">
-      <button className="buddy-status__back" type="button" onClick={() => navigate("/")}>
-        ← back
-      </button>
-
-      <h2>check your buddy trip</h2>
-      <p className="buddy-status__hint">
-        paste the trip id from the email to see how things are going
-      </p>
+    <div className="main-div">
+      <HeaderHomeButton />
+      <label style={{marginBottom:"2vh", width: "80%", textAlign: "center"}}>Do you want to check the status of your buddy/grocery trip?</label>
+      <label style={{marginBottom:"5vh", width: "80%", textAlign: "center"}}>
+        Enter the trip id from the email you received to check the status of your buddy trip!
+      </label>
 
       <form className="buddy-status__controls" onSubmit={handleSubmit}>
         <input

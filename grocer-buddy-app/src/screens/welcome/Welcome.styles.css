@@ -1,6 +1,6 @@
 
 .main-div {
-    background-color: var(--main-bg-colour);
+    background-color: var(--bg-white-colour);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -26,11 +26,19 @@
     padding: 10px 18px;
     border: none;
     border-radius: 6px;
-    background-color: #2b7a78;
-    color: white;
+    background-color: var(--main-accent-colour);
     cursor: pointer;
 }
 
 .status-button:hover {
-    background-color: #226764;
+    background-color: var(--secondary-accent-colour);
+}
+
+.usage-selection-div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1vw;
+    margin-top: 20px;
 }
