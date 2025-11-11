@@ -116,6 +116,38 @@ resource "grafana_data_source" "prometheus-datasource" {
   is_default = true
 }
 
+resource "grafana_contact_point" "discord" {
+  name = "Discord Alerts"
+
+  discord {
+    url = var.discord_webhook_url
+    message = "{{ template \"discord.message\" .}}"
+  }
+}
+
+resource "grafana_message_template" "discord_template" {
+  name     = "discord_alert_template"
+  template = <<-EOT
+{{ define "discord.message" }}
+**Alert:** {{ .Labels.alertname }}
+**Summary:** {{ .Annotations.summary }}
+{{ end }}
+EOT
+}
+
+resource "grafana_notification_policy" "sla_discord_policy" {
+  contact_point = grafana_contact_point.discord.name
+  group_by      = ["alertname"]
+  policy {
+    matcher {
+      label = "severity"
+      match = "="
+      value = "critical"
+    }
+    contact_point = grafana_contact_point.discord.name
+  }
+}
+
 resource "grafana_rule_group" "sla_alerts" {
   name             = "SLA Alerts"
   folder_uid       = grafana_folder.sla_alerts.uid
@@ -123,7 +155,7 @@ resource "grafana_rule_group" "sla_alerts" {
 
   rule {
     name           = "Uptime < 99.9%"
-    condition      = "A < 99.9"
+    condition = "query(A) < 99.9"
     no_data_state  = "NoData"
     exec_err_state = "Alerting"
     labels         = { severity = "critical" }
@@ -150,7 +182,7 @@ resource "grafana_rule_group" "sla_alerts" {
 
   rule {
     name           = "p95 Latency > 500ms"
-    condition      = "A > 0.5"
+    condition = "query(A) > 0.5"
     no_data_state  = "NoData"
     exec_err_state = "Alerting"
     labels         = { severity = "critical" }
@@ -177,7 +209,7 @@ resource "grafana_rule_group" "sla_alerts" {
 
   rule {
     name           = "Error Rate > 1%"
-    condition      = "A > 1"
+    condition = "query(A) > 1"
     no_data_state  = "NoData"
     exec_err_state = "Alerting"
     labels         = { severity = "critical" }

@@ -2,6 +2,9 @@ trigger:
   tags:
     include:
       - '*'
+  paths:
+    include:
+      - 'grocer-buddy-app/*'
 
 pr: none
 

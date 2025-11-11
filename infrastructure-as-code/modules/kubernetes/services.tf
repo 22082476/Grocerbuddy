@@ -5,7 +5,7 @@ resource "kubernetes_service" "backend_service" {
   }
 
   spec {
-    type = "ClusterIP"
+    type = "LoadBalancer"
 
     selector = {
       app = "grocerbuddy-backend"

@@ -31,6 +31,7 @@ resource "kubernetes_deployment" "backend" {
         container {
           name  = "grocerbuddy-backend"
           image = var.backend_image
+          image_pull_policy = "Always"
           command = ["/bin/sh", "-c", "dotnet watch run --urls http://0.0.0.0:4000"]
 
           port {
@@ -75,6 +76,7 @@ resource "kubernetes_deployment" "frontend" {
         container {
           name  = "grocerbuddy-frontend"
           image = var.frontend_image
+          image_pull_policy = "Always"
 
           port {
             container_port = 80

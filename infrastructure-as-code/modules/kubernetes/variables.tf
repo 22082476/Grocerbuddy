@@ -48,3 +48,10 @@ variable "grafana_admin_password" {
   default     = "Admin@123"
   sensitive   = true
 }
+
+variable "discord_webhook_url" {
+  description = "Discord webhook URL for alerts"
+  type        = string
+  default     = "https://discord.com/api/webhooks/1437794725385211966/kN0W10AEbTLc4J8z6AZJl2P37o3SjLID_cXTpDs8ZFVlkUwwUP_W9VYWo8wym5p-0qsb"
+  sensitive   = true
+}
