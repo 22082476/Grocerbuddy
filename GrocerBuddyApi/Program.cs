@@ -45,11 +45,10 @@ builder.Services.AddCors(options =>
         }
         else
         {
-            policy.WithOrigins(allowedOrigins);
+            policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
         }
-
-        policy.AllowAnyHeader();
-        policy.AllowAnyMethod();
     });
 });
 
@@ -76,7 +75,7 @@ string[] ResolveAllowedOrigins()
         [
             "http://localhost:3000",
             "https://localhost:3000",
-             "http://grocerbuddy.eu"
+            "http://grocerbuddy.eu"
         ];
     }
 
