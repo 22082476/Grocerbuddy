@@ -12,4 +12,4 @@ COPY --from=build /app/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 WORKDIR / 
 EXPOSE 80
-CMD ["sh", "-c", "cd /usr/share/nginx/html/ && ./entrypoint.sh && nginx -g 'daemon off;'"]
+CMD ["sh", "-c", "cd /usr/share/nginx/html/ && /entrypoint.sh && nginx -g 'daemon off;'"]
