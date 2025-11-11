@@ -75,7 +75,8 @@ string[] ResolveAllowedOrigins()
         [
             "http://localhost:3000",
             "https://localhost:3000",
-            "http://grocerbuddy.eu"
+            "http://grocerbuddy.eu",
+            "https://grocerbuddy.eu"
         ];
     }
 
