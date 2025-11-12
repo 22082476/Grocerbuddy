@@ -1,0 +1,14 @@
+
+.language-switcher {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  top: 10px;
+  right: 50px;
+  gap: 5px;
+}
+
+.flag-container {
+    display: flex;
+    flex-direction: row;
+}
