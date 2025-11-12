@@ -27,9 +27,12 @@ variable "namespace" {
     default = "grocerbuddy"
 }
 
-
 variable "frontend_hostname" { 
     default = "grocerbuddy.eu" 
+}
+
+variable "backend_hostname" { 
+    default = "api.grocerbuddy.eu" 
 }
 
 variable "grafana_hostname" { 
