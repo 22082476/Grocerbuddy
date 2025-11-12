@@ -7,7 +7,7 @@ output "rancher_namespace" {
 }
 
 output "rancher_hostname" {
-  value = var.rancher_hostname
+  value = var.rancher.hostname
 }
 
 data "kubernetes_service" "grafana" {

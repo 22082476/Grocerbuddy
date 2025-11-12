@@ -1,7 +1,7 @@
 resource "kubernetes_ingress_v1" "frontend_ingress" {
   metadata {
     name      = "frontend-ingress"
-    namespace = var.namespace
+    namespace = var.namespace.prod
 
     annotations = {
       "kubernetes.io/ingress.class" = "nginx"
@@ -12,7 +12,7 @@ resource "kubernetes_ingress_v1" "frontend_ingress" {
     ingress_class_name = "nginx"
 
     rule {
-      host = var.frontend_hostname
+      host = var.frontend.hosting.prod
 
       http {
         path {
@@ -36,7 +36,7 @@ resource "kubernetes_ingress_v1" "frontend_ingress" {
 resource "kubernetes_ingress_v1" "backend_ingress" {
   metadata {
     name      = "backend-ingress"
-    namespace = var.namespace
+    namespace = var.namespace.prod
 
     annotations = {
       "kubernetes.io/ingress.class"                = "nginx"
@@ -48,7 +48,7 @@ resource "kubernetes_ingress_v1" "backend_ingress" {
     ingress_class_name = "nginx"
 
     rule {
-      host = var.backend_hostname
+      host = var.backend.hosting.prod
 
       http {
         path {

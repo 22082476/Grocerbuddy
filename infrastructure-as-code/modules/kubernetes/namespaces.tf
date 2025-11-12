@@ -6,7 +6,19 @@ resource "kubernetes_namespace" "cattle_system" {
 
 resource "kubernetes_namespace" "grocerbuddy" {
   metadata {
-    name = var.namespace
+    name = var.namespace.prod
+    }
+  }
+
+resource "kubernetes_namespace" "grocerbuddy_testing" {
+  metadata {
+    name = var.namespace.testing
+    }
+  }
+
+resource "kubernetes_namespace" "grocerbuddy_acceptance" {
+  metadata {
+    name = var.namespace.acceptance
     }
   }
 

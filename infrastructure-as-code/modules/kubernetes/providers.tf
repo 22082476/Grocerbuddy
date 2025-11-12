@@ -24,6 +24,6 @@ provider "helm" {
 }
 
 provider "grafana" {
-  url  = "http://${var.grafana_hostname}"
-  auth = "${var.grafana_admin_user}:${var.grafana_admin_password}"
+  url  = "http://${var.grafana.hostname}"
+  auth = "${var.grafana.admin_user}:${var.grafana.admin_password}"
 }

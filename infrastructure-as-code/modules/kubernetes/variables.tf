@@ -7,54 +7,108 @@ variable "kubeconfig" {
     cluster_ca_certificate = string
   })
 }
-variable "rancher_hostname" {
-  default = "hosting.grocerbuddy.eu"
+
+variable "rancher" {
+  description = "Rancher configuration"
+  type = object({
+    hostname       = string
+    admin_password = string
+  })
+
+  default = {
+    hostname       = "hosting.grocerbuddy.eu"
+    admin_password =  "Admin@123"
+  }
+
+  sensitive = true
 }
 
-variable "rancher_admin_password" {
-  default = "Admin@123"
-}
+variable "grafana" {
+  description = "Grafana configuration"
+  type = object({
+    hostname       = string
+    admin_user     = string
+    admin_password = string
+    discord_webhook_url = string
+  })
 
-variable "frontend_image" {
-  default = "thom03/grocerbuddy-frontend:stable"
-}
+  default = {
+    hostname       = "monitoring.grocerbuddy.eu"
+    admin_user     = "admin"
+    admin_password = "Admin@123"
+    discord_webhook_url = "https://discord.com/api/webhooks/1437794725385211966/kN0W10AEbTLc4J8z6AZJl2P37o3SjLID_cXTpDs8ZFVlkUwwUP_W9VYWo8wym5p-0qsb"
 
-variable "backend_image" {
-  default = "thom03/grocerbuddy-backend:stable"
+  }
+
+  sensitive = true
 }
 
 variable "namespace" {
-    default = "grocerbuddy"
+  type = object({
+    testing = string
+    acceptance = string
+    prod = string
+  })
+
+    default = {
+        testing = "grocerbuddy-testing"
+        acceptance = "grocerbuddy-acceptance"
+        prod = "grocerbuddy"
+    }
 }
 
-variable "frontend_hostname" { 
-    default = "grocerbuddy.eu" 
+variable "frontend" {
+  type = object({
+    image = object({
+        testing = string
+        acceptance = string
+        prod = string
+    })
+    hosting = object({
+        testing = string
+        acceptance = string
+        prod = string
+    })
+  })
+
+    default = {
+        image = {
+            testing = "thom03/grocerbuddy-frontend:unstable"
+            acceptance = "thom03/grocerbuddy-frontend:pre_release"
+            prod = "thom03/grocerbuddy-frontend:stable"
+        }
+        hosting = {
+            testing = "testing.grocerbuddy.eu"
+            acceptance = "acceptance.grocerbuddy.eu"
+            prod = "grocerbuddy.eu"
+        }
+    }
 }
 
-variable "backend_hostname" { 
-    default = "api.grocerbuddy.eu" 
-}
+variable "backend" {
+  type = object({
+    image = object({
+        testing = string
+        acceptance = string
+        prod = string
+    })
+    hosting = object({
+        testing = string
+        acceptance = string
+        prod = string
+    })
+  })
 
-variable "grafana_hostname" { 
-    default = "monitoring.grocerbuddy.eu" 
-}
-
-variable "grafana_admin_user" {
-  description = "Admin user for Grafana"
-  type        = string
-  default     = "admin"
-}
-
-variable "grafana_admin_password" {
-  description = "Admin password for Grafana"
-  type        = string
-  default     = "Admin@123"
-  sensitive   = true
-}
-
-variable "discord_webhook_url" {
-  description = "Discord webhook URL for alerts"
-  type        = string
-  default     = "https://discord.com/api/webhooks/1437794725385211966/kN0W10AEbTLc4J8z6AZJl2P37o3SjLID_cXTpDs8ZFVlkUwwUP_W9VYWo8wym5p-0qsb"
-  sensitive   = true
+    default = {
+        image = {
+            testing = "thom03/grocerbuddy-backend:unstable"
+            acceptance = "thom03/grocerbuddy-backend:pre_release"
+            prod = "thom03/grocerbuddy-backend:stable"
+        }
+        hosting = {
+            testing = "api-testing.grocerbuddy.eu"
+            acceptance = "api-acceptance.grocerbuddy.eu"
+            prod = "api.grocerbuddy.eu"
+        }
+    }
 }

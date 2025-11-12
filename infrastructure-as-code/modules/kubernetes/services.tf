@@ -1,7 +1,7 @@
 resource "kubernetes_service" "backend_service" {
   metadata {
     name      = "backend-service"
-    namespace = var.namespace
+    namespace = var.namespace.prod
   }
 
   spec {
@@ -21,7 +21,7 @@ resource "kubernetes_service" "backend_service" {
 resource "kubernetes_service" "frontend_service" {
   metadata {
     name      = "frontend-service"
-    namespace = var.namespace
+    namespace = var.namespace.prod
   }
 
   spec {

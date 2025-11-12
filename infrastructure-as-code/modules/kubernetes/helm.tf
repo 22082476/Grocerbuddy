@@ -5,9 +5,9 @@ resource "helm_release" "rancher" {
   chart      = "rancher"
 
   set = [
-    { name = "hostname", value = var.rancher_hostname },
+    { name = "hostname", value = var.rancher.hostname },
     { name = "replicas", value = 2 },
-    { name = "bootstrapPassword", value = var.rancher_admin_password },
+    { name = "bootstrapPassword", value = var.rancher.admin_password },
     { name = "ingress.tls.source", value = "auto" },
     { name = "service.type", value = "LoadBalancer" },
   ]
@@ -20,7 +20,7 @@ resource "helm_release" "prometheus" {
   chart      = "kube-prometheus-stack"
 
   set = [
-    { name = "grafana.adminPassword", value = var.grafana_admin_password },
+    { name = "grafana.adminPassword", value = var.grafana.admin_password },
     { name = "grafana.service.type", value = "LoadBalancer" },
     { name = "prometheus.service.type", value = "ClusterIP" }
   ]
@@ -53,11 +53,11 @@ resource "helm_release" "grafana" {
   ]
 
   set = [
-    { name = "adminPassword", value = var.grafana_admin_password },
+    { name = "adminPassword", value = var.grafana.admin_password },
     { name = "service.type", value = "LoadBalancer" },
     { name = "persistence.enabled", value = "true" },
     { name = "persistence.size", value = "10Gi" },
-    { name = "grafana.ini.server.root_url", value = "https://${var.grafana_hostname}/" },
+    { name = "grafana.ini.server.root_url", value = "https://${var.grafana.hostname}/" },
     { name = "dashboards.default.default-dashboard.enabled", value = "true" }
   ]
 
@@ -120,7 +120,7 @@ resource "grafana_contact_point" "discord" {
   name = "Discord Alerts"
 
   discord {
-    url = var.discord_webhook_url
+    url = var.grafana.discord_webhook_url
     message = "{{ template \"discord.message\" .}}"
   }
 }

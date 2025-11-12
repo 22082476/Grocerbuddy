@@ -17,4 +17,5 @@ output "rancher_external_ip" {
 
 output "rancher_url" {
   value = "https://${module.kubernetes.rancher_hostname}"
+  sensitive = true
 }
