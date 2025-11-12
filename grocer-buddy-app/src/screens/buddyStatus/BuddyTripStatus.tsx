@@ -39,14 +39,14 @@ const BuddyTripStatus: React.FC = () => {
   const loadTrip = async (rawId: string) => {
     const cleaned = rawId.trim();
     if (!cleaned) {
-      setError("enter a trip id");
+      setError("Enter a trip id");
       setTrip(null);
       return;
     }
 
     const numericId = Number(cleaned);
     if (Number.isNaN(numericId)) {
-      setError("trip id should be a number");
+      setError("Trip id should be a number");
       setTrip(null);
       return;
     }
@@ -57,13 +57,13 @@ const BuddyTripStatus: React.FC = () => {
 
       const response = await fetch(buildApiUrl(`${BUDDY_TRIP_ENDPOINT}/${numericId}`));
       if (response.status === 404) {
-        setError("no buddy trip with that id");
+        setError("No buddy trip with that id");
         setTrip(null);
         return;
       }
 
       if (!response.ok) {
-        setError("unable to load buddy trip");
+        setError("Unable to load buddy trip");
         setTrip(null);
         return;
       }
@@ -71,8 +71,8 @@ const BuddyTripStatus: React.FC = () => {
       const data: BuddyTripResponse = await response.json();
       setTrip(data);
     } catch (err) {
-      console.error("failed to get buddy trip", err);
-      setError("something went wrong, please try again");
+      console.error("Failed to get buddy trip", err);
+      setError("Something went wrong, please try again");
       setTrip(null);
     } finally {
       setLoading(false);
@@ -94,11 +94,11 @@ const BuddyTripStatus: React.FC = () => {
 
     return (
       <div className="buddy-status__card">
-        <h3>{title}</h3>
-        <p><span className="buddy-status__label">name:</span> {party.name}</p>
-        <p><span className="buddy-status__label">email:</span> {party.email}</p>
-        {party.notes && <p><span className="buddy-status__label">notes:</span> {party.notes}</p>}
-        {extra && <p><span className="buddy-status__label">extra:</span> {extra}</p>}
+        <h3>{title.charAt(0).toUpperCase() + title.slice(1)}</h3>
+        <p><span className="buddy-status__label">Name:</span> {party.name}</p>
+        <p><span className="buddy-status__label">Email:</span> {party.email}</p>
+        {party.notes && <p><span className="buddy-status__label">Notes:</span> {party.notes}</p>}
+        {extra && <p><span className="buddy-status__label">Extra:</span> {extra}</p>}
       </div>
     );
   };
@@ -119,7 +119,7 @@ const BuddyTripStatus: React.FC = () => {
           onChange={(event) => setTripId(event.target.value)}
         />
         <button type="submit" disabled={loading || tripId.trim().length === 0}>
-          {loading ? "checking..." : "check status"}
+          {loading ? "Checking..." : "Check status"}
         </button>
       </form>
 
@@ -127,9 +127,9 @@ const BuddyTripStatus: React.FC = () => {
 
       {trip && !error && (
         <div className="buddy-status__result">
-          <p><span className="buddy-status__label">trip:</span> {trip.id}</p>
-          {trip.town && <p><span className="buddy-status__label">town:</span> {trip.town}</p>}
-          <p><span className="buddy-status__label">progress:</span> {trip.progress.toLowerCase()}</p>
+          <p><span className="buddy-status__label">Trip:</span> {trip.id}</p>
+          {trip.town && <p><span className="buddy-status__label">Town:</span> {trip.town}</p>}
+          <p><span className="buddy-status__label">Progress:</span> {trip.progress.toLowerCase()}</p>
           {trip.message && <p>{trip.message}</p>}
 
           {renderParty("receiver", trip.requester)}

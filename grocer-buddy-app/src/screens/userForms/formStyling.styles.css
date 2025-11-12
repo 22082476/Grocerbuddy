@@ -78,3 +78,7 @@
     cursor: pointer;
     align-self: center;
 }
+
+.form-submit-button:hover {
+    background-color: var(--secondary-accent-colour);
+}

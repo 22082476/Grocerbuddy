@@ -25,11 +25,11 @@ internal static class BuddyTripEmailTemplates
         var link = BuildLink(linkBase, buddyTrip.Id);
         var subject = $"GrocerBuddy Update: Buddy Trip #{buddyTrip.Id} {progress}";
         var html = $"""
-            <p>hi {HtmlEncoder.Default.Encode(requester.Name)},</p>
-            <p>your grocer buddy {HtmlEncoder.Default.Encode(supplier.Name)} is now {progress.ToLowerInvariant()} for {HtmlEncoder.Default.Encode(townName)}.</p>
-            <p><strong>supermarket:</strong> {supermarket}<br/><strong>time:</strong> {HtmlEncoder.Default.Encode(deliveryDate)}</p>
-            <p>track your trip: <a href="{link}">{link}</a></p>
-            <p>buddy trip id: {buddyTrip.Id}</p>
+            <p>Hi {HtmlEncoder.Default.Encode(requester.Name)},</p>
+            <p>Your grocer buddy {HtmlEncoder.Default.Encode(supplier.Name)} is now {progress.ToLowerInvariant()} for {HtmlEncoder.Default.Encode(townName)}.</p>
+            <p><strong>Supermarket:</strong> {supermarket}<br/><strong>Time:</strong> {HtmlEncoder.Default.Encode(deliveryDate)}</p>
+            <p>Track your trip: <a href="{link}">{link}</a></p>
+            <p>Buddy trip id: {buddyTrip.Id}</p>
             """;
 
         return (subject, html);
@@ -50,11 +50,11 @@ internal static class BuddyTripEmailTemplates
         var link = BuildLink(linkBase, buddyTrip.Id);
         var subject = $"GrocerBuddy Update: Buddy Trip #{buddyTrip.Id} {progress}";
         var html = $"""
-            <p>hi {HtmlEncoder.Default.Encode(supplier.Name)},</p>
-            <p>you have been paired with {HtmlEncoder.Default.Encode(requester.Name)} in {HtmlEncoder.Default.Encode(townName)}.</p>
-            <p><strong>request summary:</strong> {needsSummary}</p>
-            <p>review the match: <a href="{link}">{link}</a></p>
-            <p>buddy trip id: {buddyTrip.Id}</p>
+            <p>Hi {HtmlEncoder.Default.Encode(supplier.Name)},</p>
+            <p>You have been paired with {HtmlEncoder.Default.Encode(requester.Name)} in {HtmlEncoder.Default.Encode(townName)}.</p>
+            <p><strong>Request summary:</strong> {needsSummary}</p>
+            <p>Review the match: <a href="{link}">{link}</a></p>
+            <p>Buddy trip id: {buddyTrip.Id}</p>
             """;
 
         return (subject, html);

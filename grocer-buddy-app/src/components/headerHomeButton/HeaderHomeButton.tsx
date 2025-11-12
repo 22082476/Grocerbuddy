@@ -8,7 +8,7 @@ const HeaderHomeButton: React.FC = () => {
     return (
         <div className='header-home-button-div'>
             <button className="home-button" type="button" onClick={() => navigate("/")}>
-                ← home
+                ← Home
             </button>
             <h1 style={{marginTop:"none"}}>
                 GrocerBuddy

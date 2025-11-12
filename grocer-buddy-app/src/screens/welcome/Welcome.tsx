@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import RequesterForm from '../userForms/requesterForm';
 import SupplierForm from '../userForms/supplierForm';
 import './Welcome.styles.css';
+import img from '../../assets/images/grocerbuddy-bag.png';
 
 type UserType = "requester" | "supplier";
 
@@ -19,7 +20,7 @@ const WelcomePage: React.FC = () => {
             <button className='status-button' onClick={() => navigate('/supplier')}>Register a buddy trip</button>
             <button className='status-button' onClick={() => navigate('/buddy')}>Check buddy trip status</button>
         </div>
-        
+        <img className='welcome-img' src={img} alt="GrocerBuddy Bag"></img>
     </div>
   );
 }
