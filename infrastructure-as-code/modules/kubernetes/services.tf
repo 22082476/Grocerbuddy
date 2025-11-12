@@ -12,7 +12,7 @@ resource "kubernetes_service" "backend_service" {
     }
 
     port {
-      port        = 4000
+      port        = 80
       target_port = 4000
     }
   }
