@@ -4,6 +4,7 @@ import WelcomePage from "./screens/welcome/Welcome";
 import BuddyTripStatus from "./screens/buddyStatus/BuddyTripStatus";
 import RequesterForm from "./screens/userForms/requesterForm";
 import SupplierForm from "./screens/userForms/supplierForm";
+import Register from "./screens/register/Register";
 import "./App.css";
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
         <Route path="/supplier" element={<SupplierForm />} />
         <Route path="/buddy" element={<BuddyTripStatus />} />
         <Route path="/buddy/:id" element={<BuddyTripStatus />} />
+        <Route path="/register" element={<Register />} />
       </Routes>
     </BrowserRouter>
   );

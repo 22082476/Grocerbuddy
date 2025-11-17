@@ -17,6 +17,7 @@ const WelcomePage: React.FC = () => {
             <button className='status-button' onClick={() => navigate('/requester')}>Request groceries</button>
             <button className='status-button' onClick={() => navigate('/supplier')}>Register a buddy trip</button>
             <button className='status-button' onClick={() => navigate('/buddy')}>Check buddy trip status</button>
+            <button className='status-button' onClick={() => navigate('/register')}>Create an account</button>
         </div>
         <img className='welcome-img' src={img} alt="GrocerBuddy Bag"></img>
         <LanguageSwitcher />
