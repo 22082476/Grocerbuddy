@@ -1,0 +1,225 @@
+.register_page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 16px;
+}
+
+.register_form {
+    width: 100%;
+    max-width: 540px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.register_form__full {
+    grid-column: span 2;
+}
+
+.register_form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.register_form__input,
+.register_form__select {
+    border: 1px solid #ccc;
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background-color: var(--field-bg-colour);
+}
+
+.register_form__role {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.register_form__role a {
+    color: var(--main-accent-colour);
+    text-decoration: none;
+}
+
+.register_form__role button {
+    border: none;
+    background: none;
+    color: var(--main-accent-colour);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.register_form__role a:hover {
+    text-decoration: underline;
+}
+
+.register_form__role button:hover {
+    color: var(--secondary-accent-colour);
+    text-decoration: underline;
+}
+
+.register_form__submit {
+    grid-column: span 2;
+    width: 100%;
+    display: flex;
+}
+
+.register_status {
+    min-height: 24px;
+    color: #2f855a;
+}
+
+.register_error {
+    color: #c53030;
+}
+
+.register_choice {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #fbfbf8 0%, #f8fbfb 60%, #fbfbf8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 48px 20px 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.register_choice__intro {
+    max-width: 640px;
+    color: #566166;
+    font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.register_choice__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    width: 100%;
+    max-width: 880px;
+}
+
+.register_choice__card {
+    background-color: #ffffff;
+    border-radius: 24px;
+    padding: 28px 26px;
+    box-shadow: 0 20px 40px rgba(47, 58, 60, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    text-align: left;
+    color: #1a1c1d;
+}
+
+.register_choice__card:focus-visible {
+    outline: 3px solid rgba(48, 108, 89, 0.28);
+    outline-offset: 6px;
+}
+
+.register_choice__brand {
+    font-size: clamp(2.5rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: #306c59;
+}
+
+.register_choice__headline {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    color: #111;
+    margin: 12px 0;
+}
+
+.register_choice__icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background-color: rgba(48, 108, 89, 0.12);
+    color: #306c59;
+}
+
+.register_choice__label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #306c59;
+}
+
+.register_choice__title {
+    font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+    margin: 0;
+}
+
+.register_choice__title_alt {
+    font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+    color: #1e3d33;
+}
+
+.register_choice__card ul {
+    padding-left: 18px;
+    color: #333;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.register_choice__card li + li {
+    margin-top: 6px;
+}
+
+.register_choice__cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--main-accent-colour);
+    color: #1e3d33;
+    border: none;
+    border-radius: 999px;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: none;
+    transition: transform 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+
+.register_choice__cta:hover {
+    background-color: var(--main-accent-colour);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.register_choice__login {
+    margin-top: 32px;
+    color: #5a5e60;
+}
+
+.register_choice__login a,
+.register_choice__back {
+    color: #306c59;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.register_choice__back {
+    margin-top: 6px;
+    font-size: 0.95rem;
+}
+
+.register_choice__transition {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #fbfbf8 0%, #f8fbfb 100%);
+    z-index: 5;
+}

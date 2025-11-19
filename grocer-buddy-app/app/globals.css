@@ -1,0 +1,47 @@
+Reset and base styles
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Open Sans', 'Segoe UI', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+}
+
+h1, h2, h3, h4, h5, h6,
+p, span, li, ul, a,
+label {
+  color: var(--main-text-colour-dark);
+  font-family: 'Open Sans', sans-serif;
+}
+
+:root {
+  --bg-white-colour: #FFFFFF;
+  --main-bg-colour: #f9f6e8;
+  --field-bg-colour: #eae8e8;
+  --main-text-colour-dark: rgb(46, 46, 46);
+  --main-text-colour-dark-placeholder: rgba(46, 46, 46, 0.515);
+  --main-text-colour-light: rgb(237, 237, 237);
+  --main-accent-colour: #E7A400;
+  --secondary-accent-colour: #c68f02;
+  --general-green-colour: #6CBA3A;
+
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --font-sans: var(--font-open-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}

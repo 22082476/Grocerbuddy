@@ -1,0 +1,166 @@
+'use client';
+
+import React, { useEffect, useMemo, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import HeaderHomeButton, { AccentButton } from "@/components/homeButton/HomeButton";
+import { createUser } from "@/services/userApi";
+import style from "../register.module.css";
+
+type UserRole = "Receiver" | "Supplier";
+
+type RegisterForm = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  province: string;
+  postalCode: string;
+};
+
+const buildInitialForm = (): RegisterForm => ({
+  firstName: "",
+  lastName: "",
+  email: "",
+  password: "",
+  addressLine1: "",
+  addressLine2: "",
+  city: "",
+  province: "",
+  postalCode: "",
+});
+
+const Register: React.FC = () => {
+  const router = useRouter();
+  const pathname = usePathname(); // e.g., /register/supplier
+  const roleParam = pathname.split("/")[2]; // get role from URL
+
+  const selectedRole = useMemo<UserRole>(() => {
+    if (roleParam?.toLowerCase() === "supplier") return "Supplier";
+    return "Receiver";
+  }, [roleParam]);
+
+  const [form, setForm] = useState<RegisterForm>(() => buildInitialForm());
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const isReceiver = selectedRole === "Receiver";
+
+  useEffect(() => {
+    setForm(buildInitialForm());
+    setSuccess(null);
+    setError(null);
+  }, [selectedRole]);
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setSuccess(null);
+    setError(null);
+
+    try {
+      await createUser({
+        FirstName: form.firstName.trim(),
+        LastName: form.lastName.trim(),
+        Email: form.email.trim(),
+        Password: form.password,
+        Role: selectedRole,
+        AddressLine1: isReceiver ? form.addressLine1.trim() : null,
+        AddressLine2: isReceiver ? (form.addressLine2.trim() || null) : null,
+        City: isReceiver ? form.city.trim() : null,
+        Province: isReceiver ? form.province.trim() : null,
+        PostalCode: isReceiver ? form.postalCode.trim() : null,
+      });
+      setSuccess("Registered successfully.");
+      setForm(buildInitialForm());
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <motion.div
+      className={style.register_page}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+    >
+      <HeaderHomeButton />
+      <h1>Register</h1>
+      <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
+      <form className={style.register_form} onSubmit={handleSubmit}>
+        <div className={`${style.register_form__role} ${style.register_form__full}`}>
+          <span>Registering as {selectedRole.toLowerCase()}.</span>
+          <button type="button" onClick={() => router.push("/register")}>
+            Pick a different role
+          </button>
+        </div>
+
+        <div className={style.register_form__field}>
+          <label>First name</label>
+          <input name="firstName" value={form.firstName} onChange={handleChange} className={style.register_form__input} required />
+        </div>
+        <div className={style.register_form__field}>
+          <label>Last name</label>
+          <input name="lastName" value={form.lastName} onChange={handleChange} className={style.register_form__input} required />
+        </div>
+        <div className={`${style.register_form__field} ${style.register_form__full}`}>
+          <label>Email</label>
+          <input type="email" name="email" value={form.email} onChange={handleChange} className={style.register_form__input} required />
+        </div>
+        <div className={`${style.register_form__field} ${style.register_form__full}`}>
+          <label>Password</label>
+          <input type="password" name="password" value={form.password} onChange={handleChange} className={style.register_form__input} required />
+        </div>
+
+        {isReceiver && (
+          <>
+            <div className={`${style.register_form__field} ${style.register_form__full}`}>
+              <label>Address line 1</label>
+              <input name="addressLine1" value={form.addressLine1} onChange={handleChange} className={style.register_form__input} required />
+            </div>
+            <div className={`${style.register_form__field} ${style.register_form__full}`}>
+              <label>Address line 2</label>
+              <input name="addressLine2" value={form.addressLine2} onChange={handleChange} className={style.register_form__input} placeholder="Optional" />
+            </div>
+            <div className={style.register_form__field}>
+              <label>City</label>
+              <input name="city" value={form.city} onChange={handleChange} className={style.register_form__input} required />
+            </div>
+            <div className={style.register_form__field}>
+              <label>Province</label>
+              <input name="province" value={form.province} onChange={handleChange} className={style.register_form__input} required />
+            </div>
+            <div className={style.register_form__field}>
+              <label>Postal code</label>
+              <input name="postalCode" value={form.postalCode} onChange={handleChange} className={style.register_form__input} required />
+            </div>
+          </>
+        )}
+
+        <div className={`${style.register_form__submit} ${style.register_form__full}`}>
+          <AccentButton type="submit" disabled={submitting} fullWidth>
+            {submitting ? "Submitting..." : "Register"}
+          </AccentButton>
+        </div>
+      </form>
+
+      <div className={style.register_status}>
+        {success && <span>{success}</span>}
+        {error && <span className={style.register_error}>{error}</span>}
+      </div>
+    </motion.div>
+  );
+};
+
+export default Register;

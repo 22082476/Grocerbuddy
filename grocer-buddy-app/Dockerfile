@@ -1,15 +1,29 @@
-FROM node:25-alpine AS build
+FROM node:25-alpine AS builder
+
 WORKDIR /app
+
 COPY package*.json ./
+
 RUN npm ci
+
 COPY . .
+
 RUN npm run build
 
-FROM nginx:alpine
-RUN apk add --no-cache bash gettext dos2unix
-COPY --from=build /app/build /usr/share/nginx/html
-COPY --from=build /app/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-WORKDIR / 
+FROM node:25-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/next.config.js ./
+COPY --from=builder /app/package.json ./
+
+ENV PORT=80
 EXPOSE 80
-CMD ["sh", "-c", "cd /usr/share/nginx/html/ && /entrypoint.sh && nginx -g 'daemon off;'"]
+
+# Start Next.js in production
+CMD ["npm", "run", "start"]
