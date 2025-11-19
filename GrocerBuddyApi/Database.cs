@@ -67,11 +67,12 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.FirstName).IsRequired().HasMaxLength(100);
             entity.Property(e => e.LastName).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Email).IsRequired().HasMaxLength(320);
-            entity.Property(e => e.AddressLine1).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Password).IsRequired().HasMaxLength(128);
+            entity.Property(e => e.AddressLine1).HasMaxLength(200);
             entity.Property(e => e.AddressLine2).HasMaxLength(200);
-            entity.Property(e => e.City).IsRequired().HasMaxLength(100);
-            entity.Property(e => e.Province).IsRequired().HasMaxLength(100);
-            entity.Property(e => e.PostalCode).IsRequired().HasMaxLength(20);
+            entity.Property(e => e.City).HasMaxLength(100);
+            entity.Property(e => e.Province).HasMaxLength(100);
+            entity.Property(e => e.PostalCode).HasMaxLength(20);
             entity.Property(e => e.Role).HasConversion<string>().HasMaxLength(32);
             entity.HasIndex(e => e.Email).IsUnique();
         });
