@@ -13,20 +13,23 @@ public sealed class CreateUserRequest
     [Required, EmailAddress, MaxLength(320)]
     public string Email { get; init; } = string.Empty;
 
-    [Required, MaxLength(200)]
-    public string AddressLine1 { get; init; } = string.Empty;
+    [Required, MaxLength(128)]
+    public string Password { get; init; } = string.Empty;
+
+    [MaxLength(200)]
+    public string? AddressLine1 { get; init; }
 
     [MaxLength(200)]
     public string? AddressLine2 { get; init; }
 
-    [Required, MaxLength(100)]
-    public string City { get; init; } = string.Empty;
+    [MaxLength(100)]
+    public string? City { get; init; }
 
-    [Required, MaxLength(100)]
-    public string Province { get; init; } = string.Empty;
+    [MaxLength(100)]
+    public string? Province { get; init; }
 
-    [Required, MaxLength(20)]
-    public string PostalCode { get; init; } = string.Empty;
+    [MaxLength(20)]
+    public string? PostalCode { get; init; }
 
     [Required]
     public UserRole Role { get; init; }
