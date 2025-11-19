@@ -4,10 +4,12 @@ type ApiConfig = {
 
 const resolveBaseUrl = (): string => {
   try {
-    const configuredBaseUrl = window.REACT_APP_API_BASE_URL?.trim();
+    const configuredBaseUrl =
+      process.env.REACT_APP_API_BASE_URL?.trim() ??
+      window.REACT_APP_API_BASE_URL?.trim();
     if (!configuredBaseUrl) {
       throw new Error(
-        "REACT_APP_API_BASE_URL must be configuredd.",
+        "REACT_APP_API_BASE_URL must be configured.",
       );
     }
 
