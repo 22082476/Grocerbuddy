@@ -20,7 +20,12 @@ builder.Services.AddHttpClient<IResend, ResendClient>();
 builder.Services.AddScoped<IBuddyTripNotificationService, BuddyTripNotificationService>();
 builder.Services.AddMemoryCache();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // Accept/emit enums as strings so UI payloads like "Supplier" bind correctly
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 
 var connectionString = ResolveConnectionString();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
