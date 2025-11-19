@@ -1,20 +1,19 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import './HeaderHomeButton.styles.css';
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import "./HeaderHomeButton.styles.css";
 
 const HeaderHomeButton: React.FC = () => {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    return (
-        <div className='header-home-button-div'>
-            <button className="home-button" type="button" onClick={() => navigate("/")}>
-                ← Home
-            </button>
-            <h1 style={{marginTop:"none"}}>
-                GrocerBuddy
-            </h1>
-        </div>
-    );
-}
+  return (
+    <div className="header-home-button">
+      <button type="button" onClick={() => navigate("/")}>
+        <ArrowLeft size={18} />
+        <span>Back home</span>
+      </button>
+    </div>
+  );
+};
 
 export default HeaderHomeButton;
