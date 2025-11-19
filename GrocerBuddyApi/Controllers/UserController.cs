@@ -14,6 +14,18 @@ public class UserController(ApplicationDbContext context) : ControllerBase
             return BadRequest(ModelState);
         }
 
+        var isReceiver = request.Role == UserRole.Receiver;
+        if (isReceiver)
+        {
+            if (string.IsNullOrWhiteSpace(request.AddressLine1) ||
+                string.IsNullOrWhiteSpace(request.City) ||
+                string.IsNullOrWhiteSpace(request.Province) ||
+                string.IsNullOrWhiteSpace(request.PostalCode))
+            {
+                return BadRequest("Receivers must include address details.");
+            }
+        }
+
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var exists = await context.Users.AnyAsync(u => u.Email == normalizedEmail, cancellationToken);
         if (exists)
@@ -21,16 +33,23 @@ public class UserController(ApplicationDbContext context) : ControllerBase
             return Conflict("A user with this email already exists.");
         }
 
+        var password = request.Password.Trim();
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return BadRequest("Password is required.");
+        }
+
         var user = new User
         {
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
             Email = normalizedEmail,
-            AddressLine1 = request.AddressLine1.Trim(),
-            AddressLine2 = request.AddressLine2?.Trim(),
-            City = request.City.Trim(),
-            Province = request.Province.Trim(),
-            PostalCode = request.PostalCode.Trim(),
+            Password = password,
+            AddressLine1 = isReceiver ? request.AddressLine1?.Trim() : null,
+            AddressLine2 = isReceiver ? request.AddressLine2?.Trim() : null,
+            City = isReceiver ? request.City?.Trim() : null,
+            Province = isReceiver ? request.Province?.Trim() : null,
+            PostalCode = isReceiver ? request.PostalCode?.Trim() : null,
             Role = request.Role
         };
 
