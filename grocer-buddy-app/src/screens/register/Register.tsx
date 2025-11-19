@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import HeaderHomeButton from "../../components/headerHomeButton/HeaderHomeButton";
 import { createUser } from "../../services/userApi";
 import "./Register.styles.css";
@@ -83,7 +84,12 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="register-page">
+    <motion.div
+      className="register-page"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+    >
       <HeaderHomeButton />
       <h1>Register</h1>
       <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
@@ -196,7 +202,7 @@ const Register: React.FC = () => {
         {success && <span>{success}</span>}
         {error && <span className="register-error">{error}</span>}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

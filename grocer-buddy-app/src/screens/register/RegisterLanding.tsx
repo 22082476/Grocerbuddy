@@ -18,7 +18,7 @@ const RegisterLanding: React.FC = () => {
 
   useEffect(() => {
     if (!transitioning || !pendingRole) return;
-    const timeout = setTimeout(() => navigate(`/register/${pendingRole}`), 450);
+    const timeout = setTimeout(() => navigate(`/register/${pendingRole}`), 320);
     return () => clearTimeout(timeout);
   }, [pendingRole, transitioning, navigate]);
 
@@ -34,6 +34,7 @@ const RegisterLanding: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05 }}
           whileHover={{ y: -2 }}
+          onClick={() => startTransition("receiver")}
         >
           <div className="register-choice__icon" aria-hidden="true">
             <ShoppingBag size={44} strokeWidth={1.8} />
@@ -44,7 +45,7 @@ const RegisterLanding: React.FC = () => {
             <li>Use GrocerBuddy to request the groceries you need.</li>
             <li>Pair with nearby suppliers who can deliver to you.</li>
           </ul>
-          <motion.button whileTap={{ scale: 0.96 }} onClick={() => startTransition("receiver")}>
+          <motion.button type="button" whileTap={{ scale: 0.96 }}>
             Continue as receiver
           </motion.button>
         </motion.article>
@@ -54,6 +55,7 @@ const RegisterLanding: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.15 }}
           whileHover={{ y: -2 }}
+          onClick={() => startTransition("supplier")}
         >
           <div className="register-choice__icon" aria-hidden="true">
             <HeartHandshake size={44} strokeWidth={1.8} />
@@ -64,7 +66,7 @@ const RegisterLanding: React.FC = () => {
             <li>Help neighbors by sharing your planned supermarket trips.</li>
             <li>Receive organized requests and deliver where it matters.</li>
           </ul>
-          <motion.button whileTap={{ scale: 0.96 }} onClick={() => startTransition("supplier")}>
+          <motion.button type="button" whileTap={{ scale: 0.96 }}>
             Continue as supplier
           </motion.button>
         </motion.article>
@@ -82,7 +84,7 @@ const RegisterLanding: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.3 }}
           />
         )}
       </AnimatePresence>
