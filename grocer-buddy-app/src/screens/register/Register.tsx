@@ -42,12 +42,14 @@ const Register: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const isReceiver = selectedRole === "Receiver";
 
   useEffect(() => {
     setForm(buildInitialForm());
     setSuccess(null);
     setError(null);
+    setAcceptedTerms(false);
   }, [selectedRole]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,6 +83,10 @@ const Register: React.FC = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleTermsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setAcceptedTerms(event.target.checked);
   };
 
   return (
@@ -194,7 +200,28 @@ const Register: React.FC = () => {
             </div>
           </>
         )}
-        <button type="submit" className="register-form__submit" disabled={submitting}>
+        <div className="register-form__checkbox register-form__full">
+          <label>
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={handleTermsChange}
+              required
+            />
+            <span>
+              I agree to the{" "}
+              <a href="/legal/terms-of-use.html" target="_blank" rel="noreferrer">
+                Terms of Use
+              </a>{" "}
+              and{" "}
+              <a href="/legal/privacy-policy.html" target="_blank" rel="noreferrer">
+                Privacy Policy
+              </a>
+              .
+            </span>
+          </label>
+        </div>
+        <button type="submit" className="register-form__submit" disabled={submitting || !acceptedTerms}>
           {submitting ? "Submitting..." : "Register"}
         </button>
       </form>
