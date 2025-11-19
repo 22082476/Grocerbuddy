@@ -135,15 +135,15 @@
 }
 
 .register-choice__brand {
-    font-size: 20px;
-    font-weight: 600;
+    font-size: clamp(2.5rem, 5vw, 3.2rem);
+    font-weight: 700;
     color: #306c59;
 }
 
 .register-choice__headline {
     font-size: clamp(2rem, 4vw, 2.8rem);
     color: #111;
-    margin: 4px 0;
+    margin: 12px 0;
 }
 
 .register-choice__icon {
@@ -154,7 +154,7 @@
 
 .register-choice__label {
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 700;
     color: #306c59;
 }
 
@@ -177,7 +177,7 @@
 .register-choice__back {
     color: #306c59;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .register-choice__back {

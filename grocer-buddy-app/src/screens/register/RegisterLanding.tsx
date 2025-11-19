@@ -25,9 +25,8 @@ const RegisterLanding: React.FC = () => {
   return (
     <div className="register-choice">
       <HeaderHomeButton />
-      <span className="register-choice__brand">Grocerbuddy</span>
-      <h1 className="register-choice__headline">How do you want to help today?</h1>
-      <p className="register-choice__intro">Select your role below to get started.</p>
+      <h1 className="register-choice__brand">Grocerbuddy</h1>
+      <p className="register-choice__intro">Pick how you'd like to join the GrocerBuddy community.</p>
       <div className="register-choice__options">
         <motion.article
           className="register-choice__card"
