@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import HeaderHomeButton from "../../components/headerHomeButton/HeaderHomeButton";
 import { createUser } from "../../services/userApi";
 import "./Register.styles.css";
@@ -9,33 +10,46 @@ type RegisterForm = {
   firstName: string;
   lastName: string;
   email: string;
+  password: string;
   addressLine1: string;
   addressLine2: string;
   city: string;
   province: string;
   postalCode: string;
-  role: UserRole;
 };
 
-const initialForm: RegisterForm = {
+const buildInitialForm = (): RegisterForm => ({
   firstName: "",
   lastName: "",
   email: "",
+  password: "",
   addressLine1: "",
   addressLine2: "",
   city: "",
   province: "",
   postalCode: "",
-  role: "Receiver",
-};
+});
 
 const Register: React.FC = () => {
-  const [form, setForm] = useState<RegisterForm>(initialForm);
+  const { role: roleParam } = useParams<{ role?: string }>();
+  const selectedRole = useMemo<UserRole>(() => {
+    if (roleParam?.toLowerCase() === "supplier") return "Supplier";
+    return "Receiver";
+  }, [roleParam]);
+
+  const [form, setForm] = useState<RegisterForm>(() => buildInitialForm());
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const isReceiver = selectedRole === "Receiver";
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  useEffect(() => {
+    setForm(buildInitialForm());
+    setSuccess(null);
+    setError(null);
+  }, [selectedRole]);
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
@@ -51,15 +65,16 @@ const Register: React.FC = () => {
         FirstName: form.firstName.trim(),
         LastName: form.lastName.trim(),
         Email: form.email.trim(),
-        AddressLine1: form.addressLine1.trim(),
-        AddressLine2: form.addressLine2.trim() || null,
-        City: form.city.trim(),
-        Province: form.province.trim(),
-        PostalCode: form.postalCode.trim(),
-        Role: form.role,
+        Password: form.password,
+        Role: selectedRole,
+        AddressLine1: isReceiver ? form.addressLine1.trim() : null,
+        AddressLine2: isReceiver ? (form.addressLine2.trim() || null) : null,
+        City: isReceiver ? form.city.trim() : null,
+        Province: isReceiver ? form.province.trim() : null,
+        PostalCode: isReceiver ? form.postalCode.trim() : null,
       });
       setSuccess("Registered successfully.");
-      setForm(initialForm);
+      setForm(buildInitialForm());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -73,6 +88,10 @@ const Register: React.FC = () => {
       <h1>Register</h1>
       <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
       <form className="register-form" onSubmit={handleSubmit}>
+        <div className="register-form__role register-form__full">
+          <span>Registering as {selectedRole.toLowerCase()}.</span>
+          <Link to="/register">Pick a different role</Link>
+        </div>
         <div className="register-form__field">
           <label>First name</label>
           <input
@@ -105,67 +124,70 @@ const Register: React.FC = () => {
           />
         </div>
         <div className="register-form__field register-form__full">
-          <label>Address line 1</label>
+          <label>Password</label>
           <input
-            name="addressLine1"
-            value={form.addressLine1}
+            type="text"
+            name="password"
+            value={form.password}
             onChange={handleChange}
             className="register-form__input"
             required
           />
         </div>
-        <div className="register-form__field register-form__full">
-          <label>Address line 2</label>
-          <input
-            name="addressLine2"
-            value={form.addressLine2}
-            onChange={handleChange}
-            className="register-form__input"
-            placeholder="Optional"
-          />
-        </div>
-        <div className="register-form__field">
-          <label>City</label>
-          <input
-            name="city"
-            value={form.city}
-            onChange={handleChange}
-            className="register-form__input"
-            required
-          />
-        </div>
-        <div className="register-form__field">
-          <label>Province</label>
-          <input
-            name="province"
-            value={form.province}
-            onChange={handleChange}
-            className="register-form__input"
-            required
-          />
-        </div>
-        <div className="register-form__field">
-          <label>Postal code</label>
-          <input
-            name="postalCode"
-            value={form.postalCode}
-            onChange={handleChange}
-            className="register-form__input"
-            required
-          />
-        </div>
-        <div className="register-form__field">
-          <label>Role</label>
-          <select
-            name="role"
-            value={form.role}
-            onChange={handleChange}
-            className="register-form__select"
-          >
-            <option value="Receiver">Receiver</option>
-            <option value="Supplier">Supplier</option>
-          </select>
-        </div>
+        {isReceiver && (
+          <>
+            <div className="register-form__field register-form__full">
+              <label>Address line 1</label>
+              <input
+                name="addressLine1"
+                value={form.addressLine1}
+                onChange={handleChange}
+                className="register-form__input"
+                required
+              />
+            </div>
+            <div className="register-form__field register-form__full">
+              <label>Address line 2</label>
+              <input
+                name="addressLine2"
+                value={form.addressLine2}
+                onChange={handleChange}
+                className="register-form__input"
+                placeholder="Optional"
+              />
+            </div>
+            <div className="register-form__field">
+              <label>City</label>
+              <input
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                className="register-form__input"
+                required
+              />
+            </div>
+            <div className="register-form__field">
+              <label>Province</label>
+              <input
+                name="province"
+                value={form.province}
+                onChange={handleChange}
+                className="register-form__input"
+                required
+              />
+            </div>
+            <div className="register-form__field">
+              <label>Postal code</label>
+              <input
+                name="postalCode"
+                value={form.postalCode}
+                onChange={handleChange}
+                className="register-form__input"
+                required
+              />
+            </div>
+          </>
+        )}
         <button type="submit" className="register-form__submit" disabled={submitting}>
           {submitting ? "Submitting..." : "Register"}
         </button>
