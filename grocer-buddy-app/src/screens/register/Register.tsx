@@ -126,7 +126,7 @@ const Register: React.FC = () => {
         <div className="register-form__field register-form__full">
           <label>Password</label>
           <input
-            type="text"
+            type="password"
             name="password"
             value={form.password}
             onChange={handleChange}
