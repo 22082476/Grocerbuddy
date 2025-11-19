@@ -1,0 +1,10 @@
+User-agent: *
+# Allow crawling of all public pages
+Disallow: /static/js/
+Disallow: /static/css/
+Disallow: /static/media/
+Disallow: /service-worker.js
+Disallow: /manifest.json
+Disallow: /favicon.ico
+
+Allow: /

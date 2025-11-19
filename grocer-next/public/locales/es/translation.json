@@ -1,0 +1,10 @@
+{
+    "welcome": "¡Bienvenido a Grocer Buddy!",
+    "login": "Iniciar sesión",
+    "signup": "Regístrate",
+    "logout": "Cerrar sesión",
+    "grocery_list": "Lista de compras",
+    "add_item": "Agregar artículo",
+    "remove_item": "Eliminar artículo",
+    "total_items": "Total de artículos: {{count}}"
+}
