@@ -47,17 +47,36 @@ const Register: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const isReceiver = selectedRole === "Receiver";
 
   useEffect(() => {
     setForm(buildInitialForm());
     setSuccess(null);
     setError(null);
+    setAcceptedTerms(false);
   }, [selectedRole]);
+
+  const hasAllRequiredFields = useMemo(() => {
+    const isFieldFilled = (value: string) => value.trim().length > 0;
+    const commonFields: Array<keyof RegisterForm> = ["firstName", "lastName", "email", "password"];
+    const receiverFields: Array<keyof RegisterForm> = ["addressLine1", "city", "province", "postalCode"];
+
+    const commonComplete = commonFields.every((field) => isFieldFilled(form[field]));
+    const receiverComplete = !isReceiver || receiverFields.every((field) => isFieldFilled(form[field]));
+
+    return commonComplete && receiverComplete;
+  }, [form, isReceiver]);
+
+  const canSubmit = hasAllRequiredFields && acceptedTerms;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleTermsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setAcceptedTerms(event.target.checked);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -148,9 +167,38 @@ const Register: React.FC = () => {
           </>
         )}
 
+        <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
+          <label>
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={handleTermsChange}
+              required
+            />
+            <span>
+              I agree to the{" "}
+              <a href="/terms.html" target="_blank" rel="noreferrer">
+                Terms of Use
+              </a>{" "}
+              and{" "}
+              <a href="/privacy.html" target="_blank" rel="noreferrer">
+                Privacy Policy
+              </a>
+              .
+            </span>
+          </label>
+        </div>
+
         <div className={`${style.register_form__submit} ${style.register_form__full}`}>
-          <AccentButton type="submit" disabled={submitting} fullWidth>
-            {submitting ? "Submitting..." : "Register"}
+          <AccentButton type="submit" disabled={submitting || !canSubmit} fullWidth>
+            {submitting ? (
+              <>
+                <span className={style.register_form__spinner} aria-hidden="true" />
+                Submitting...
+              </>
+            ) : (
+              "Register"
+            )}
           </AccentButton>
         </div>
       </form>
