@@ -1,6 +1,7 @@
 using GrocerBuddyApi.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using BCryptNet = BCrypt.Net.BCrypt;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -38,13 +39,14 @@ public class UserController(ApplicationDbContext context) : ControllerBase
         {
             return BadRequest("Password is required.");
         }
+        var passwordHash = BCryptNet.HashPassword(password);
 
         var user = new User
         {
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
             Email = normalizedEmail,
-            Password = password,
+            Password = passwordHash,
             AddressLine1 = isReceiver ? request.AddressLine1?.Trim() : null,
             AddressLine2 = isReceiver ? request.AddressLine2?.Trim() : null,
             City = isReceiver ? request.City?.Trim() : null,
