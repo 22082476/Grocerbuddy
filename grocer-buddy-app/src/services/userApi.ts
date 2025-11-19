@@ -4,12 +4,13 @@ export type CreateUserPayload = {
   FirstName: string;
   LastName: string;
   Email: string;
-  AddressLine1: string;
-  AddressLine2: string | null;
-  City: string;
-  Province: string;
-  PostalCode: string;
+  Password: string;
   Role: "Receiver" | "Supplier";
+  AddressLine1?: string | null;
+  AddressLine2?: string | null;
+  City?: string | null;
+  Province?: string | null;
+  PostalCode?: string | null;
 };
 
 export const createUser = async (payload: CreateUserPayload): Promise<void> => {
