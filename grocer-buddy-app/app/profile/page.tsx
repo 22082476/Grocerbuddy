@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import AccentButton from "@/components/accentButton";
 import { buildApiUrl } from "@/config/api";
@@ -145,7 +146,12 @@ const ProfilePage: React.FC = () => {
   return (
     <div className={style.profile_page}>
       <HeaderHomeButton />
-      <div className={style.profile_shell}>
+      <motion.div
+        className={style.profile_shell}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
         <div className={style.profile_header}>
           <div className={style.profile_header__copy}>
             <span className={style.profile_kicker}>Account</span>
@@ -245,7 +251,7 @@ const ProfilePage: React.FC = () => {
           {!loading && status && <span>{status}</span>}
           {!loading && error && <span className={style.profile_error}>{error}</span>}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };
