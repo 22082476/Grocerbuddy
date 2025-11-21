@@ -24,7 +24,9 @@ public class UserControllerUnitTest
             LastName = "Supplier",
             Email = "supplier@example.com",
             Password = "Secret123!",
-            Role = UserRole.Supplier
+            Role = UserRole.Supplier,
+            ConsentVersion = "2025-01",
+            ConsentAt = DateTimeOffset.UtcNow
         };
 
         var result = await controller.Create(request, CancellationToken.None);
@@ -34,6 +36,8 @@ public class UserControllerUnitTest
         Assert.Equal(UserRole.Supplier, savedUser.Role);
         Assert.NotEqual("Secret123!", savedUser.Password);
         Assert.Null(savedUser.AddressLine1);
+        var consent = context.UserConsents.Single(c => c.UserId == savedUser.Id);
+        Assert.Equal("2025-01", consent.ConsentVersion);
     }
 
     [Fact]
@@ -47,7 +51,9 @@ public class UserControllerUnitTest
             LastName = "Receiver",
             Email = "receiver@example.com",
             Password = "Secret123!",
-            Role = UserRole.Receiver
+            Role = UserRole.Receiver,
+            ConsentVersion = "2025-01",
+            ConsentAt = DateTimeOffset.UtcNow
         };
 
         var result = await controller.Create(request, CancellationToken.None);
@@ -71,7 +77,9 @@ public class UserControllerUnitTest
             AddressLine1 = "Main street 1",
             City = "Madrid",
             Province = "Madrid",
-            PostalCode = "12345"
+            PostalCode = "12345",
+            ConsentVersion = "2025-01",
+            ConsentAt = DateTimeOffset.UtcNow
         };
 
         var result = await controller.Create(request, CancellationToken.None);
@@ -96,7 +104,9 @@ public class UserControllerUnitTest
             LastName = "User",
             Email = "duplicate@test.com",
             Password = "Secret123!",
-            Role = UserRole.Supplier
+            Role = UserRole.Supplier,
+            ConsentVersion = "2025-01",
+            ConsentAt = DateTimeOffset.UtcNow
         };
 
         await controller.Create(request, CancellationToken.None);
@@ -117,7 +127,9 @@ public class UserControllerUnitTest
             LastName = "Password",
             Email = "nopass@test.com",
             Password = "   ",
-            Role = UserRole.Supplier
+            Role = UserRole.Supplier,
+            ConsentVersion = "2025-01",
+            ConsentAt = DateTimeOffset.UtcNow
         };
 
         var result = await controller.Create(request, CancellationToken.None);

@@ -72,6 +72,43 @@
     display: flex;
 }
 
+.register_form__spinner {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 2px solid rgba(30, 61, 51, 0.35);
+    border-top-color: #1e3d33;
+    display: inline-block;
+    margin-right: 8px;
+    animation: register-spinner 0.65s linear infinite;
+}
+
+@keyframes register-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.register_form__checkbox label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.register_form__checkbox input {
+    margin-top: 4px;
+}
+
+.register_form__checkbox a {
+    color: var(--main-accent-colour);
+    text-decoration: none;
+}
+
+.register_form__checkbox a:hover {
+    text-decoration: underline;
+}
+
 .register_status {
     min-height: 24px;
     color: #2f855a;

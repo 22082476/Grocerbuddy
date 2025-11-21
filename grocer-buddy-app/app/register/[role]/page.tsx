@@ -1,9 +1,12 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import HeaderHomeButton, { AccentButton } from "@/components/homeButton/HomeButton";
+import { AccentButton } from "@/components/accentButton";
+import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import { CURRENT_LEGAL_VERSION } from "@/config/legal";
 import { createUser } from "@/services/userApi";
 import style from "../register.module.css";
 
@@ -47,17 +50,36 @@ const Register: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const isReceiver = selectedRole === "Receiver";
 
   useEffect(() => {
     setForm(buildInitialForm());
     setSuccess(null);
     setError(null);
+    setAcceptedTerms(false);
   }, [selectedRole]);
+
+  const hasAllRequiredFields = useMemo(() => {
+    const isFieldFilled = (value: string) => value.trim().length > 0;
+    const commonFields: Array<keyof RegisterForm> = ["firstName", "lastName", "email", "password"];
+    const receiverFields: Array<keyof RegisterForm> = ["addressLine1", "city", "province", "postalCode"];
+
+    const commonComplete = commonFields.every((field) => isFieldFilled(form[field]));
+    const receiverComplete = !isReceiver || receiverFields.every((field) => isFieldFilled(form[field]));
+
+    return commonComplete && receiverComplete;
+  }, [form, isReceiver]);
+
+  const canSubmit = hasAllRequiredFields && acceptedTerms;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleTermsChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setAcceptedTerms(event.target.checked);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -67,6 +89,7 @@ const Register: React.FC = () => {
     setError(null);
 
     try {
+      const consentTimestamp = new Date().toISOString();
       await createUser({
         FirstName: form.firstName.trim(),
         LastName: form.lastName.trim(),
@@ -78,6 +101,8 @@ const Register: React.FC = () => {
         City: isReceiver ? form.city.trim() : null,
         Province: isReceiver ? form.province.trim() : null,
         PostalCode: isReceiver ? form.postalCode.trim() : null,
+        ConsentVersion: CURRENT_LEGAL_VERSION,
+        ConsentAt: consentTimestamp,
       });
       setSuccess("Registered successfully.");
       setForm(buildInitialForm());
@@ -148,9 +173,38 @@ const Register: React.FC = () => {
           </>
         )}
 
+        <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
+          <label>
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={handleTermsChange}
+                required
+              />
+              <span>
+                I agree to the{" "}
+              <Link href="/terms" target="_blank" rel="noreferrer">
+                Terms of Use
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" target="_blank" rel="noreferrer">
+                Privacy Policy
+              </Link>
+              .
+              </span>
+            </label>
+          </div>
+
         <div className={`${style.register_form__submit} ${style.register_form__full}`}>
-          <AccentButton type="submit" disabled={submitting} fullWidth>
-            {submitting ? "Submitting..." : "Register"}
+          <AccentButton type="submit" disabled={submitting || !canSubmit} fullWidth>
+            {submitting ? (
+              <>
+                <span className={style.register_form__spinner} aria-hidden="true" />
+                Submitting...
+              </>
+            ) : (
+              "Register"
+            )}
           </AccentButton>
         </div>
       </form>

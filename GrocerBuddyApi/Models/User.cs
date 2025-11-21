@@ -38,4 +38,6 @@ public class User
     public string? PostalCode { get; set; }
 
     public UserRole Role { get; set; }
+
+    public ICollection<UserConsent> Consents { get; set; } = new List<UserConsent>();
 }

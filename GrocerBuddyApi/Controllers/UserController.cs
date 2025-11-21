@@ -15,6 +15,16 @@ public class UserController(ApplicationDbContext context) : ControllerBase
             return BadRequest(ModelState);
         }
 
+        if (string.IsNullOrWhiteSpace(request.ConsentVersion))
+        {
+            return BadRequest("Consent version is required.");
+        }
+
+        if (request.ConsentAt == default)
+        {
+            return BadRequest("Consent timestamp is required.");
+        }
+
         var isReceiver = request.Role == UserRole.Receiver;
         if (isReceiver)
         {
@@ -54,6 +64,12 @@ public class UserController(ApplicationDbContext context) : ControllerBase
             PostalCode = isReceiver ? request.PostalCode?.Trim() : null,
             Role = request.Role
         };
+
+        user.Consents.Add(new UserConsent
+        {
+            ConsentVersion = request.ConsentVersion.Trim(),
+            ConsentAt = request.ConsentAt.ToUniversalTime()
+        });
 
         context.Users.Add(user);
         await context.SaveChangesAsync(cancellationToken);
