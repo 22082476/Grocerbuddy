@@ -40,4 +40,6 @@ public class User
     public UserRole Role { get; set; }
 
     public ICollection<UserConsent> Consents { get; set; } = new List<UserConsent>();
+
+    public UserProfile? Profile { get; set; }
 }
