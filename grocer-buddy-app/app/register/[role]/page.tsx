@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { AccentButton } from "@/components/accentButton";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import { CURRENT_LEGAL_VERSION } from "@/config/legal";
 import { createUser } from "@/services/userApi";
 import style from "../register.module.css";
 
@@ -87,6 +88,7 @@ const Register: React.FC = () => {
     setError(null);
 
     try {
+      const consentTimestamp = new Date().toISOString();
       await createUser({
         FirstName: form.firstName.trim(),
         LastName: form.lastName.trim(),
@@ -98,6 +100,8 @@ const Register: React.FC = () => {
         City: isReceiver ? form.city.trim() : null,
         Province: isReceiver ? form.province.trim() : null,
         PostalCode: isReceiver ? form.postalCode.trim() : null,
+        ConsentVersion: CURRENT_LEGAL_VERSION,
+        ConsentAt: consentTimestamp,
       });
       setSuccess("Registered successfully.");
       setForm(buildInitialForm());
