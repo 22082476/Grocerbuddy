@@ -12,6 +12,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<TownModel> TownModel { get; set; }
     public DbSet<BuddyTrip> BuddyTrips { get; set; }
     public DbSet<User> Users { get; set; }
+    public DbSet<UserConsent> UserConsents { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -75,6 +76,19 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.PostalCode).HasMaxLength(20);
             entity.Property(e => e.Role).HasConversion<string>().HasMaxLength(32);
             entity.HasIndex(e => e.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<UserConsent>(entity =>
+        {
+            entity.Property(e => e.ConsentVersion).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.ConsentAt).IsRequired();
+
+            entity.HasOne(e => e.User)
+                  .WithMany(u => u.Consents)
+                  .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(e => new { e.UserId, e.ConsentVersion }).IsUnique();
         });
     }
 }
