@@ -12,5 +12,5 @@ public class UserConsent
 
     public DateTimeOffset ConsentAt { get; set; }
 
-    public User? User { get; set; }
+    public User User { get; set; } = null!;
 }

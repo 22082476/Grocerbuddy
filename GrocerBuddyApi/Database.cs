@@ -86,6 +86,7 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(e => e.User)
                   .WithMany(u => u.Consents)
                   .HasForeignKey(e => e.UserId)
+                  .IsRequired()
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(e => new { e.UserId, e.ConsentVersion }).IsUnique();
