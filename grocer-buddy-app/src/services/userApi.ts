@@ -11,6 +11,8 @@ export type CreateUserPayload = {
   City?: string | null;
   Province?: string | null;
   PostalCode?: string | null;
+  ConsentVersion: string;
+  ConsentAt: string;
 };
 
 export const createUser = async (payload: CreateUserPayload): Promise<void> => {

@@ -33,4 +33,10 @@ public sealed class CreateUserRequest
 
     [Required]
     public UserRole Role { get; init; }
+
+    [Required, MaxLength(50)]
+    public string ConsentVersion { get; init; } = string.Empty;
+
+    [Required]
+    public DateTimeOffset ConsentAt { get; init; }
 }
