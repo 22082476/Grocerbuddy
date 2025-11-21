@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { AccentButton } from "@/components/accentButton";
@@ -174,25 +175,25 @@ const Register: React.FC = () => {
 
         <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
           <label>
-            <input
-              type="checkbox"
-              checked={acceptedTerms}
-              onChange={handleTermsChange}
-              required
-            />
-            <span>
-              I agree to the{" "}
-              <a href="/terms.html" target="_blank" rel="noreferrer">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={handleTermsChange}
+                required
+              />
+              <span>
+                I agree to the{" "}
+              <Link href="/terms" target="_blank" rel="noreferrer">
                 Terms of Use
-              </a>{" "}
+              </Link>{" "}
               and{" "}
-              <a href="/privacy.html" target="_blank" rel="noreferrer">
+              <Link href="/privacy" target="_blank" rel="noreferrer">
                 Privacy Policy
-              </a>
+              </Link>
               .
-            </span>
-          </label>
-        </div>
+              </span>
+            </label>
+          </div>
 
         <div className={`${style.register_form__submit} ${style.register_form__full}`}>
           <AccentButton type="submit" disabled={submitting || !canSubmit} fullWidth>
