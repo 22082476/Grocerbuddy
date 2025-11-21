@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import HeaderHomeButton, { AccentButton } from "@/components/homeButton/HomeButton";
+import { AccentButton } from "@/components/accentButton";
+import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { createUser } from "@/services/userApi";
 import style from "../register.module.css";
 
