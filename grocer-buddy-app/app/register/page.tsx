@@ -134,7 +134,7 @@ const RegisterLanding: React.FC = () => {
       </div>
 
       <p className={style.register_choice__login}>
-        Already have an account? <Link href="/">Log in</Link>
+        Already have an account? <Link href="/login">Log in</Link>
       </p>
 
       <Link href="/" className={style.register_choice__back}>
