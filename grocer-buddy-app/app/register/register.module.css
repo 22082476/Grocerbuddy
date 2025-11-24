@@ -66,6 +66,22 @@
     text-decoration: underline;
 }
 
+.register_form__role_intro {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.register_form__role_title {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.register_form__role_subtitle {
+    font-size: 13px;
+    color: #566166;
+}
+
 .register_form__submit {
     grid-column: span 2;
     width: 100%;
