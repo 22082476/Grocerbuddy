@@ -37,7 +37,7 @@ const RequesterHome = () => {
             <span className={style.dashboard_card__title}>Profile</span>
             <span className={style.dashboard_card__subtitle}>Update your address, contact info, and preferences.</span>
           </div>
-          <AccentButton href="/requester/profile" icon={<User size={16} />}>
+          <AccentButton href="/profile" icon={<User size={16} />}>
             Profile
           </AccentButton>
         </div>
