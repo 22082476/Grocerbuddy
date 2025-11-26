@@ -1,0 +1,59 @@
+'use client';
+
+import { motion } from "framer-motion";
+import { Route, Settings, User } from "lucide-react";
+import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import { AccentButton } from "@/components/accentButton";
+import { useSession } from "@/contexts/SessionContext";
+import style from "./supplier.module.css";
+
+const SupplierHome = () => {
+  const session = useSession();
+
+  return (
+    <motion.div
+      className={style.dashboard_page}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22 }}
+    >
+      <HeaderHomeButton />
+      <h1>Welcome, {session.firstName || "supplier"}!</h1>
+      <p className={style.dashboard_intro}>Share your upcoming supermarket trip so neighbors can send requests.</p>
+
+      <div className={style.dashboard_actions}>
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Order</span>
+            <span className={style.dashboard_card__subtitle}>Post your route and timing to start receiving orders.</span>
+          </div>
+          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Order</AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Profile</span>
+            <span className={style.dashboard_card__subtitle}>Update your details and delivery preferences.</span>
+          </div>
+          <AccentButton href="/supplier/profile" icon={<User size={16} />}>Profile</AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Settings</span>
+            <span className={style.dashboard_card__subtitle}>Manage notifications, language, and privacy.</span>
+          </div>
+          <AccentButton href="/supplier/settings" icon={<Settings size={16} />}>Settings</AccentButton>
+        </div>
+
+        <form className={style.dashboard_logout} action="/api/auth/logout" method="post">
+          <AccentButton type="submit" fullWidth>
+            Logout
+          </AccentButton>
+        </form>
+      </div>
+    </motion.div>
+  );
+};
+
+export default SupplierHome;

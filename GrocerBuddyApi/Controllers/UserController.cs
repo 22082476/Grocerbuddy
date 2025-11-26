@@ -84,6 +84,52 @@ public class UserController(ApplicationDbContext context) : ControllerBase
         });
     }
 
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            return BadRequest("Email is required.");
+        }
+
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        var user = await context.Users.AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email == normalizedEmail, cancellationToken);
+
+        if (user is null)
+        {
+            return Unauthorized("Invalid email or password.");
+        }
+
+        var password = request.Password.Trim();
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return BadRequest("Password is required.");
+        }
+
+        var isPasswordValid = BCryptNet.Verify(password, user.Password);
+        if (!isPasswordValid)
+        {
+            return Unauthorized("Invalid email or password.");
+        }
+
+        var response = new LoginResponse
+        {
+            Id = user.Id,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            Email = user.Email,
+            Role = user.Role
+        };
+
+        return Ok(response);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
     {

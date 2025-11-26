@@ -2,6 +2,7 @@ using ControllersUnitTest.Helpers;
 using GrocerBuddyApi.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Xunit;
+using BCryptNet = BCrypt.Net.BCrypt;
 
 public class UserControllerUnitTest
 {
@@ -136,5 +137,82 @@ public class UserControllerUnitTest
 
         Assert.IsType<BadRequestObjectResult>(result);
         Assert.Empty(context.Users);
+    }
+
+    [Fact]
+    public async Task Login_WithValidCredentials_ReturnsOkWithUser()
+    {
+        using var context = CreateContext();
+        var password = "Secret123!";
+        var user = new User
+        {
+            FirstName = "Valid",
+            LastName = "User",
+            Email = "valid@test.com",
+            Password = BCryptNet.HashPassword(password),
+            Role = UserRole.Supplier
+        };
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context);
+        var request = new LoginRequest { Email = "Valid@Test.com", Password = password }; // casing check
+
+        var result = await controller.Login(request, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<LoginResponse>(ok.Value);
+        Assert.Equal(user.Id, response.Id);
+        Assert.Equal(user.FirstName, response.FirstName);
+        Assert.Equal(user.LastName, response.LastName);
+        Assert.Equal(user.Email, response.Email);
+        Assert.Equal(user.Role, response.Role);
+    }
+
+    [Fact]
+    public async Task Login_WithInvalidPassword_ReturnsUnauthorized()
+    {
+        using var context = CreateContext();
+        var user = new User
+        {
+            FirstName = "Invalid",
+            LastName = "Password",
+            Email = "invalid@test.com",
+            Password = BCryptNet.HashPassword("CorrectPass123!"),
+            Role = UserRole.Receiver
+        };
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context);
+        var request = new LoginRequest { Email = "invalid@test.com", Password = "WrongPass" };
+
+        var result = await controller.Login(request, CancellationToken.None);
+
+        Assert.IsType<UnauthorizedObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Login_WithMissingEmail_ReturnsBadRequest()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context);
+        var request = new LoginRequest { Email = "   ", Password = "AnyPass123" };
+
+        var result = await controller.Login(request, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Login_WithUnknownUser_ReturnsUnauthorized()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context);
+        var request = new LoginRequest { Email = "nouser@test.com", Password = "Whatever123" };
+
+        var result = await controller.Login(request, CancellationToken.None);
+
+        Assert.IsType<UnauthorizedObjectResult>(result);
     }
 }
