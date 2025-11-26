@@ -35,7 +35,7 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__title}>Profile</span>
             <span className={style.dashboard_card__subtitle}>Update your details and delivery preferences.</span>
           </div>
-          <AccentButton href="/supplier/profile" icon={<User size={16} />}>Profile</AccentButton>
+          <AccentButton href="/profile" icon={<User size={16} />}>Profile</AccentButton>
         </div>
 
         <div className={style.dashboard_card}>
