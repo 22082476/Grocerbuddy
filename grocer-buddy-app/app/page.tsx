@@ -16,10 +16,10 @@ const WelcomePage: React.FC = () => {
       <h1>{t("welcomeMessage")}</h1>
       <p style={{ width: "80%", textAlign: "center" }}>{t("welcomeDescription")}</p>
       <div className={style.usage_selection_div}>
-        <button className={style.status_button} onClick={() => router.push('/form/requester')}>
+        <button className={style.status_button} onClick={() => router.push('/requester/order')}>
           Request groceries
         </button>
-        <button className={style.status_button} onClick={() => router.push('/form/supplier')}>
+        <button className={style.status_button} onClick={() => router.push('/supplier/deliver')}>
           Register a buddy trip
         </button>
         <button className={style.status_button} onClick={() => router.push('/buddy')}>
