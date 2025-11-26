@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { SupplierFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
-import HomeButton from "@/components/HomeButton/HomeButton";
+import HomeButton from "@/components/homeButton/HomeButton";
 import style from "../form.module.css";
 
 const SupplierForm: React.FC = () => {
