@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
-import { Route } from "lucide-react";
+import { Route, Settings, User } from "lucide-react";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
@@ -24,10 +24,26 @@ const SupplierHome = () => {
       <div className={style.dashboard_actions}>
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>Plan a trip</span>
+            <span className={style.dashboard_card__title}>Order</span>
             <span className={style.dashboard_card__subtitle}>Post your route and timing to start receiving orders.</span>
           </div>
-          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Plan a trip</AccentButton>
+          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Order</AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Profile</span>
+            <span className={style.dashboard_card__subtitle}>Update your details and delivery preferences.</span>
+          </div>
+          <AccentButton href="/supplier/profile" icon={<User size={16} />}>Profile</AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Settings</span>
+            <span className={style.dashboard_card__subtitle}>Manage notifications, language, and privacy.</span>
+          </div>
+          <AccentButton href="/supplier/settings" icon={<Settings size={16} />}>Settings</AccentButton>
         </div>
 
         <form className={style.dashboard_logout} action="/api/auth/logout" method="post">

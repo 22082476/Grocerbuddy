@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
-import { ShoppingBag } from "lucide-react";
+import { Settings, ShoppingBag, User } from "lucide-react";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
@@ -24,11 +24,31 @@ const RequesterHome = () => {
       <div className={style.dashboard_actions}>
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>Plan an order</span>
+            <span className={style.dashboard_card__title}>Order</span>
             <span className={style.dashboard_card__subtitle}>Share your list and match with a nearby Buddy.</span>
           </div>
           <AccentButton href="/requester/order" icon={<ShoppingBag size={16} />}>
-            Plan an order
+            Order
+          </AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Profile</span>
+            <span className={style.dashboard_card__subtitle}>Update your address, contact info, and preferences.</span>
+          </div>
+          <AccentButton href="/requester/profile" icon={<User size={16} />}>
+            Profile
+          </AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>Settings</span>
+            <span className={style.dashboard_card__subtitle}>Manage notifications, language, and privacy.</span>
+          </div>
+          <AccentButton href="/requester/settings" icon={<Settings size={16} />}>
+            Settings
           </AccentButton>
         </div>
 
