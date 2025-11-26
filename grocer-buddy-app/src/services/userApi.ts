@@ -15,6 +15,19 @@ export type CreateUserPayload = {
   ConsentAt: string;
 };
 
+export type LoginPayload = {
+  Email: string;
+  Password: string;
+};
+
+export type LoginResponse = {
+  Id: number;
+  FirstName: string;
+  LastName: string;
+  Email: string;
+  Role: "Receiver" | "Supplier";
+};
+
 export const createUser = async (payload: CreateUserPayload): Promise<void> => {
   const response = await fetch(buildApiUrl("/api/User"), {
     method: "POST",
@@ -28,78 +41,20 @@ export const createUser = async (payload: CreateUserPayload): Promise<void> => {
   }
 };
 
-export type UserProfileDto = {
-  userId: number;
-  profilePhotoUrl: string | null;
-  displayName: string;
-  townModelId: number;
-  townName?: string;
-  searchRadiusKm: number;
-  preferredCapacity: number;
-};
-
-export type UserDto = {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: "Receiver" | "Supplier";
-  addressLine1?: string | null;
-  addressLine2?: string | null;
-  city?: string | null;
-  province?: string | null;
-  postalCode?: string | null;
-};
-
-export type UpdateUserProfilePayload = {
-  displayName: string;
-  profilePhotoUrl?: string | null;
-  townModelId: number;
-  searchRadiusKm: number;
-  preferredCapacity: number;
-};
-
-export const fetchUserProfile = async (userId: number): Promise<UserProfileDto | null> => {
-  const response = await fetch(buildApiUrl(`/api/UserProfile/${userId}`), {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-
-  if (response.status === 404) {
-    return null;
-  }
-
-  if (!response.ok) {
-    throw new Error("Failed to load user profile.");
-  }
-
-  return response.json();
-};
-
-export const updateUserProfile = async (userId: number, payload: UpdateUserProfilePayload): Promise<UserProfileDto> => {
-  const response = await fetch(buildApiUrl(`/api/UserProfile/${userId}`), {
-    method: "PUT",
+export const loginUser = async (payload: LoginPayload): Promise<LoginResponse> => {
+  const response = await fetch(buildApiUrl("/api/User/login"), {
+    method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
-  if (!response.ok) {
-    const message = response.status === 404 ? "User not found." : "Unable to save profile.";
-    throw new Error(message);
+  if (response.status === 401) {
+    throw new Error("Invalid email or password.");
   }
 
-  return response.json();
-};
-
-export const fetchUserById = async (userId: number): Promise<UserDto> => {
-  const response = await fetch(buildApiUrl(`/api/User/${userId}`), {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
-
   if (!response.ok) {
-    throw new Error("Failed to load user.");
+    throw new Error("Unable to login right now. Please try again.");
   }
 
-  return response.json();
+  return response.json() as Promise<LoginResponse>;
 };

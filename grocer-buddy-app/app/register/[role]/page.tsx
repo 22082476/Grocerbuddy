@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { AccentButton } from "@/components/accentButton";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { CURRENT_LEGAL_VERSION } from "@/config/legal";
@@ -51,6 +51,7 @@ const Register: React.FC = () => {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
   const isReceiver = selectedRole === "Receiver";
 
   useEffect(() => {
@@ -104,8 +105,10 @@ const Register: React.FC = () => {
         ConsentVersion: CURRENT_LEGAL_VERSION,
         ConsentAt: consentTimestamp,
       });
-      setSuccess("Registered successfully.");
+      setSuccess("Registered successfully. Redirecting to login...");
       setForm(buildInitialForm());
+      setTransitioning(true);
+      setTimeout(() => router.push("/login"), 240);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -213,6 +216,19 @@ const Register: React.FC = () => {
         {success && <span>{success}</span>}
         {error && <span className={style.register_error}>{error}</span>}
       </div>
+
+      <AnimatePresence>
+        {transitioning && (
+          <motion.div
+            className={style.register_choice__transition}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            aria-label="Redirecting"
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };
