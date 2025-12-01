@@ -215,4 +215,114 @@ public class UserControllerUnitTest
 
         Assert.IsType<UnauthorizedObjectResult>(result);
     }
+
+    [Fact]
+    public async Task UpdateSupplier_UpdatesAddressFields()
+    {
+        using var context = CreateContext();
+        var user = new User
+        {
+            FirstName = "Supplier",
+            LastName = "Updater",
+            Email = "supplier-update@test.com",
+            Password = "hash",
+            Role = UserRole.Supplier,
+            AddressLine1 = "Old street 1",
+            City = "Old City",
+            Province = "Old Province",
+            PostalCode = "1111AA"
+        };
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context);
+        var request = new UpdateUserRequest
+        {
+            AddressLine1 = "New street 5",
+            City = "Madrid",
+            Province = "Madrid",
+            PostalCode = "28001"
+        };
+
+        var result = await controller.Update(user.Id, request, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<UserResponse>(ok.Value);
+        Assert.Equal("New street 5", response.AddressLine1);
+        Assert.Equal("Madrid", response.City);
+
+        var stored = context.Users.Single(u => u.Id == user.Id);
+        Assert.Equal("New street 5", stored.AddressLine1);
+        Assert.Equal("Madrid", stored.City);
+        Assert.Equal("Madrid", stored.Province);
+        Assert.Equal("28001", stored.PostalCode);
+    }
+
+    [Fact]
+    public async Task UpdateReceiver_WithoutAddress_ReturnsBadRequest()
+    {
+        using var context = CreateContext();
+        var user = new User
+        {
+            FirstName = "Receiver",
+            LastName = "Updater",
+            Email = "receiver-update@test.com",
+            Password = "hash",
+            Role = UserRole.Receiver
+        };
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context);
+        var request = new UpdateUserRequest
+        {
+            AddressLine1 = " ",
+            City = " ",
+            Province = " ",
+            PostalCode = " "
+        };
+
+        var result = await controller.Update(user.Id, request, CancellationToken.None);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Null(context.Users.Single(u => u.Id == user.Id).AddressLine1);
+    }
+
+    [Fact]
+    public async Task UpdateReceiver_WithValidAddress_UpdatesFields()
+    {
+        using var context = CreateContext();
+        var user = new User
+        {
+            FirstName = "Receiver",
+            LastName = "Updater",
+            Email = "receiver-ok@test.com",
+            Password = "hash",
+            Role = UserRole.Receiver,
+            AddressLine1 = "Old line",
+            City = "Old",
+            Province = "Old",
+            PostalCode = "0000"
+        };
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context);
+        var request = new UpdateUserRequest
+        {
+            AddressLine1 = "New Street 9",
+            City = "Madrid",
+            Province = "Madrid",
+            PostalCode = "28001"
+        };
+
+        var result = await controller.Update(user.Id, request, CancellationToken.None);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var payload = Assert.IsType<UserResponse>(ok.Value);
+        Assert.Equal("New Street 9", payload.AddressLine1);
+        Assert.Equal("Madrid", payload.City);
+        Assert.Equal("Madrid", payload.Province);
+        Assert.Equal("28001", payload.PostalCode);
+    }
 }

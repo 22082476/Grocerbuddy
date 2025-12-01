@@ -134,25 +134,94 @@ public class UserController(ApplicationDbContext context) : ControllerBase
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
     {
         var user = await context.Users.AsNoTracking()
-            .Select(u => new
-            {
-                u.Id,
-                u.FirstName,
-                u.LastName,
-                u.Email,
-                u.Role,
-                u.AddressLine1,
-                u.AddressLine2,
-                u.City,
-                u.Province,
-                u.PostalCode
-            })
             .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
         if (user is null)
         {
             return NotFound();
         }
 
-        return Ok(user);
+        return Ok(MapToResponse(user));
     }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var user = await context.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+        if (user is null)
+        {
+            return NotFound($"User {id} was not found.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.FirstName))
+        {
+            user.FirstName = request.FirstName.Trim();
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.LastName))
+        {
+            user.LastName = request.LastName.Trim();
+        }
+
+        static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+        var addressLine1 = Normalize(request.AddressLine1);
+        var addressLine2 = Normalize(request.AddressLine2);
+        var city = Normalize(request.City);
+        var province = Normalize(request.Province);
+        var postalCode = Normalize(request.PostalCode);
+
+        if (user.Role == UserRole.Receiver)
+        {
+            var finalAddressLine1 = addressLine1 ?? user.AddressLine1;
+            var finalCity = city ?? user.City;
+            var finalProvince = province ?? user.Province;
+            var finalPostalCode = postalCode ?? user.PostalCode;
+
+            if (string.IsNullOrWhiteSpace(finalAddressLine1) ||
+                string.IsNullOrWhiteSpace(finalCity) ||
+                string.IsNullOrWhiteSpace(finalProvince) ||
+                string.IsNullOrWhiteSpace(finalPostalCode))
+            {
+                return BadRequest("Receivers must include address details.");
+            }
+
+            user.AddressLine1 = finalAddressLine1.Trim();
+            user.AddressLine2 = addressLine2 ?? user.AddressLine2;
+            user.City = finalCity.Trim();
+            user.Province = finalProvince.Trim();
+            user.PostalCode = finalPostalCode.Trim();
+        }
+        else
+        {
+            user.AddressLine1 = addressLine1;
+            user.AddressLine2 = addressLine2;
+            user.City = city;
+            user.Province = province;
+            user.PostalCode = postalCode;
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+
+        var response = MapToResponse(user);
+        return Ok(response);
+    }
+
+    private static UserResponse MapToResponse(User user) => new()
+    {
+        Id = user.Id,
+        FirstName = user.FirstName,
+        LastName = user.LastName,
+        Email = user.Email,
+        Role = user.Role,
+        AddressLine1 = user.AddressLine1,
+        AddressLine2 = user.AddressLine2,
+        City = user.City,
+        Province = user.Province,
+        PostalCode = user.PostalCode
+    };
 }

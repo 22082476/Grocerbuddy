@@ -28,6 +28,9 @@ const WelcomePage: React.FC = () => {
         <button className={style.status_button} onClick={() => router.push('/register')}>
           Create an account
         </button>
+        <button className={style.status_button} onClick={() => router.push('/profile')}>
+          Edit profile
+        </button>
       </div>
       <img className={style.welcome_img} src="/grocerbuddy-bag.png" alt="GrocerBuddy Bag" />
       <LanguageSwitcher />

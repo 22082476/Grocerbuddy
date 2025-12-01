@@ -13,6 +13,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<BuddyTrip> BuddyTrips { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<UserConsent> UserConsents { get; set; }
+    public DbSet<UserProfile> UserProfiles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -90,6 +91,25 @@ public class ApplicationDbContext : DbContext
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasIndex(e => new { e.UserId, e.ConsentVersion }).IsUnique();
+        });
+
+        modelBuilder.Entity<UserProfile>(entity =>
+        {
+            entity.HasKey(e => e.UserId);
+
+            entity.Property(e => e.DisplayName)
+                  .IsRequired()
+                  .HasMaxLength(120);
+
+            entity.HasOne(e => e.User)
+                  .WithOne(u => u.Profile!)
+                  .HasForeignKey<UserProfile>(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Town)
+                  .WithMany()
+                  .HasForeignKey(e => e.TownModelId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

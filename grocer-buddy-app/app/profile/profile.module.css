@@ -1,0 +1,125 @@
+.profile_page {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #fbfbf8 0%, #f8fbfb 60%, #fbfbf8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 56px 20px 72px;
+}
+
+.profile_shell {
+    width: 100%;
+    max-width: 960px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(47, 58, 60, 0.08);
+    padding: 32px 28px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile_header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile_header__copy h1 {
+    margin: 6px 0 8px;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    color: #1a1c1d;
+}
+
+.profile_header__copy p {
+    margin: 0;
+    color: #566166;
+    max-width: 540px;
+    line-height: 1.5;
+}
+
+.profile_kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #306c59;
+}
+
+.profile_badge {
+    background-color: rgba(48, 108, 89, 0.1);
+    color: #1e3d33;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.98rem;
+}
+
+.profile_form {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 18px;
+}
+
+.profile_form__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile_form__full {
+    grid-column: span 2;
+}
+
+.profile_form__input,
+.profile_form__select {
+    border: 1px solid #ccc;
+    border-radius: 16px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background-color: var(--field-bg-colour);
+}
+
+.profile_form__select:disabled,
+.profile_form__input:disabled {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.profile_form__actions {
+    display: flex;
+    width: 100%;
+}
+
+.profile_status {
+    min-height: 20px;
+    color: #306c59;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+.profile_error {
+    color: #c53030;
+}
+
+.profile_hint {
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+    .profile_form {
+        grid-template-columns: 1fr;
+    }
+
+    .profile_form__full {
+        grid-column: span 1;
+    }
+}
