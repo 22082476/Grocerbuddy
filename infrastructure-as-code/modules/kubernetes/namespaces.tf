@@ -28,3 +28,8 @@ resource "kubernetes_namespace" "monitoring" {
     }
   }
 
+resource "kubernetes_namespace" "traefik" {
+  metadata {
+    name = "traefik"
+    }
+  }

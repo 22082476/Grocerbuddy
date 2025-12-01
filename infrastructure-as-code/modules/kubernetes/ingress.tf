@@ -1,27 +1,26 @@
-resource "kubernetes_ingress_v1" "frontend_ingress" {
+resource "kubernetes_ingress_v1" "frontend" {
   metadata {
     name      = "frontend-ingress"
-    namespace = var.namespace.prod
+    namespace = "grocerbuddy"
 
     annotations = {
-      "kubernetes.io/ingress.class" = "nginx"
+      "kubernetes.io/ingress.class" = "traefik"
+      "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
     }
   }
 
   spec {
-    ingress_class_name = "nginx"
-
     rule {
       host = var.frontend.hosting.prod
 
       http {
         path {
-          path      = "/(.*)"
+          path      = "/"
           path_type = "Prefix"
 
           backend {
             service {
-              name = "frontend-service"
+              name = "grocerbuddy-frontend"
               port {
                 number = 80
               }
@@ -30,34 +29,37 @@ resource "kubernetes_ingress_v1" "frontend_ingress" {
         }
       }
     }
+
+    tls {
+      secret_name = "grocerbuddy-tls"
+      hosts       = [var.frontend.hosting.prod]
+    }
   }
 }
 
-resource "kubernetes_ingress_v1" "backend_ingress" {
+resource "kubernetes_ingress_v1" "backend" {
   metadata {
     name      = "backend-ingress"
-    namespace = var.namespace.prod
+    namespace = "grocerbuddy"
 
     annotations = {
-      "kubernetes.io/ingress.class"                = "nginx"
-      "nginx.ingress.kubernetes.io/rewrite-target" = "/$2"
+      "kubernetes.io/ingress.class" = "traefik"
+      "traefik.ingress.kubernetes.io/router.entrypoints" = "websecure"
     }
   }
 
   spec {
-    ingress_class_name = "nginx"
-
     rule {
       host = var.backend.hosting.prod
 
       http {
         path {
-          path      = "/(.*)"
+          path      = "/"
           path_type = "Prefix"
 
           backend {
             service {
-              name = "backend-service"
+              name = kubernetes_service.backend.metadata[0].name
               port {
                 number = 4000
               }
@@ -65,6 +67,11 @@ resource "kubernetes_ingress_v1" "backend_ingress" {
           }
         }
       }
+    }
+
+    tls {
+      secret_name = "api-grocerbuddy-tls"
+      hosts       = [var.backend.hosting.prod]
     }
   }
 }

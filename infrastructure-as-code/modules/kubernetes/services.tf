@@ -1,32 +1,10 @@
-resource "kubernetes_service" "backend_service" {
-  metadata {
-    name      = "backend-service"
-    namespace = var.namespace.prod
-  }
-
-  spec {
-    type = "LoadBalancer"
-
-    selector = {
-      app = "grocerbuddy-backend"
-    }
-
-    port {
-      port        = 80
-      target_port = 4000
-    }
-  }
-}
-
-resource "kubernetes_service" "frontend_service" {
+resource "kubernetes_service" "frontend" {
   metadata {
     name      = "frontend-service"
-    namespace = var.namespace.prod
+    namespace = "grocerbuddy"
   }
 
   spec {
-    type = "LoadBalancer"
-
     selector = {
       app = "grocerbuddy-frontend"
     }
@@ -34,6 +12,29 @@ resource "kubernetes_service" "frontend_service" {
     port {
       port        = 80
       target_port = 80
+      protocol    = "TCP"
     }
+
+    type = "ClusterIP"
+  }
+}
+
+resource "kubernetes_service" "backend" {
+  metadata {
+    name      = "backend-service"
+    namespace = "grocerbuddy"
+  }
+
+  spec {
+    selector = {
+      app = "grocerbuddy-backend"
+    }
+
+    port {
+      port        = 4000
+      target_port = 4000
+    }
+
+    type = "ClusterIP"
   }
 }

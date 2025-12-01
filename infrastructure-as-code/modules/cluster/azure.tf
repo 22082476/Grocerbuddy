@@ -26,3 +26,8 @@ resource "azurerm_kubernetes_cluster" "aks" {
     type = "SystemAssigned"
   }
 }
+
+resource "azurerm_dns_zone" "zone" {
+  name                = var.azure.dns_zone_name
+  resource_group_name = var.azure.resource_group_name
+}

@@ -11,6 +11,7 @@ variable "azure" {
     aks_cluster_name    = string
     node_count          = number
     node_vm_size        = string
+    dns_zone_name      = string
   })
 
   default = {
@@ -19,5 +20,7 @@ variable "azure" {
     aks_cluster_name    = "rancher-aks"
     node_count          = 2
     node_vm_size        = "Standard_B2s"
+    dns_zone_name       = "grocerbuddy.eu"
   }
 }
+

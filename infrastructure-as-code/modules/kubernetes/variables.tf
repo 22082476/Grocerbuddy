@@ -13,15 +13,23 @@ variable "rancher" {
   type = object({
     hostname       = string
     admin_password = string
+    acme_email     = string
+    dns_zone_name  = string
+    dns_rs_name    = string
+    dns_subscription_id = string
   })
 
   default = {
     hostname       = "hosting.grocerbuddy.eu"
     admin_password =  "Admin@123"
+    acme_email     = "22082476@student.hhs.nl"
+    dns_zone_name  = "grocerbuddy.eu"
+    dns_rs_name    = "rg-se-vt-s7-group7"
+    dns_subscription_id = "fef0d2c1-7999-4146-924e-93623bc4faab"
   }
 
   sensitive = true
-}
+} 
 
 variable "grafana" {
   description = "Grafana configuration"
