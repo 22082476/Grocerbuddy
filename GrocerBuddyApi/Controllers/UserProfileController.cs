@@ -15,12 +15,9 @@ public class UserProfileController(ApplicationDbContext context) : ControllerBas
             .Select(p => new UserProfileResponse
             {
                 UserId = p.UserId,
-                ProfilePhotoUrl = p.ProfilePhotoUrl,
                 DisplayName = p.DisplayName,
                 TownModelId = p.TownModelId,
-                TownName = p.Town.TownName,
-                SearchRadiusKm = p.SearchRadiusKm,
-                PreferredCapacity = p.PreferredCapacity
+                TownName = p.Town.TownName
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -43,16 +40,6 @@ public class UserProfileController(ApplicationDbContext context) : ControllerBas
             return BadRequest(ModelState);
         }
 
-        if (request.SearchRadiusKm is < 1 or > 50)
-        {
-            return BadRequest("Search radius must be between 1 and 50 kilometers.");
-        }
-
-        if (request.PreferredCapacity < 1)
-        {
-            return BadRequest("Preferred capacity must be at least 1.");
-        }
-
         var user = await context.Users
             .Include(u => u.Profile)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
@@ -73,19 +60,14 @@ public class UserProfileController(ApplicationDbContext context) : ControllerBas
 
         var profile = user.Profile ?? new UserProfile { UserId = user.Id };
 
-        var photoUrl = string.IsNullOrWhiteSpace(request.ProfilePhotoUrl)
-            ? null
-            : request.ProfilePhotoUrl.Trim();
-
         var displayName = string.IsNullOrWhiteSpace(request.DisplayName)
             ? $"{user.FirstName} {user.LastName}".Trim()
             : request.DisplayName.Trim();
 
-        profile.ProfilePhotoUrl = photoUrl;
         profile.TownModelId = request.TownModelId;
-        profile.SearchRadiusKm = request.SearchRadiusKm;
-        profile.PreferredCapacity = request.PreferredCapacity;
         profile.DisplayName = displayName;
+        profile.SearchRadiusKm = profile.SearchRadiusKm == 0 ? 10 : profile.SearchRadiusKm;
+        profile.PreferredCapacity = profile.PreferredCapacity == 0 ? 1 : profile.PreferredCapacity;
 
         if (user.Profile is null)
         {
@@ -97,12 +79,9 @@ public class UserProfileController(ApplicationDbContext context) : ControllerBas
         var response = new UserProfileResponse
         {
             UserId = profile.UserId,
-            ProfilePhotoUrl = profile.ProfilePhotoUrl,
             DisplayName = profile.DisplayName,
             TownModelId = profile.TownModelId,
-            TownName = town.TownName,
-            SearchRadiusKm = profile.SearchRadiusKm,
-            PreferredCapacity = profile.PreferredCapacity
+            TownName = town.TownName
         };
 
         return Ok(response);
