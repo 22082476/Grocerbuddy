@@ -66,9 +66,6 @@ public class UserProfileController(ApplicationDbContext context) : ControllerBas
 
         profile.TownModelId = request.TownModelId;
         profile.DisplayName = displayName;
-        profile.SearchRadiusKm = profile.SearchRadiusKm == 0 ? 10 : profile.SearchRadiusKm;
-        profile.PreferredCapacity = profile.PreferredCapacity == 0 ? 1 : profile.PreferredCapacity;
-
         if (user.Profile is null)
         {
             context.UserProfiles.Add(profile);

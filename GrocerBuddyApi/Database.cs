@@ -97,20 +97,9 @@ public class ApplicationDbContext : DbContext
         {
             entity.HasKey(e => e.UserId);
 
-            entity.Property(e => e.ProfilePhotoUrl)
-                  .HasMaxLength(2048);
-
-            entity.Property(e => e.SearchRadiusKm)
-                  .IsRequired();
-
-            entity.Property(e => e.PreferredCapacity)
-                  .IsRequired();
-
             entity.Property(e => e.DisplayName)
                   .IsRequired()
                   .HasMaxLength(120);
-
-            entity.HasCheckConstraint("CK_UserProfiles_SearchRadius", "[SearchRadiusKm] BETWEEN 1 AND 50");
 
             entity.HasOne(e => e.User)
                   .WithOne(u => u.Profile!)

@@ -48,8 +48,6 @@ public class UserProfileControllerUnitTest
 
         Assert.IsType<OkObjectResult>(result);
         var stored = context.UserProfiles.Single(p => p.UserId == user.Id);
-        Assert.Equal(10, stored.SearchRadiusKm);
-        Assert.Equal(1, stored.PreferredCapacity);
         Assert.Equal(request.TownModelId, stored.TownModelId);
         Assert.Equal(request.DisplayName, stored.DisplayName);
     }
