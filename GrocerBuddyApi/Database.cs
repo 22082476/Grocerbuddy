@@ -9,6 +9,7 @@ public class ApplicationDbContext : DbContext
 
     public DbSet<RequesterInputs> RequesterInputs { get; set; }
     public DbSet<SupplierInputs> SupplierInputs { get; set; }
+    public DbSet<SupplierTrip> SupplierTrips { get; set; }
     public DbSet<TownModel> TownModel { get; set; }
     public DbSet<BuddyTrip> BuddyTrips { get; set; }
     public DbSet<User> Users { get; set; }

@@ -46,6 +46,51 @@ public class SupplierController : ControllerBase
 
         return CreatedAtAction(nameof(GetAllSuppliers), new { id = supplier.Id }, supplier);
     }
+    // [HttpPost]
+    // public async Task<IActionResult> CreateTrip([FromBody] SupplierTrip supplierTrip, CancellationToken cancellationToken)
+    // {
+    //     if (!ModelState.IsValid)
+    //         return BadRequest(ModelState);
+
+    //     var town = await _context.TownModel.FindAsync(new object?[] { supplierTrip.TownModelId }, cancellationToken);
+    //     if (town == null)
+    //     {
+    //         return BadRequest("Town not found.");
+    //     }
+
+    //     supplierTrip.TownModel = town;  
+
+    //     var user = await _context.Users.FindAsync(new object?[] { supplierTrip.UserId }, cancellationToken);
+    //     if (user == null || user.Role != UserRole.Supplier)
+    //     {
+    //         return BadRequest("User not found, or user is not a supplier.");
+    //     }
+
+
+    //     _context.SupplierTrips.Add(supplierTrip);
+
+    //     try
+    //     {
+    //         await _context.SaveChangesAsync(cancellationToken);
+    //         // await TryMatchExistingBuddyTripAsync(supplier, cancellationToken);
+    //     }
+    //     catch (DbUpdateException ex)
+    //     {
+    //         return StatusCode(500, $"Internal server error: {ex.Message}");
+    //     }
+
+    //     return CreatedAtAction(nameof(GetAllSupplierTrips), new { id = supplierTrip.SupplierTripId }, supplierTrip);
+    // }
+
+    // [HttpGet]
+    // public async Task<IActionResult> GetAllSupplierTrips()
+    // {
+    //     var suppliers = await _context.SupplierTrips
+    //                                   .Include(r => r.TownModel)
+    //                                   .Include(r => r.BuddyTrip)
+    //                                   .ToListAsync();
+    //     return Ok(suppliers);
+    // }
 
     
     [HttpGet]
