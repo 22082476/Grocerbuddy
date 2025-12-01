@@ -1,0 +1,113 @@
+trigger: none
+pr:
+  branches:
+    include:
+      - '*'
+
+variables:
+  BACKEND_IMAGE_NAME: grocerbuddy-backend
+  FRONTEND_IMAGE_NAME: grocerbuddy-frontend
+  # SONARQUBE_SERVICE: SonarQube   # Replace with your SonarQube service connection
+
+stages:
+
+- stage: Backend
+  displayName: "Backend Build, Test & SonarQube"
+  jobs:
+  - job: BackendJob
+    displayName: "Build & Analyze Backend"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+
+    # - task: SonarQubePrepare@7
+    #   inputs:
+    #     SonarQube: $(SONARQUBE_SERVICE)
+    #     scannerMode: 'CLI'
+    #     configMode: 'manual'
+    #     cliProjectKey: 'grocerbuddy-backend'
+    #     cliProjectName: 'GrocerBuddy Backend'
+    #     cliSources: 'GrocerBuddyApi'
+    #     extraProperties: |
+    #       sonar.branch.name=
+    #       sonar.scm.disabled=true
+    #   displayName: "Prepare SonarQube (Backend)"
+
+      
+
+    # Build backend Docker image
+    - task: Docker@2
+      inputs:
+        command: build
+        Dockerfile: GrocerBuddyApi/Dockerfile
+        buildContext: GrocerBuddyApi
+        tags: ci-build-backend
+      displayName: "Build Backend Docker Image"
+
+    # Run backend tests inside Docker
+    - bash: |
+        dotnet test --configuration Release
+      displayName: "Run Backend Tests in Docker"
+
+    # - task: SonarQubeAnalyze@7
+    #   inputs:
+    #     extraProperties: |
+    #       sonar.verbose=true
+    #   displayName: "Analyze Backend with SonarQube"
+
+    # - task: SonarQubePublish@7
+    #   inputs:
+    #     pollingTimeoutSec: '300'
+    #   displayName: "Publish Backend SonarQube Results"
+
+
+# ========================
+# Frontend Build + Test + SonarQube in Docker
+# ========================
+- stage: Frontend
+  displayName: "Frontend Build, Test & SonarQube"
+  dependsOn: Backend
+  jobs:
+  - job: FrontendJob
+    displayName: "Build & Analyze Frontend"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+
+    # - task: SonarQubePrepare@7
+    #   inputs:
+    #     SonarQube: $(SONARQUBE_SERVICE)
+    #     scannerMode: 'CLI'
+    #     configMode: 'manual'
+    #     cliProjectKey: 'grocerbuddy-frontend'
+    #     cliProjectName: 'GrocerBuddy Frontend'
+    #     cliSources: 'grocer-buddy-app/src'
+    #     extraProperties: |
+    #       sonar.branch.name=
+    #       sonar.scm.disabled=true
+    #   displayName: "Prepare SonarQube (Frontend)"
+
+    # Build frontend Docker image
+    - task: Docker@2
+      inputs:
+        command: build
+        Dockerfile: grocer-buddy-app/DockerfileCI
+        buildContext: grocer-buddy-app
+        tags: ci-build-frontend
+      displayName: "Build Frontend Docker Image"
+
+    # Run frontend tests inside Docker
+    - bash: |
+        npm run test -- --watch=false --browsers=ChromeHeadless
+      displayName: "Run Frontend Tests in Docker"
+
+    # SonarQube analysis
+    # - task: SonarQubeAnalyze@7
+    #   displayName: "Analyze Frontend with SonarQube"
+
+    # - task: SonarQubePublish@7
+    #   inputs:
+    #     pollingTimeoutSec: '300'
+    #   displayName: "Publish Frontend SonarQube Results"
