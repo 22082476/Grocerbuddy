@@ -41,42 +41,17 @@ public class UserProfileControllerUnitTest
         var request = new UpdateUserProfileRequest
         {
             DisplayName = "Jane D",
-            ProfilePhotoUrl = "http://example.com/pic.jpg",
-            TownModelId = townId,
-            SearchRadiusKm = 12,
-            PreferredCapacity = 4
+            TownModelId = townId
         };
 
         var result = await controller.Upsert(user.Id, request, CancellationToken.None);
 
         Assert.IsType<OkObjectResult>(result);
         var stored = context.UserProfiles.Single(p => p.UserId == user.Id);
-        Assert.Equal(request.SearchRadiusKm, stored.SearchRadiusKm);
-        Assert.Equal(request.PreferredCapacity, stored.PreferredCapacity);
+        Assert.Equal(10, stored.SearchRadiusKm);
+        Assert.Equal(1, stored.PreferredCapacity);
         Assert.Equal(request.TownModelId, stored.TownModelId);
-        Assert.Equal(request.ProfilePhotoUrl, stored.ProfilePhotoUrl);
         Assert.Equal(request.DisplayName, stored.DisplayName);
-    }
-
-    [Fact]
-    public async Task Upsert_InvalidRadius_ReturnsBadRequest()
-    {
-        using var context = CreateContext();
-        var user = SeedUser(context);
-        var controller = new UserProfileController(context);
-
-        var request = new UpdateUserProfileRequest
-        {
-            ProfilePhotoUrl = null,
-            TownModelId = context.TownModel.First().Id,
-            SearchRadiusKm = 0,
-            PreferredCapacity = 2
-        };
-
-        var result = await controller.Upsert(user.Id, request, CancellationToken.None);
-
-        Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Empty(context.UserProfiles);
     }
 
     [Fact]
@@ -89,9 +64,6 @@ public class UserProfileControllerUnitTest
         {
             UserId = user.Id,
             TownModelId = town.Id,
-            SearchRadiusKm = 15,
-            PreferredCapacity = 3,
-            ProfilePhotoUrl = "http://example.com/avatar.png",
             DisplayName = "Test Display",
             Town = town,
             User = user
@@ -106,5 +78,21 @@ public class UserProfileControllerUnitTest
         Assert.Equal(user.Id, payload.UserId);
         Assert.Equal(town.Id, payload.TownModelId);
         Assert.Equal(town.TownName, payload.TownName);
+    }
+
+    [Fact]
+    public async Task Upsert_ForMissingUser_ReturnsNotFound()
+    {
+        using var context = CreateContext();
+        var controller = new UserProfileController(context);
+        var townId = context.TownModel.First().Id;
+
+        var result = await controller.Upsert(999, new UpdateUserProfileRequest
+        {
+            DisplayName = "Nobody",
+            TownModelId = townId
+        }, CancellationToken.None);
+
+        Assert.IsType<NotFoundObjectResult>(result);
     }
 }
