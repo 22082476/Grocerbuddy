@@ -15,7 +15,8 @@ export const decodeSession = (value: string | undefined): SessionUser | null => 
   try {
     const json = Buffer.from(value, "base64url").toString("utf8");
     const parsed = JSON.parse(json) as SessionUser;
-    if (!parsed?.email || !parsed?.role) return null;
+    const hasValidRole = parsed?.role === "Receiver" || parsed?.role === "Supplier";
+    if (!parsed?.email || !hasValidRole || typeof parsed?.id !== "number" || parsed.id <= 0) return null;
     return parsed;
   } catch {
     return null;
