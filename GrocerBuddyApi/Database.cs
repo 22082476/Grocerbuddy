@@ -14,6 +14,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<UserConsent> UserConsents { get; set; }
     public DbSet<UserProfile> UserProfiles { get; set; }
+    public DbSet<OrderModel> Orders { get; set; }
+    public DbSet<ProductModel> Products { get; set; }
+    public DbSet<TripModel> Trips { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -110,6 +113,16 @@ public class ApplicationDbContext : DbContext
                   .WithMany()
                   .HasForeignKey(e => e.TownModelId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<TripModel>(entity =>
+        {
+            entity.OwnsOne(t => t.Capacity);
+            entity.HasKey(t => t.TripId);
+        });
+
+        modelBuilder.Entity<OrderModel>(entity =>
+        {
+            entity.HasKey(o => o.OrderId);
         });
     }
 }
