@@ -155,7 +155,11 @@ export const updateUser = async (userId: number, payload: UpdateUserPayload): Pr
 
   if (!response.ok) {
     const message =
-      (await response.text()) || (response.status === 404 ? "User not found." : "Failed to update user.");
+      response.status === 400
+        ? "Some account details look invalid. Please fix and try again."
+        : response.status === 404
+          ? "User not found."
+          : "Unable to update account right now.";
     throw new Error(message);
   }
 
@@ -195,8 +199,12 @@ export const updateUserProfile = async (
   });
 
   if (!response.ok) {
-    const text = await response.text();
-    const message = text || "Failed to update profile.";
+    const message =
+      response.status === 400
+        ? "Some profile details look invalid. Please check and try again."
+        : response.status === 404
+          ? "Profile not found."
+          : "Unable to update profile right now.";
     throw new Error(message);
   }
 
