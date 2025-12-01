@@ -52,6 +52,7 @@ const ProfilePage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const requiresAddress = session.role === "Receiver";
+  const postalPattern = /^[A-Za-z0-9\s-]{3,10}$/;
 
   const loadTowns = async (): Promise<TownOption[]> => {
     const response = await fetch(buildApiUrl("/api/TownModel"), {
@@ -116,9 +117,10 @@ const ProfilePage: React.FC = () => {
       (form.addressLine1.trim().length > 0 &&
         form.city.trim().length > 0 &&
         form.province.trim().length > 0 &&
-        form.postalCode.trim().length > 0);
+        form.postalCode.trim().length > 0 &&
+        postalPattern.test(form.postalCode.trim()));
     return nameValid && hasTown && addressValid;
-  }, [form, requiresAddress]);
+  }, [form, requiresAddress, postalPattern]);
 
   const validateForm = (): Record<string, string> => {
     const errors: Record<string, string> = {};
@@ -132,7 +134,11 @@ const ProfilePage: React.FC = () => {
       if (!form.addressLine1.trim()) errors.addressLine1 = "Address line 1 is required for receivers.";
       if (!form.city.trim()) errors.city = "City is required for receivers.";
       if (!form.province.trim()) errors.province = "Province is required for receivers.";
-      if (!form.postalCode.trim()) errors.postalCode = "Postal code is required for receivers.";
+      if (!form.postalCode.trim()) {
+        errors.postalCode = "Postal code is required for receivers.";
+      } else if (!postalPattern.test(form.postalCode.trim())) {
+        errors.postalCode = "Postal code must be 3-10 letters/numbers.";
+      }
     }
     return errors;
   };
