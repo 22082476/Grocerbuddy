@@ -26,6 +26,8 @@ builder.Services.AddControllers()
         // Accept/emit enums as strings so UI payloads like "Supplier" bind correctly
         options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
     });
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var connectionString = ResolveConnectionString();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -58,6 +60,12 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 if (!app.Environment.IsDevelopment())
 {
