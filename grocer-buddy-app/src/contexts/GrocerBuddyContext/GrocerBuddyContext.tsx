@@ -50,6 +50,11 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     useEffect(() => {
         const fetchTownsData = async () => {
+            const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+            if (!apiBase) {
+                initializeInitialStructures([]);
+                return;
+            }
             try {
                 const response = await fetch(buildApiUrl(TOWN_ENDPOINT), {
                     method: 'GET',
@@ -68,8 +73,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
                 }));
 
                 initializeInitialStructures(formattedTowns);
-            } catch (error) {
-                console.error("Error fetching towns:", error);
+            } catch {
                 initializeInitialStructures([]);
             }
         };
