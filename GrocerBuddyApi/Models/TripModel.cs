@@ -21,6 +21,7 @@ public class TripModel
     public DateTime TripOffsetDate { get; set; }
     public required User Supplier { get; set; }
     public List<OrderModel> Orders { get; set; } = new();
+    public List<OrderModel> PendingOrders { get; set; } = new();
     public required TripCapacity Capacity { get; set; }
 
 }

@@ -123,6 +123,13 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<OrderModel>(entity =>
         {
             entity.HasKey(o => o.OrderId);
+            entity.HasOne(o => o.Trip)
+                  .WithMany(t => t.Orders)
+                  .HasForeignKey("TripId");
+
+            entity.HasOne(o => o.PendingTrip)
+                  .WithMany(t => t.PendingOrders)
+                  .HasForeignKey("PendingTripId");
         });
     }
 }
