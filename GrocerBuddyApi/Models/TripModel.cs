@@ -9,9 +9,9 @@ public enum TripStatus
 }
 public class TripCapacity
 {
-    public int SmallCapacity;
-    public int MediumCapacity;
-    public int LargeCapacity;
+    public int SmallCapacity { get; set; }
+    public int MediumCapacity { get; set; }
+    public int LargeCapacity { get; set; }
 }
 public class TripModel
 {
