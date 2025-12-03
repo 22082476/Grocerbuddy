@@ -39,3 +39,4 @@ publish/
 [Tt]humbs.db
 *.DS_Store
 
+!Migrations
