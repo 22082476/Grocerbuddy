@@ -60,4 +60,15 @@ public class BuddyTripController(ApplicationDbContext context) : ControllerBase
 
         return Ok(response);
     }
+
+    [HttpPost]
+    public async Task<IActionResult> PostTrip([FromBody] TripModel trip)
+    {
+        if (trip is null)
+            return BadRequest(new { message = "request body is required" });
+
+        context.Trips.Add(trip);
+        await context.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetById), new { id = trip.TripId,});
+    }
 }

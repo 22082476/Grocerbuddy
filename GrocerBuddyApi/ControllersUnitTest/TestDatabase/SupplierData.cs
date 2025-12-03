@@ -1,3 +1,4 @@
+
 public static class SupplierInputsData
 {
     public static List<SupplierInputs> GetAll(List<TownModel> towns)

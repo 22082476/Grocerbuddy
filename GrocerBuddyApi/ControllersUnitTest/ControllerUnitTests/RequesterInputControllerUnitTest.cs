@@ -1,5 +1,3 @@
-using Xunit;
-using ControllersUnitTest.Helpers;
 
 public class RequesterControllerTests
 {

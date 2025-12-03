@@ -1,9 +1,4 @@
-﻿using Xunit;
-using Microsoft.AspNetCore.Mvc;
-using GrocerBuddyApi;
-using ControllersUnitTest.Helpers;
-
-namespace ControllersUnitTest
+﻿namespace ControllersUnitTest
 {
 public class TownModelControllerTests {
     
@@ -24,7 +19,7 @@ public class TownModelControllerTests {
 
     // Assert
     Assert.NotNull(result);
-    var towns = result.Value as List<TownModel>;
+    var towns = Assert.IsType<List<TownModel>>(result!.Value);
 
     Assert.Equal(10, towns.Count);  
     Assert.Contains(towns, t => t.TownName == "Madrid");

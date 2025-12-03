@@ -1,7 +1,3 @@
-using ControllersUnitTest.Helpers;
-using GrocerBuddyApi.Contracts;
-using Microsoft.AspNetCore.Mvc;
-using Xunit;
 
 public class UserProfileControllerUnitTest
 {
