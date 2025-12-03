@@ -2,7 +2,6 @@ using DotNetEnv;
 using GrocerBuddyApi.Endpoints;
 using GrocerBuddyApi.Notifications.BuddyTrips;
 using GrocerBuddyApi.Services.Email;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Resend;
 
@@ -32,7 +31,7 @@ builder.Services.AddSwaggerGen();
 var connectionString = ResolveConnectionString();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
-    options.UseSqlServer(connectionString);
+    options.UseNpgsql(connectionString);
     if (builder.Environment.IsDevelopment())
     {
         options.EnableDetailedErrors();
@@ -60,6 +59,23 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Apply migrations on startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    try 
+    {
+        Console.WriteLine("Applying database migrations...");
+        db.Database.Migrate();
+        Console.WriteLine("Database migrations applied successfully.");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error applying migrations: {ex.Message}");
+        // In production you might want to stop here, but for now we'll log and continue
+    }
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -106,29 +122,14 @@ string ResolveConnectionString()
         return direct;
     }
 
-    var host = GetRequiredSetting("DB_HOST");
-    var port = GetSetting("DB_PORT") ?? "1433";
-    var database = GetRequiredSetting("DB_NAME");
-    var user = GetRequiredSetting("DB_USERNAME");
-    var password = GetRequiredSetting("DB_PASSWORD");
+    // Updated to match Kubernetes environment variables
+    var host = GetRequiredSetting("DATABASE_HOST");
+    var port = GetSetting("DATABASE_PORT") ?? "5432";
+    var database = GetRequiredSetting("DATABASE_NAME");
+    var user = GetRequiredSetting("DATABASE_USER");
+    var password = GetRequiredSetting("DATABASE_PASSWORD");
 
-    var sqlBuilder = new SqlConnectionStringBuilder
-    {
-        DataSource = $"{host},{port}",
-        InitialCatalog = database,
-        UserID = user,
-        Password = password,
-        Encrypt = GetBoolSetting("DB_ENCRYPT", true),
-        TrustServerCertificate = GetBoolSetting("DB_TRUST_SERVER_CERTIFICATE", false),
-        PersistSecurityInfo = false
-    };
-
-    if (int.TryParse(GetSetting("DB_CONNECTION_TIMEOUT"), out var timeout) && timeout > 0)
-    {
-        sqlBuilder.ConnectTimeout = timeout;
-    }
-
-    return sqlBuilder.ConnectionString;
+    return $"Host={host};Port={port};Database={database};Username={user};Password={password}";
 }
 
 string? GetSetting(string key) =>

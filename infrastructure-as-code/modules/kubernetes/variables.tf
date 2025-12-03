@@ -120,3 +120,23 @@ variable "backend" {
         }
     }
 }
+variable "database" {
+  description = "Database configuration"
+  type = object({
+    name               = string
+    username           = string
+    password           = string
+    storage_size       = string
+    storage_class_name = string
+  })
+
+  default = {
+    name               = "grocerbuddy"
+    username           = "grocerbuddy"
+    password           = "grocerbuddy_password"
+    storage_size       = "10Gi"
+    storage_class_name = "default"
+  }
+
+  sensitive = true
+}
