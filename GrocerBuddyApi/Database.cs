@@ -131,5 +131,11 @@ public class ApplicationDbContext : DbContext
                   .WithMany(t => t.PendingOrders)
                   .HasForeignKey("PendingTripId");
         });
+
+        modelBuilder.Entity<ProductModel>(entity =>
+        {
+            entity.Property(p => p.Name).IsRequired();
+            entity.Property(p => p.Description).HasMaxLength(512);
+        });
     }
 }

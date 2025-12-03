@@ -6,4 +6,13 @@ public class OrderModel
     public List<ProductModel> Products { get; set; } = new();
     public TripModel? Trip { get; set; } = null;
     public TripModel? PendingTrip { get; set; } = null;
+
+    public OrderStatus Status { get; set; } = OrderStatus.Pending;
+}
+
+public enum OrderStatus
+{
+    Pending,
+    Accepted,
+    Declined
 }
