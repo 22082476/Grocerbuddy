@@ -20,8 +20,16 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Forward to backend C# API
         const backendUrl = process.env.BACKEND_API_URL || 'http://localhost:5083';
+        
+        if (!backendUrl) {
+            console.error('BACKEND_API_URL is not configured');
+            return NextResponse.json(
+                { error: 'Server configuration error' },
+                { status: 500 }
+            );
+        }
+
         const response = await fetch(`${backendUrl}/api/order`, {
             method: 'POST',
             headers: {

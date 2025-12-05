@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { useSession } from "@/contexts/SessionContext";
@@ -22,9 +22,14 @@ const OrderPage: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
-  const [selectedTownId, setSelectedTownId] = useState<number | null>(
-    allTowns.length > 0 ? allTowns[0].id : null
-  );
+  const [selectedTownId, setSelectedTownId] = useState<number | null>(null);
+
+  // Set default town when allTowns loads
+  useEffect(() => {
+    if (allTowns.length > 0 && !selectedTownId) {
+      setSelectedTownId(allTowns[0].id);
+    }
+  }, [allTowns, selectedTownId]);
 
   const addProduct = () => {
     setSelectedProducts([

@@ -27,80 +27,39 @@ public class OrderController : ControllerBase
         public int Quantity { get; set; }
     }
 
-    // Response DTO to avoid circular references
-    public class OrderResponseDto
-    {
-        public int OrderId { get; set; }
-        public int RequesterId { get; set; }
-        public int TownId { get; set; }
-        public List<ProductResponseDto> Products { get; set; } = new();
-    }
-
-    public class ProductResponseDto
-    {
-        public int Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public ProductCategory Category { get; set; }
-        public int Quantity { get; set; }
-    }
-
     // POST: /api/order
     [HttpPost]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto)
     {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        // Validate requester exists
-        var requester = await _context.Users.FindAsync(dto.RequesterId);
-        if (requester == null)
-            return BadRequest($"User with ID {dto.RequesterId} not found.");
-
-        // Validate town exists
-        var town = await _context.TownModel.FindAsync(dto.TownId);
-        if (town == null)
-            return BadRequest($"Town with ID {dto.TownId} not found.");
-
-        // Create the order
         var order = new OrderModel
         {
             RequesterId = dto.RequesterId,
             TownId = dto.TownId,
-            TripId = null,
-            Products = new List<ProductModel>()
-        };
-
-        // Add products
-        foreach (var productDto in dto.Products)
-        {
-            var product = new ProductModel
+            Products = dto.Products.Select(p => new ProductModel
             {
-                Name = productDto.Name,
-                Category = productDto.Category,
-                Quantity = productDto.Quantity
-            };
-            order.Products.Add(product);
-        }
-
-        _context.Orders.Add(order);
-        await _context.SaveChangesAsync();
-
-        // Return simple DTO without circular references
-        var response = new OrderResponseDto
-        {
-            OrderId = order.OrderId,
-            RequesterId = order.RequesterId,
-            TownId = order.TownId,
-            Products = order.Products.Select(p => new ProductResponseDto
-            {
-                Id = p.Id,
                 Name = p.Name,
                 Category = p.Category,
                 Quantity = p.Quantity
             }).ToList()
         };
 
-        return CreatedAtAction(nameof(GetOrderById), new { id = order.OrderId }, response);
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+
+        // Return anonymous object to avoid circular references
+        return Ok(new
+        {
+            order.OrderId,
+            order.RequesterId,
+            order.TownId,
+            Products = order.Products.Select(p => new
+            {
+                p.Id,
+                p.Name,
+                p.Category,
+                p.Quantity
+            })
+        });
     }
 
     // GET: /api/order/{id}
