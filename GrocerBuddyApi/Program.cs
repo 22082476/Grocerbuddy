@@ -80,6 +80,8 @@ string[] ResolveAllowedOrigins()
         [
             "http://localhost:3000",
             "https://localhost:3000",
+            "http://localhost:3001",
+            "https://localhost:3001",
             "http://grocerbuddy.eu",
             "https://grocerbuddy.eu",
             "http://api.grocerbuddy.eu",

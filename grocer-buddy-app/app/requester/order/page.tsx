@@ -1,45 +1,95 @@
-'use client';
+"use client";
 
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
-import { RequesterFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
 import { useSession } from "@/contexts/SessionContext";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import style from "./order.module.css";
 
+export type ProductCategory = "Small" | "Medium" | "Large";
+
+export interface SelectedProduct {
+  id: number;
+  name: string;
+  category: ProductCategory;
+  quantity: number;
+}
+
 const OrderPage: React.FC = () => {
   const session = useSession();
-  const { allTowns, requesterFormData, updateRequesterFormData, submitRequesterForm } = useGrocerBuddyContext();
+  const { allTowns } = useGrocerBuddyContext();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
+  const [selectedTownId, setSelectedTownId] = useState<number | null>(
+    allTowns.length > 0 ? allTowns[0].id : null
+  );
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    const currentData = requesterFormData as RequesterFormData;
-    updateRequesterFormData({ ...currentData, [name]: value });
+  const addProduct = () => {
+    setSelectedProducts([
+      ...selectedProducts,
+      { id: Date.now(), name: "", quantity: 1, category: "Small" },
+    ]);
   };
 
-  const handleTownChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const townId = Number(e.target.value);
-    if (Number.isNaN(townId)) return;
-    const newTown = allTowns.find((town) => town.id === townId);
-    const currentData = requesterFormData as RequesterFormData;
-    if (newTown) {
-      updateRequesterFormData({ ...currentData, selectedTown: newTown });
-    }
+  const updateProduct = (id: number, field: keyof SelectedProduct, value: string | number) => {
+    setSelectedProducts(
+      selectedProducts.map((p) => (p.id === id ? { ...p, [field]: value } : p))
+    );
   };
 
+  const removeProduct = (id: number) => {
+    setSelectedProducts(selectedProducts.filter((p) => p.id !== id));
+  };
+
+  // -------- SUBMIT ORDER --------
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!session?.id) {
+      setError("User is not logged in.");
+      return;
+    }
+
+    if (!selectedProducts.length) {
+      setError("Please add at least one product.");
+      return;
+    }
+
+    if (!selectedTownId) {
+      setError("Please select a town.");
+      return;
+    }
+
+    // Maak de payload op basis van CreateOrderDto
+    const orderPayload = {
+      RequesterId: session.id,
+      TownId: selectedTownId,
+      Products: selectedProducts.map((p) => ({
+        Name: p.name,
+        Category: p.category,
+        Quantity: p.quantity,
+      })),
+    };
+
     try {
-      const success = await submitRequesterForm();
-      if (success) {
-        setFormSubmitted(true);
+      const res = await fetch("/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderPayload),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text);
       }
-    } catch (err) {
-      setError("Something went wrong. Please try again.");
+
+      setFormSubmitted(true);
+    } catch (err: any) {
+      console.error("Submit error:", err);
+      setError(err.message || "Failed to submit order.");
     }
   };
 
@@ -51,6 +101,7 @@ const OrderPage: React.FC = () => {
       transition={{ duration: 0.22 }}
     >
       <HeaderHomeButton />
+
       <motion.div
         className={style.form_card}
         initial={{ opacity: 0, y: 8 }}
@@ -60,83 +111,89 @@ const OrderPage: React.FC = () => {
         <div className={style.form_card__header}>
           <h1 className={style.form_card__title}>Request groceries</h1>
           <span className={style.form_card__subtitle}>
-            Hi {session.firstName || "there"}, share your request and we'll connect you with a nearby Buddy.
+            Add the products you want and submit your request.
           </span>
         </div>
 
         {!formSubmitted && (
-          <form className={style.form_grid} onSubmit={submitForm}>
+          <form onSubmit={submitForm} className={style.form_grid}>
             <div className={style.form_field}>
-              <label className={style.form_label}>Name</label>
-              <input
-                className={style.form_input}
-                type="text"
-                value={requesterFormData?.name || ""}
-                onChange={handleChange}
-                name="name"
-                placeholder="Bart de Vries"
-                autoComplete="name"
-                required
-              />
-            </div>
-
-            <div className={style.form_field}>
-              <label className={style.form_label}>Email</label>
-              <input
-                className={style.form_input}
-                type="email"
-                value={requesterFormData?.email || ""}
-                onChange={handleChange}
-                name="email"
-                placeholder="bartdevries@outlook.com"
-                required
-              />
-            </div>
-
-            <div className={style.form_field}>
-              <label className={style.form_label}>Town</label>
+              <label>Select Town:</label>
               <select
+                value={selectedTownId ?? ""}
+                onChange={(e) => setSelectedTownId(Number(e.target.value))}
                 className={style.form_select}
-                value={requesterFormData?.selectedTown?.id?.toString() ?? ""}
-                onChange={handleTownChange}
-                name="selectedTown"
                 required
               >
                 {allTowns.map((town) => (
-                  <option key={town.id} value={town.id.toString()}>
+                  <option key={town.id} value={town.id}>
                     {town.name}
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className={`${style.form_field} ${style.form_field__full}`}>
-              <label className={style.form_label}>Shopping Requests</label>
-              <textarea
-                className={style.form_textarea}
-                value={requesterFormData?.shoppingRequests || ""}
-                onChange={handleChange}
-                name="shoppingRequests"
-                placeholder="tomatoes 1kg, milk 2L, bread whole wheat..."
-                required
-              />
+            <div className={style.form_field}>
+              <button type="button" className={style.form_submit_button} onClick={addProduct}>
+                + Add Product
+              </button>
             </div>
 
-              <div className={style.form_actions}>
-                <button className={style.form_submit_button} type="submit">
-                  Submit request
-                </button>
-                <div className={style.form_status}>
-                  {error && <span className={style["form_status--error"]}>{error}</span>}
+            {selectedProducts.length > 0 && (
+              <div className={`${style.form_field} ${style.form_field__full}`}>
+                <div className={style.products_grid}>
+                  {selectedProducts.map((p) => (
+                    <div key={p.id} className={style.product_card}>
+                      <div className={style.product_card_fields}>
+                        <input
+                          type="text"
+                          placeholder="Product Name"
+                          value={p.name}
+                          onChange={(e) => updateProduct(p.id, "name", e.target.value)}
+                          className={style.form_input}
+                          required
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          value={p.quantity}
+                          onChange={(e) => updateProduct(p.id, "quantity", Number(e.target.value))}
+                          className={style.form_input}
+                          style={{ maxWidth: 80 }}
+                        />
+                        <select
+                          value={p.category}
+                          onChange={(e) => updateProduct(p.id, "category", e.target.value as ProductCategory)}
+                          className={style.form_select}
+                          style={{ maxWidth: 120 }}
+                        >
+                          <option value="Small">Small</option>
+                          <option value="Medium">Medium</option>
+                          <option value="Large">Large</option>
+                        </select>
+                        <button type="button" className={style.form_submit_button} onClick={() => removeProduct(p.id)}>
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </form>
-          )}
+            )}
+
+            <div className={style.form_actions}>
+              <button className={style.form_submit_button} type="submit">
+                Submit order
+              </button>
+              {error && <div className={style["form_status--error"]}>{error}</div>}
+            </div>
+          </form>
+        )}
 
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
             <span className={`${style.form_status} ${style["form_status--success"]}`}>
-              Form submitted successfully! We'll be in touch soon.
+              Order submitted successfully! We'll be in touch soon.
             </span>
           </div>
         )}

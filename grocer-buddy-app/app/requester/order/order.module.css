@@ -107,3 +107,32 @@
 .form_status--error {
     color: #c53030;
 }
+.products_grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* meer ruimte tussen producten */
+}
+
+.product_card {
+  background-color: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+
+.product_card_fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px; /* ruime spaties tussen inputs */
+  align-items: center;
+}
+
+.product_card_fields input,
+.product_card_fields select {
+  flex: 1 1 auto;
+  min-width: 120px;
+}
+
+.product_card_fields button {
+  flex: 0 0 auto;
+}

@@ -8,8 +8,11 @@ public enum ProductCategory
 public class ProductModel
 {
     public int Id { get; set; }
+    public int OrderId { get; set; }
     public required string Name { get; set; }
     public ProductCategory Category { get; set; }
     public int Quantity { get; set; } = 1;
-
+    
+    // Navigation Property
+    public OrderModel Order { get; set; } = null!;
 }
