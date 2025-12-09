@@ -53,7 +53,7 @@ namespace GrocerBuddyApi.Migrations
 
                     b.HasIndex("SupplierInputsId")
                         .IsUnique()
-                        .HasFilter("[SupplierInputsId] IS NOT NULL");
+                        .HasFilter("\"SupplierInputsId\" IS NOT NULL");
 
                     b.HasIndex("TownModelId");
 

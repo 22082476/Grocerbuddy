@@ -42,13 +42,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Unable to login right now." }, { status: 500 });
   }
 
-  const payload = (await backendResponse.json()) as Partial<LoginResult>;
+  const rawPayload = await backendResponse.json();
+  const payload = rawPayload as any;
   const sessionUser: SessionUser = {
-    id: payload.id ?? (payload as any).Id ?? 0,
-    firstName: payload.firstName ?? (payload as any).FirstName ?? "",
-    lastName: payload.lastName ?? (payload as any).LastName ?? "",
-    email: payload.email ?? (payload as any).Email ?? email,
-    role: payload.role ?? (payload as any).Role ?? "Receiver",
+    id: payload.id ?? payload.Id ?? 0,
+    firstName: payload.firstName ?? payload.FirstName ?? "",
+    lastName: payload.lastName ?? payload.LastName ?? "",
+    email: payload.email ?? payload.Email ?? email,
+    role: payload.role ?? payload.Role ?? "Receiver",
   };
 
   if (!sessionUser.id) {

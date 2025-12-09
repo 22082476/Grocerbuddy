@@ -66,6 +66,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
     try 
     {
+        db.Database.EnsureCreated();
         Console.WriteLine("Applying database migrations...");
         db.Database.Migrate();
         Console.WriteLine("Database migrations applied successfully.");

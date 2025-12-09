@@ -47,9 +47,9 @@ public class ApplicationDbContext : DbContext
                   .HasMaxLength(32);
 
             entity.HasIndex(e => e.RequesterInputsId).IsUnique();
-            entity.HasIndex(e => e.SupplierInputsId)
-                  .IsUnique()
-                  .HasFilter("[SupplierInputsId] IS NOT NULL");
+            entity.HasIndex(e => e.SupplierInputsId) // unchanged
+                  .IsUnique() // unchanged
+                  .HasFilter("\"SupplierInputsId\" IS NOT NULL");
 
             entity.HasOne(e => e.Requester)
                   .WithOne(r => r.BuddyTrip)
