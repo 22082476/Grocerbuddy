@@ -9,7 +9,7 @@ public sealed class AcceptTripRequest
     public int RequesterId { get; init; }
 
     [Required]
-    [ValidateNever] // manual validation in TripController; allow empty list for delete flows
+    [ValidateNever]
     public List<AcceptTripProduct> Products { get; init; } = new();
 }
 
