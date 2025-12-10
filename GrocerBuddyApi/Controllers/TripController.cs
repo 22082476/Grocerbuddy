@@ -44,7 +44,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
                 location = parts.Count > 0 ? string.Join(", ", parts) : "Unknown";
             }
 
-            var (usedSmall, usedMedium, usedLarge) = TallyOrders(t.Orders);
+            var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(t.Orders);
             var capacity = t.Capacity ?? new TripCapacity();
             var remainingSmall = Math.Max(0, capacity.SmallCapacity - usedSmall);
             var remainingMedium = Math.Max(0, capacity.MediumCapacity - usedMedium);
@@ -106,7 +106,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             context.Orders.RemoveRange(duplicatePendings);
         }
 
-        var (usedSmall, usedMedium, usedLarge) = TallyOrders(trip.Orders, existingPending);
+        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
 
         var capSmall = trip.Capacity?.SmallCapacity ?? 0;
         var capMedium = trip.Capacity?.MediumCapacity ?? 0;
@@ -268,7 +268,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return NoContent();
         }
 
-        var (usedSmall, usedMedium, usedLarge) = TallyOrders(trip.Orders, existingPending);
+        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
 
         var capSmall = trip.Capacity?.SmallCapacity ?? 0;
         var capMedium = trip.Capacity?.MediumCapacity ?? 0;
@@ -346,52 +346,35 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         });
     }
 
-    private static (int small, int medium, int large) TallyOrders(IEnumerable<OrderModel> orders, OrderModel? skip = null)
+    private static (int small, int medium, int large) TallyAcceptedOrders(IEnumerable<OrderModel> orders)
     {
         var small = 0;
         var medium = 0;
         var large = 0;
-        var countedOrderIds = new HashSet<int>();
 
-        void Tally(IEnumerable<OrderModel> toCount)
+        foreach (var order in orders)
         {
-            foreach (var order in toCount)
+            if (order.Status != OrderStatus.Accepted)
             {
-                if (order.Status == OrderStatus.Declined)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                if (skip is not null && order.OrderId == skip.OrderId)
+            foreach (var product in order.Products)
+            {
+                switch (product.Category)
                 {
-                    continue;
-                }
-
-                if (order.OrderId != 0 && !countedOrderIds.Add(order.OrderId))
-                {
-                    continue;
-                }
-
-                foreach (var product in order.Products)
-                {
-                    switch (product.Category)
-                    {
-                        case ProductCategory.Small:
-                            small += product.Quantity;
-                            break;
-                        case ProductCategory.Medium:
-                            medium += product.Quantity;
-                            break;
-                        case ProductCategory.Large:
-                            large += product.Quantity;
-                            break;
-                    }
+                    case ProductCategory.Small:
+                        small += product.Quantity;
+                        break;
+                    case ProductCategory.Medium:
+                        medium += product.Quantity;
+                        break;
+                    case ProductCategory.Large:
+                        large += product.Quantity;
+                        break;
                 }
             }
         }
-
-        Tally(orders);
-
         return (small, medium, large);
     }
 }
