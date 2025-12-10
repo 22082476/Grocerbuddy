@@ -12,5 +12,7 @@ public class ProductModel
     public string? Description { get; set; }
     public ProductCategory Category { get; set; }
     public int Quantity { get; set; } = 1;
+    public int OrderId { get; set; }
+    public OrderModel Order { get; set; } = null!;
 
 }
