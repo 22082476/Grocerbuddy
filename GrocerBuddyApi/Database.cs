@@ -124,6 +124,11 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(o => o.Trip)
                   .WithMany(t => t.Orders)
                   .HasForeignKey("TripId");
+            entity.HasOne(o => o.Requester)
+                  .WithMany()
+                  .HasForeignKey(o => o.RequesterId)
+                  .IsRequired()
+                  .OnDelete(DeleteBehavior.Cascade);
             entity.Property(o => o.Status)
                   .HasConversion<string>()
                   .HasMaxLength(32)
