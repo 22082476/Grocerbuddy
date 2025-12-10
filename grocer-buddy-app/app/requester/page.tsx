@@ -9,6 +9,7 @@ import style from "./requester.module.css";
 
 const RequesterHome = () => {
   const session = useSession();
+  const displayName = session.profile?.displayName?.trim() || session.firstName || "receiver";
 
   return (
     <motion.div
@@ -18,7 +19,7 @@ const RequesterHome = () => {
       transition={{ duration: 0.22 }}
     >
       <HeaderHomeButton />
-      <h1>Welcome, {session.firstName || "receiver"}!</h1>
+      <h1>Welcome, {displayName}!</h1>
       <p className={style.dashboard_intro}>Plan your next grocery run and keep your account details up to date.</p>
 
       <div className={style.dashboard_actions}>

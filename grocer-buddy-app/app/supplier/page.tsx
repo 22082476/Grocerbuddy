@@ -9,6 +9,7 @@ import style from "./supplier.module.css";
 
 const SupplierHome = () => {
   const session = useSession();
+  const displayName = session.profile?.displayName?.trim() || session.firstName || "supplier";
 
   return (
     <motion.div
@@ -18,7 +19,7 @@ const SupplierHome = () => {
       transition={{ duration: 0.22 }}
     >
       <HeaderHomeButton />
-      <h1>Welcome, {session.firstName || "supplier"}!</h1>
+      <h1>Welcome, {displayName}!</h1>
       <p className={style.dashboard_intro}>Share your upcoming supermarket trip so neighbors can send requests.</p>
 
       <div className={style.dashboard_actions}>
