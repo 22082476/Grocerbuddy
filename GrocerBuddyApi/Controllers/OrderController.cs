@@ -12,11 +12,11 @@ public class OrderController : ControllerBase
         _context = context;
     }
 
-    // DTO for creating an order
     public class CreateOrderDto
     {
         public int RequesterId { get; set; }
-        public int TownId { get; set; }
+        public int TownModelId { get; set; }
+        public int? TownId { get; set; }
         public List<ProductDto> Products { get; set; } = new();
     }
 
@@ -27,14 +27,20 @@ public class OrderController : ControllerBase
         public int Quantity { get; set; }
     }
 
-    // POST: /api/order
     [HttpPost]
     public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto)
     {
+        var townId = dto.TownModelId != 0 ? dto.TownModelId : dto.TownId ?? 0;
+        var townExists = await _context.TownModel.AnyAsync(t => t.Id == townId);
+        if (!townExists)
+        {
+            return BadRequest("Invalid town.");
+        }
+
         var order = new OrderModel
         {
             RequesterId = dto.RequesterId,
-            TownId = dto.TownId,
+            TownModelId = townId,
             Products = dto.Products.Select(p => new ProductModel
             {
                 Name = p.Name,
@@ -46,12 +52,12 @@ public class OrderController : ControllerBase
         _context.Orders.Add(order);
         await _context.SaveChangesAsync();
 
-        // Return anonymous object to avoid circular references
         return Ok(new
         {
             order.OrderId,
             order.RequesterId,
-            order.TownId,
+            order.TownModelId,
+            TownId = order.TownModelId,
             Products = order.Products.Select(p => new
             {
                 p.Id,
@@ -62,7 +68,6 @@ public class OrderController : ControllerBase
         });
     }
 
-    // GET: /api/order/{id}
     [HttpGet("{id}")]
     public async Task<IActionResult> GetOrderById(int id)
     {
@@ -70,6 +75,7 @@ public class OrderController : ControllerBase
             .Include(o => o.Requester)
             .Include(o => o.Products)
             .Include(o => o.Trip)
+            .Include(o => o.Town)
             .FirstOrDefaultAsync(o => o.OrderId == id);
 
         if (order == null)
@@ -78,7 +84,6 @@ public class OrderController : ControllerBase
         return Ok(order);
     }
 
-    // PUT: /api/order/{id}
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateOrder(int id, [FromBody] OrderModel order)
     {

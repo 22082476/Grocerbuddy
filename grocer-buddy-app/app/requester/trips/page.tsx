@@ -108,7 +108,7 @@ const TripsPage = () => {
   }, [townFilter, trips]);
 
   const dashboardHref = session.role === "Supplier" ? "/supplier" : "/requester";
-  const dashboardLabel = session.role === "Supplier" ? "Back to supplier dashboard" : "Back to receiver dashboard";
+  const dashboardLabel = "Back to dashboard";
 
   const selectedTrip = selectedTripId ? trips.find((t) => t.id === selectedTripId) ?? null : null;
 

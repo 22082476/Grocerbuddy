@@ -54,7 +54,7 @@ const ProfilePage: React.FC = () => {
   const requiresAddress = session.role === "Receiver";
   const postalPattern = /^[A-Za-z0-9\s-]{3,10}$/;
   const dashboardHref = session.role === "Supplier" ? "/supplier" : "/requester";
-  const dashboardLabel = session.role === "Supplier" ? "Back to supplier dashboard" : "Back to dashboard";
+  const dashboardLabel = "Back to dashboard";
 
   const loadTowns = async (): Promise<TownOption[]> => {
     const response = await fetch(buildApiUrl("/api/TownModel"), {

@@ -71,12 +71,24 @@ namespace GrocerBuddyApi.Migrations
                     b.Property<int>("RequesterId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Pending");
+
+                    b.Property<int>("TownModelId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("TripId")
                         .HasColumnType("integer");
 
                     b.HasKey("OrderId");
 
                     b.HasIndex("RequesterId");
+
+                    b.HasIndex("TownModelId");
 
                     b.HasIndex("TripId");
 
@@ -91,14 +103,20 @@ namespace GrocerBuddyApi.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Category")
-                        .HasColumnType("integer");
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("OrderModelOrderId")
+                    b.Property<int>("OrderId")
                         .HasColumnType("integer");
 
                     b.Property<int>("Quantity")
@@ -106,7 +124,7 @@ namespace GrocerBuddyApi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrderModelOrderId");
+                    b.HasIndex("OrderId");
 
                     b.ToTable("Products");
                 });
@@ -421,20 +439,33 @@ namespace GrocerBuddyApi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TownModel", "Town")
+                        .WithMany()
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TripModel", "Trip")
                         .WithMany("Orders")
-                        .HasForeignKey("TripId");
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Requester");
+
+                    b.Navigation("Town");
 
                     b.Navigation("Trip");
                 });
 
             modelBuilder.Entity("ProductModel", b =>
                 {
-                    b.HasOne("OrderModel", null)
+                    b.HasOne("OrderModel", "Order")
                         .WithMany("Products")
-                        .HasForeignKey("OrderModelOrderId");
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("RequesterInputs", b =>
@@ -470,7 +501,7 @@ namespace GrocerBuddyApi.Migrations
                     b.HasOne("TownModel", "Town")
                         .WithMany()
                         .HasForeignKey("TownModelId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.OwnsOne("TripCapacity", "Capacity", b1 =>

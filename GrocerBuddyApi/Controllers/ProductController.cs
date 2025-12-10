@@ -13,7 +13,6 @@ public class ProductController : ControllerBase
         _context = context;
     }
 
-    // POST: /api/product
     [Route("api/product")]
     public async Task<IActionResult> CreateProduct([FromBody] ProductModel model)
     {
@@ -26,7 +25,6 @@ public class ProductController : ControllerBase
         return CreatedAtAction(nameof(GetProductById), new { id = model.Id }, model);
     }
 
-    // GET: /api/product/{id}
     [HttpGet("{id}")]
     public async Task<IActionResult> GetProductById(int id)
     {
@@ -37,7 +35,6 @@ public class ProductController : ControllerBase
         return Ok(product);
     }
 
-    // PUT: /api/product/{id}
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateProduct(int id, [FromBody] ProductModel model)
     {
