@@ -44,6 +44,19 @@
     gap: 6px;
 }
 
+.form_field_capacity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form_field_capacity_div {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
 .form_field__full {
     grid-column: span 2;
 }
@@ -57,9 +70,19 @@
     background-color: var(--field-bg-colour);
 }
 
+.form_input:placeholder-shown {
+    color: #afaeae;
+}
+
 .form_label {
     font-weight: 600;
     color: #1a1c1d;
+}
+
+.form_label_small {
+    font-weight: 400;
+    color: #36393b;
+    margin-right: 5px;
 }
 
 .form_actions {

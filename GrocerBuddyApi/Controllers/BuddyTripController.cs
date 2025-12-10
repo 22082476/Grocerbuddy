@@ -6,12 +6,19 @@ namespace GrocerBuddyApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BuddyTripController(ApplicationDbContext context) : ControllerBase
+public class BuddyTripController : ControllerBase
 {
+    private readonly ApplicationDbContext _context;
+
+    public BuddyTripController(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
     {
-        var trip = await context.BuddyTrips
+        var trip = await _context.BuddyTrips
             .Include(t => t.Town)
             .Include(t => t.Requester)
                 .ThenInclude(r => r.TownModel)
@@ -62,13 +69,33 @@ public class BuddyTripController(ApplicationDbContext context) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> PostTrip([FromBody] TripModel trip)
+    public async Task<IActionResult> PostTrip([FromBody] TripModel trip, CancellationToken cancellationToken)
     {
         if (trip is null)
             return BadRequest(new { message = "request body is required" });
 
-        context.Trips.Add(trip);
-        await context.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetById), new { id = trip.TripId,});
+        var town = await _context.TownModel.FindAsync(new object?[] { trip.TownModelId }, cancellationToken);
+        if (town == null)
+        {
+            return BadRequest("Town not found.");
+        }
+        trip.Town = town;  
+
+        var supplier = await _context.Users.FindAsync(new object?[] { trip.SupplierId }, cancellationToken);
+        if (supplier == null)
+        {
+            return BadRequest("Supplier not found.");
+        }
+        trip.Supplier = supplier;
+
+        _context.Trips.Add(trip);
+
+        await _context.SaveChangesAsync();
+
+        return StatusCode(201, new 
+        { 
+            message = "Trip created successfully", 
+            tripId = trip.TripId 
+        });
     }
 }

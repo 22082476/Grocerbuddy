@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { SupplierFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
@@ -14,6 +14,23 @@ const DeliverPage: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    // Pre-fill town and userId based on session data.
+    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
+      const sessionTownId = session.profile.townModelId;
+      const sessionTown = allTowns.find((town) => town.id === sessionTownId);
+
+      const currentData = supplierFormData as SupplierFormData;
+      if (sessionTown) {
+        updateSupplierFormData({ ...currentData, selectedTown: sessionTown });
+      }
+    }
+    if (session.id){
+      const currentData = supplierFormData as SupplierFormData;
+      updateSupplierFormData({ ...currentData, supplierId: session.id });
+    }
+  }, [session]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
@@ -23,6 +40,7 @@ const DeliverPage: React.FC = () => {
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
+    
     const selectedDate = new Date(value);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -44,9 +62,63 @@ const DeliverPage: React.FC = () => {
     }
   };
 
+  const handleTripCapacityChange = (e: React.ChangeEvent<HTMLInputElement>, type: "small" | "medium" | "large") => {
+    const { name, value } = e.target;
+    const currentData = supplierFormData as SupplierFormData;
+
+    const numericValue = parseInt(value, 10);
+    if (Number.isNaN(numericValue) || numericValue < 0) return;
+
+    const updatedCapacity = { ...currentData.tripCapacity };
+    if (type === "small") {
+      updatedCapacity.smallCapacity = numericValue;
+    } else if (type === "medium") {
+      updatedCapacity.mediumCapacity = numericValue;
+    } else if (type === "large") {
+      updatedCapacity.largeCapacity = numericValue;
+    }
+
+    updateSupplierFormData({ ...currentData, tripCapacity: updatedCapacity });
+  }
+
+  const checkDateValidity = (): boolean => {
+    if (!supplierFormData) return false;
+
+    const today = new Date();
+    const offsetDate = supplierFormData.offsetDate;
+    const shoppingDate = supplierFormData.shoppingDate;
+
+    if (offsetDate < today) {
+      alert("Offset date cannot be in the past.");
+      return false;
+    }
+    if (shoppingDate < today) {
+      alert("Shopping date cannot be in the past.");
+      return false;
+    }
+    if (offsetDate > shoppingDate) {
+      alert("Offset date must be before or equal to the shopping date.");
+      return false;
+    }
+
+    return true;
+  };
+    
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    const capacitySum = (supplierFormData?.tripCapacity.smallCapacity || 0) +
+                        (supplierFormData?.tripCapacity.mediumCapacity || 0) +
+                        (supplierFormData?.tripCapacity.largeCapacity || 0);
+
+    if (capacitySum === 0) {
+      setError("Please specify at least one item in trip capacity.");
+      return;
+    }
+    if (!checkDateValidity()) {
+      return;
+    }
     try {
       const success = await submitSupplierForm();
       if (success) {
@@ -78,34 +150,19 @@ const DeliverPage: React.FC = () => {
           </span>
         </div>
 
-        {!formSubmitted && (
+        {!formSubmitted && supplierFormData !== null && (
           <form className={style.form_grid} onSubmit={submitForm}>
             <div className={style.form_field}>
-              <label className={style.form_label}>Name</label>
+              <label className={style.form_label}>Display name</label>
               <input
                 className={style.form_input}
                 type="text"
-                value={supplierFormData?.name || ""}
-                onChange={handleChange}
+                value={session.profile?.displayName || session.firstName || ""}
                 name="name"
-                placeholder="Bart de Vries"
                 required
+                disabled={true}
               />
             </div>
-
-            <div className={style.form_field}>
-              <label className={style.form_label}>Email</label>
-              <input
-                className={style.form_input}
-                type="email"
-                value={supplierFormData?.email || ""}
-                onChange={handleChange}
-                name="email"
-                placeholder="bartdevries@outlook.com"
-                required
-              />
-            </div>
-
             <div className={style.form_field}>
               <label className={style.form_label}>Town</label>
               <select
@@ -136,13 +193,64 @@ const DeliverPage: React.FC = () => {
               />
             </div>
 
+            <div className={style.form_field_capacity}>
+              <label className={style.form_label}>Trip capacity</label>
+              <div className={style.form_field_capacity_div}>
+                <label className={style.form_label_small}>Small items:</label>        
+                <input
+                  className={style.form_input}
+                  type="number"
+                  value={supplierFormData?.tripCapacity?.smallCapacity || 0}
+                  name="smallCapacity"
+                  required
+                  onChange={(e) => handleTripCapacityChange(e, "small")}
+                />
+              </div>
+              <div className={style.form_field_capacity_div}>
+                <label className={style.form_label_small}>Medium items:</label>
+                <input
+                  className={style.form_input}
+                  type="number"
+                  value={supplierFormData?.tripCapacity?.mediumCapacity || 0}
+                  name="mediumCapacity"
+                  required
+                  onChange={(e) => handleTripCapacityChange(e, "medium")}
+                />
+              </div>
+              <div className={style.form_field_capacity_div}>
+                <label className={style.form_label_small}>Large items:</label>
+                <input
+                  className={style.form_input}
+                  type="number"
+                  value={supplierFormData?.tripCapacity?.largeCapacity || 0}
+                  name="largeCapacity"
+                  required
+                  onChange={(e) => handleTripCapacityChange(e, "large")}
+                />
+              </div>
+            </div>
+
             <div className={style.form_field}>
-              <label className={style.form_label}>Shopping date</label>
+              <label className={style.form_label}>Trip date closing offset</label>
               <input
                 className={style.form_input}
-                type="date"
+                type="datetime-local"
                 value={
-                  supplierFormData?.shoppingDate ? supplierFormData.shoppingDate.toISOString().split("T")[0] : ""
+                  supplierFormData?.offsetDate ? supplierFormData.offsetDate.toISOString().slice(0, 16): ""
+                }
+                onChange={handleDateChange}
+                name="offsetDate"
+                required
+              />
+            </div>
+
+            <div className={style.form_field}>
+              <label className={style.form_label}>Trip date</label>
+              <input
+                className={style.form_input}
+                type="datetime-local"
+                value={
+                  supplierFormData?.shoppingDate ? supplierFormData.shoppingDate.toISOString().slice(0, 16) : ""
                 }
                 onChange={handleDateChange}
                 name="shoppingDate"

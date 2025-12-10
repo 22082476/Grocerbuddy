@@ -1,9 +1,7 @@
 'use client';
-
 import React, { useState, useEffect, createContext, useContext } from 'react';
 import { Town, RequesterFormData, SupplierFormData } from './GrocerBuddyInterfaces';
 import { buildApiUrl } from '../../config/api';
-
 
 interface GrocerBuddyContextProps {
     allTowns: Town[];
@@ -22,7 +20,7 @@ const GrocerBuddyContext = createContext<GrocerBuddyContextProps | undefined>(un
 
 const TOWN_ENDPOINT = '/api/TownModel';
 const REQUEST_ENDPOINT = '/api/Request';
-const SUPPLIER_ENDPOINT = '/api/Supplier';
+const SUPPLIER_ENDPOINT = '/api/BuddyTrip';
 
 export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [allTowns, setAllTowns] = useState<Town[]>([]);
@@ -40,11 +38,12 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
             shoppingRequests: ""
         });
         setSupplierFormData({
-            name: "",
-            email: "",
+            supplierId: 0,
             selectedTown: defaultTown,
             supermarket: "",
-            shoppingDate: new Date()
+            shoppingDate: new Date(),
+            offsetDate: new Date(),
+            tripCapacity: { smallCapacity: 0, mediumCapacity: 0, largeCapacity: 0 }
         });
     }
 
@@ -79,15 +78,16 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const formatSupplierFormData = (data: SupplierFormData) => {
         const formattedData = {
-            Name: data.name,
-            Email: data.email,
+            SupplierId: data.supplierId,
             TownModelId: data.selectedTown.id,
-            TownModel: {
-                Id: data.selectedTown.id,
-                TownName: data.selectedTown.name
-            },
             Supermarket: data.supermarket,
-            RequestedDateTime: data.shoppingDate.toISOString()
+            TripOffsetDate: data.offsetDate.toISOString().slice(0, 16),
+            TripStartDate: data.shoppingDate.toISOString().slice(0, 16),
+            Capacity: {
+                SmallCapacity: data.tripCapacity.smallCapacity,
+                MediumCapacity: data.tripCapacity.mediumCapacity,
+                LargeCapacity: data.tripCapacity.largeCapacity
+            }
         };
         return formattedData;
     }
@@ -133,6 +133,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (!supplierFormData) return false;
 
         const payload = formatSupplierFormData(supplierFormData);
+        console.log("Submitting Supplier Payload:", payload);
         try {
             const response = await fetch(buildApiUrl(SUPPLIER_ENDPOINT), {
                 method: 'POST',
