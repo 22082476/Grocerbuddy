@@ -123,6 +123,35 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<OrderModel>(entity =>
         {
             entity.HasKey(o => o.OrderId);
+            
+            // Relationship with User (Requester)
+            entity.HasOne(o => o.Requester)
+                  .WithMany()
+                  .HasForeignKey(o => o.RequesterId)
+                  .OnDelete(DeleteBehavior.Restrict);
+            
+            // Relationship with TownModel
+            entity.HasOne(o => o.Town)
+                  .WithMany()
+                  .HasForeignKey(o => o.TownId)
+                  .OnDelete(DeleteBehavior.Restrict);
+            
+            // Relationship with TripModel (optional)
+            entity.HasOne(o => o.Trip)
+                  .WithMany(t => t.Orders)
+                  .HasForeignKey(o => o.TripId)
+                  .OnDelete(DeleteBehavior.SetNull);
+            
+            // Relationship with Products
+            entity.HasMany(o => o.Products)
+                  .WithOne(p => p.Order)
+                  .HasForeignKey(p => p.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ProductModel>(entity =>
+        {
+            entity.HasKey(p => p.Id);
         });
     }
 }
