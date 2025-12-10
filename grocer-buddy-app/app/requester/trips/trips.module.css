@@ -281,6 +281,13 @@
     gap: 4px;
 }
 
+.product_header_left strong {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+}
+
 .product_meta {
     color: #4b5563;
     font-size: 13px;

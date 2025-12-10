@@ -112,13 +112,16 @@ const TripsPage = () => {
 
   const selectedTrip = selectedTripId ? trips.find((t) => t.id === selectedTripId) ?? null : null;
 
-  const usedTotals = products.reduce(
-    (acc, p) => {
-      acc[p.category.toLowerCase() as "small" | "medium" | "large"] += p.quantity;
-      return acc;
-    },
-    { small: 0, medium: 0, large: 0 }
-  );
+  const computeTotals = (list: typeof products) =>
+    list.reduce(
+      (acc, p) => {
+        acc[p.category.toLowerCase() as "small" | "medium" | "large"] += p.quantity;
+        return acc;
+      },
+      { small: 0, medium: 0, large: 0 }
+    );
+
+  const usedTotals = computeTotals(products);
 
   const remainingTotals =
     selectedTrip?.remaining
@@ -150,14 +153,13 @@ const TripsPage = () => {
           id: (p.id ?? crypto.randomUUID()).toString(),
           name: p.name ?? "",
           description: p.description ?? "",
-          category: (p.category ?? "Small") as "Small" | "Medium" | "Large",
+          category: (p.category ?? p.Category ?? "Small") as "Small" | "Medium" | "Large",
           quantity: p.quantity ?? 1,
           quantityInput: (p.quantity ?? 1).toString(),
           expanded: false,
         }));
         setProducts(mapped);
       } catch {
-        // ignore load errors; modal can still be used
       }
     };
 
@@ -185,13 +187,18 @@ const TripsPage = () => {
     ]);
     setFormError(null);
   };
-
-  const getAllowedForCategory = (category: "small" | "medium" | "large", currentId?: string) => {
-    const currentRemaining = selectedTrip?.remaining[category] ?? 0;
-    const otherUsage = products
-      .filter((p) => p.id !== currentId && p.category.toLowerCase() === category)
-      .reduce((sum, p) => sum + p.quantity, 0);
-    return Math.max(0, currentRemaining - otherUsage);
+  
+  const validateTotals = (list: typeof products) => {
+    if (!selectedTrip) return null;
+    const totals = computeTotals(list);
+    if (
+      totals.small > selectedTrip.remaining.small ||
+      totals.medium > selectedTrip.remaining.medium ||
+      totals.large > selectedTrip.remaining.large
+    ) {
+      return "Requested quantities exceed this Buddy's capacity.";
+    }
+    return null;
   };
 
   const updateProduct = (
@@ -199,52 +206,34 @@ const TripsPage = () => {
     field: "name" | "description" | "quantity" | "category" | "expanded",
     value: string | number | boolean
   ) => {
-    setProducts((prev) =>
-      prev.map((p) => {
+    let nextProducts: typeof products = products;
+
+    setProducts((prev) => {
+      const updated = prev.map((p) => {
         if (p.id !== id) return p;
         if (field === "quantity") {
           const raw = String(value);
           const parsed = parseInt(raw, 10);
-          if (!Number.isFinite(parsed)) {
+          if (!Number.isFinite(parsed) || parsed <= 0) {
             return { ...p, quantityInput: raw };
           }
-          const desired = parsed;
-          if (desired <= 0) {
-            return { ...p, quantityInput: raw };
-          }
-          const categoryKey = p.category.toLowerCase() as "small" | "medium" | "large";
-          const allowed = getAllowedForCategory(categoryKey, p.id);
-          if (allowed <= 0) {
-            setFormError("No remaining capacity in that size.");
-            return { ...p, quantityInput: raw };
-          }
-          if (desired > allowed) {
-            setFormError("Requested quantity exceeds capacity.");
-            return { ...p, quantityInput: raw };
-          }
-          setFormError(null);
-          const clamped = Math.max(1, desired);
-          return { ...p, quantity: clamped, quantityInput: raw };
+          return { ...p, quantity: parsed, quantityInput: raw };
         }
         if (field === "category") {
           const newCategory = (value as string) as "Small" | "Medium" | "Large";
-          const categoryKey = newCategory.toLowerCase() as "small" | "medium" | "large";
-          const allowed = getAllowedForCategory(categoryKey, p.id);
-          if (allowed === 0) {
-            setFormError("No remaining capacity in that size.");
-            return { ...p, category: newCategory, quantity: p.quantity, quantityInput: p.quantityInput };
-          }
-          setFormError(null);
-          const clamped = Math.min(p.quantity, allowed);
-          return { ...p, category: newCategory, quantity: clamped, quantityInput: clamped.toString() };
+          return { ...p, category: newCategory };
         }
         if (field === "expanded") {
           return { ...p, expanded: Boolean(value) };
         }
         return { ...p, [field]: value };
-      })
-    );
-    setFormError(null);
+      });
+      nextProducts = updated;
+      return updated;
+    });
+
+    const validationMessage = validateTotals(nextProducts);
+    setFormError(validationMessage);
   };
 
   const syncPendingOrder = async (nextProducts: typeof products) => {
@@ -285,7 +274,7 @@ const TripsPage = () => {
   const removeProduct = async (id: string) => {
     const next = products.filter((p) => p.id !== id);
     setProducts(next);
-    setFormError(null);
+    setFormError(validateTotals(next));
 
     await syncPendingOrder(next);
   };
@@ -297,21 +286,9 @@ const TripsPage = () => {
       return;
     }
 
-    // Recompute totals with current products
-    const totals = products.reduce(
-      (acc, p) => {
-        acc[p.category.toLowerCase() as "small" | "medium" | "large"] += p.quantity;
-        return acc;
-      },
-      { small: 0, medium: 0, large: 0 }
-    );
-
-    if (
-      totals.small > selectedTrip.remaining.small ||
-      totals.medium > selectedTrip.remaining.medium ||
-      totals.large > selectedTrip.remaining.large
-    ) {
-      setFormError("Requested quantities exceed this Buddy's capacity.");
+    const totalsMessage = validateTotals(products);
+    if (totalsMessage) {
+      setFormError(totalsMessage);
       return;
     }
 
@@ -336,22 +313,6 @@ const TripsPage = () => {
         const message = await response.text();
         throw new Error(message || "Failed to send request.");
       }
-
-      // Adjust remaining locally
-      setTrips((prev) =>
-        prev.map((t) =>
-          t.id === selectedTrip.id
-            ? {
-                ...t,
-                remaining: {
-                  small: Math.max(0, t.remaining.small - totals.small),
-                  medium: Math.max(0, t.remaining.medium - totals.medium),
-                  large: Math.max(0, t.remaining.large - totals.large),
-                },
-              }
-            : t
-        )
-      );
 
       setSuccessTripId(selectedTrip.id);
       closeModal();
@@ -481,7 +442,7 @@ const TripsPage = () => {
                 </p>
               </div>
               <button className={style.modal_close} onClick={closeModal} aria-label="Close">
-                ✕
+                X
               </button>
             </div>
 
@@ -525,7 +486,7 @@ const TripsPage = () => {
                       <div className={style.product_header_left}>
                         <strong>{p.name || "New item"}</strong>
                         <span className={style.product_meta}>
-                          {p.category} · Qty {p.quantity} · Remaining {Math.max(0, remainingForItem)}
+                          {p.category} | Qty {p.quantity} | Remaining {Math.max(0, remainingForItem)}
                         </span>
                       </div>
                       <div className={style.product_header_actions}>
@@ -578,15 +539,15 @@ const TripsPage = () => {
                               </select>
                             </div>
                             <div>
-          <label>Quantity</label>
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min={1}
-                              value={p.quantityInput}
-                              onChange={(e) => updateProduct(p.id, "quantity", e.target.value)}
-                              onFocus={(e) => e.target.select()}
-                            />
+                              <label>Quantity</label>
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min={1}
+                                value={p.quantityInput}
+                                onChange={(e) => updateProduct(p.id, "quantity", e.target.value)}
+                                onFocus={(e) => e.target.select()}
+                              />
                             </div>
                           </div>
                         </motion.div>
