@@ -382,4 +382,48 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         }
         return (small, medium, large);
     }
+
+    [HttpPost("create")]
+    public async Task<IActionResult> PostTrip([FromBody] TripModel trip, CancellationToken cancellationToken)
+    {
+        if (trip is null)
+            return BadRequest(new { message = "request body is required" });
+
+        var town = await context.TownModel.FindAsync(new object?[] { trip.TownModelId }, cancellationToken);
+        if (town == null)
+        {
+            return BadRequest("Town not found.");
+        }
+        trip.Town = town;  
+
+        var supplier = await context.Users.FindAsync(new object?[] { trip.SupplierId }, cancellationToken);
+        if (supplier == null)
+        {
+            return BadRequest("Supplier not found.");
+        }
+        trip.Supplier = supplier;
+
+        context.Trips.Add(trip);
+
+        await context.SaveChangesAsync();
+
+        return StatusCode(201, new 
+        { 
+            message = "Trip created successfully", 
+            tripId = trip.TripId 
+        });
+    }
+
+    // endpoint for fetching supplier specific trips
+    [HttpGet("supplier/{supplierId:int}")]
+    public async Task<IActionResult> GetTripsBySupplier(int supplierId, CancellationToken cancellationToken)
+    {
+        var trips = await context.Trips
+            .AsNoTracking()
+            .Where(t => t.SupplierId == supplierId)
+            .OrderByDescending(t => t.TripStartDate)
+            .ToListAsync(cancellationToken);
+
+        return Ok(trips);
+    }
 }

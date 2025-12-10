@@ -14,6 +14,9 @@ const DeliverPage: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const homePagedHref = "/supplier";
+  const homePageLabel = "Back to the home page";
+
   useEffect(() => {
     // Pre-fill town based on session data.
     if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
@@ -140,7 +143,7 @@ const DeliverPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <HeaderHomeButton />
+      <HeaderHomeButton href={homePagedHref} label={homePageLabel} />
       <motion.div
         className={style.form_card}
         initial={{ opacity: 0, y: 8 }}

@@ -5,11 +5,18 @@ import { Route, Settings, User } from "lucide-react";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
+import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import style from "./supplier.module.css";
+import { useEffect } from "react";
 
 const SupplierHome = () => {
   const session = useSession();
+  const supplierContext = useSupplierContext();
   const displayName = session.profile?.displayName?.trim() || session.firstName || "supplier";
+
+  useEffect(() => {
+    console.log("Supplier Context:", supplierContext);
+  },[supplierContext]);
 
   return (
     <motion.div
@@ -29,6 +36,16 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__subtitle}>Post your route and timing to start receiving orders.</span>
           </div>
           <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Order</AccentButton>
+        </div>
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>My Trips</span>
+            <span className={style.dashboard_card__subtitle}>Check your active trips and corresponding orders.</span>
+          </div>
+          <AccentButton href="/supplier/mytrips" icon={<Route size={16} />}>My Trips</AccentButton>
+          {supplierContext?.anyTripsPending && (
+            <span className={style.dashboard_card__badge} style={{color:"red"}}>!</span>
+          )}
         </div>
 
         <div className={style.dashboard_card}>
