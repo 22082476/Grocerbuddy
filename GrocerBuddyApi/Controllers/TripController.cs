@@ -24,21 +24,24 @@ public class TripController(ApplicationDbContext context) : ControllerBase
 
         var responses = trips.Select(t =>
         {
-            var displayName = !string.IsNullOrWhiteSpace(t.Supplier.Profile?.DisplayName)
-                ? t.Supplier.Profile!.DisplayName
-                : $"{t.Supplier.FirstName} {t.Supplier.LastName}".Trim();
+            var supplier = t.Supplier;
+            var displayName = !string.IsNullOrWhiteSpace(supplier?.Profile?.DisplayName)
+                ? supplier!.Profile!.DisplayName
+                : supplier is null
+                    ? "Buddy"
+                    : $"{supplier.FirstName} {supplier.LastName}".Trim();
 
             string location;
-            if (!string.IsNullOrWhiteSpace(t.Supplier.Profile?.Town?.TownName))
+            if (!string.IsNullOrWhiteSpace(supplier?.Profile?.Town?.TownName))
             {
-                location = t.Supplier.Profile!.Town!.TownName;
+                location = supplier!.Profile!.Town!.TownName;
             }
             else
             {
                 var parts = new List<string>();
-                if (!string.IsNullOrWhiteSpace(t.Supplier.City))
+                if (!string.IsNullOrWhiteSpace(supplier?.City))
                 {
-                    parts.Add(t.Supplier.City.Trim());
+                    parts.Add(supplier!.City!.Trim());
                 }
 
                 location = parts.Count > 0 ? string.Join(", ", parts) : "Unknown";
@@ -151,7 +154,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var order = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, Status = OrderStatus.Pending };
+        var order = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, TownModelId = trip.TownModelId, Status = OrderStatus.Pending };
 
         if (existingPending is not null)
         {
@@ -160,6 +163,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         }
 
         order.Trip = trip;
+        order.TownModelId = trip.TownModelId;
         order.Status = OrderStatus.Pending;
         order.Products = request.Products.Select(p => new ProductModel
         {
@@ -313,7 +317,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var targetOrder = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, Status = OrderStatus.Pending };
+        var targetOrder = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, TownModelId = trip.TownModelId, Status = OrderStatus.Pending };
 
         if (existingPending is not null)
         {
@@ -322,6 +326,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         }
 
         targetOrder.Trip = trip;
+        targetOrder.TownModelId = trip.TownModelId;
         targetOrder.Status = OrderStatus.Pending;
         targetOrder.Products = request.Products.Select(p => new ProductModel
         {
