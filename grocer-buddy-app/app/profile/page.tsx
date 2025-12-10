@@ -53,6 +53,8 @@ const ProfilePage: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const requiresAddress = session.role === "Receiver";
   const postalPattern = /^[A-Za-z0-9\s-]{3,10}$/;
+  const dashboardHref = session.role === "Supplier" ? "/supplier" : "/requester";
+  const dashboardLabel = session.role === "Supplier" ? "Back to supplier dashboard" : "Back to dashboard";
 
   const loadTowns = async (): Promise<TownOption[]> => {
     const response = await fetch(buildApiUrl("/api/TownModel"), {
@@ -215,7 +217,7 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div className={style.profile_page}>
-      <HeaderHomeButton />
+      <HeaderHomeButton href={dashboardHref} label={dashboardLabel} />
       <motion.div
         className={style.profile_shell}
         initial={{ opacity: 0, y: 14 }}

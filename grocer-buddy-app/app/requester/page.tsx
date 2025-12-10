@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
-import { Settings, ShoppingBag, User } from "lucide-react";
+import { Settings, ShoppingBag, User, Users } from "lucide-react";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
@@ -9,6 +9,7 @@ import style from "./requester.module.css";
 
 const RequesterHome = () => {
   const session = useSession();
+  const displayName = session.profile?.displayName?.trim() || session.firstName || "receiver";
 
   return (
     <motion.div
@@ -18,7 +19,7 @@ const RequesterHome = () => {
       transition={{ duration: 0.22 }}
     >
       <HeaderHomeButton />
-      <h1>Welcome, {session.firstName || "receiver"}!</h1>
+      <h1>Welcome, {displayName}!</h1>
       <p className={style.dashboard_intro}>Plan your next grocery run and keep your account details up to date.</p>
 
       <div className={style.dashboard_actions}>
@@ -29,6 +30,16 @@ const RequesterHome = () => {
           </div>
           <AccentButton href="/requester/order" icon={<ShoppingBag size={16} />}>
             Order
+          </AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>See available trips</span>
+            <span className={style.dashboard_card__subtitle}>Browse open Buddy trips and join one that fits.</span>
+          </div>
+          <AccentButton href="/requester/trips" icon={<Users size={16} />}>
+            View trips
           </AccentButton>
         </div>
 
