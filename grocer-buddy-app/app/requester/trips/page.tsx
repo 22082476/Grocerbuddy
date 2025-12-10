@@ -506,9 +506,11 @@ const TripsPage = () => {
                     <AnimatePresence initial={false}>
                       {p.expanded && (
                         <motion.div
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.15 }}
+                          key="product-details"
+                          initial={{ opacity: 0, height: 0, y: -4 }}
+                          animate={{ opacity: 1, height: "auto", y: 0 }}
+                          exit={{ opacity: 0, height: 0, y: -4 }}
+                          transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                           <div className={style.modal_row}>
                             <label>Name</label>
