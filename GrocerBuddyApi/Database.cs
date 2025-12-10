@@ -20,10 +20,8 @@ public class ApplicationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // It's good practice to call the base method first
         base.OnModelCreating(modelBuilder);
 
-        // --- This is the new part ---
         modelBuilder.Entity<TownModel>().HasData(
             new TownModel { Id = 1, TownName = "Madrid" },
             new TownModel { Id = 2, TownName = "Barcelona" },
@@ -126,16 +124,23 @@ public class ApplicationDbContext : DbContext
             entity.HasOne(o => o.Trip)
                   .WithMany(t => t.Orders)
                   .HasForeignKey("TripId");
-
-            entity.HasOne(o => o.PendingTrip)
-                  .WithMany(t => t.PendingOrders)
-                  .HasForeignKey("PendingTripId");
+            entity.Property(o => o.Status)
+                  .HasConversion<string>()
+                  .HasMaxLength(32)
+                  .HasDefaultValue(OrderStatus.Pending);
         });
 
         modelBuilder.Entity<ProductModel>(entity =>
         {
             entity.Property(p => p.Name).IsRequired();
             entity.Property(p => p.Description).HasMaxLength(512);
+            entity.Property(p => p.Category)
+                  .HasConversion<string>()
+                  .HasMaxLength(32);
+            entity.HasOne(p => p.Order)
+                  .WithMany(o => o.Products)
+                  .HasForeignKey(p => p.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
