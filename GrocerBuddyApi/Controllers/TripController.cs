@@ -94,7 +94,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requester not found.");
         }
 
-        var requesterOrders = trip.Orders.Where(o => o.Requester.Id == requester.Id).ToList();
+        var requesterOrders = trip.Orders.Where(o => o.RequesterId == requester.Id).ToList();
         var existingPending = requesterOrders.FirstOrDefault(o => o.Status == OrderStatus.Pending);
         var duplicatePendings = requesterOrders.Where(o => o.Status == OrderStatus.Pending && existingPending != null && o.OrderId != existingPending.OrderId).ToList();
         if (duplicatePendings.Count > 0)
@@ -151,7 +151,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var order = existingPending ?? new OrderModel { Requester = requester, Trip = trip, Status = OrderStatus.Pending };
+        var order = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, Status = OrderStatus.Pending };
 
         if (existingPending is not null)
         {
@@ -245,7 +245,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requester not found.");
         }
 
-        var requesterOrders = trip.Orders.Where(o => o.Requester.Id == requester.Id).ToList();
+        var requesterOrders = trip.Orders.Where(o => o.RequesterId == requester.Id).ToList();
         var existingPending = requesterOrders.FirstOrDefault(o => o.Status == OrderStatus.Pending);
         var duplicatePendings = requesterOrders.Where(o => o.Status == OrderStatus.Pending && existingPending != null && o.OrderId != existingPending.OrderId).ToList();
         if (duplicatePendings.Count > 0)
@@ -313,7 +313,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var targetOrder = existingPending ?? new OrderModel { Requester = requester, Trip = trip, Status = OrderStatus.Pending };
+        var targetOrder = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, Status = OrderStatus.Pending };
 
         if (existingPending is not null)
         {
