@@ -254,7 +254,14 @@ namespace GrocerBuddyApi.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Supermarket")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int>("SupplierId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TownModelId")
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("TripOffsetDate")
@@ -266,6 +273,8 @@ namespace GrocerBuddyApi.Migrations
                     b.HasKey("TripId");
 
                     b.HasIndex("SupplierId");
+
+                    b.HasIndex("TownModelId");
 
                     b.ToTable("Trips");
                 });
@@ -458,9 +467,24 @@ namespace GrocerBuddyApi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TownModel", "Town")
+                        .WithMany()
+                        .HasForeignKey("TownModelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("TripCapacity", "Capacity", b1 =>
                         {
                             b1.Property<int>("TripModelTripId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("LargeCapacity")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("MediumCapacity")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("SmallCapacity")
                                 .HasColumnType("integer");
 
                             b1.HasKey("TripModelTripId");
@@ -475,6 +499,8 @@ namespace GrocerBuddyApi.Migrations
                         .IsRequired();
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("Town");
                 });
 
             modelBuilder.Entity("UserConsent", b =>
