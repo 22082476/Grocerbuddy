@@ -15,7 +15,7 @@ const DeliverPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Pre-fill town and userId based on session data.
+    // Pre-fill town based on session data.
     if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
       const sessionTownId = session.profile.townModelId;
       const sessionTown = allTowns.find((town) => town.id === sessionTownId);
@@ -24,10 +24,6 @@ const DeliverPage: React.FC = () => {
       if (sessionTown) {
         updateSupplierFormData({ ...currentData, selectedTown: sessionTown });
       }
-    }
-    if (session.id){
-      const currentData = supplierFormData as SupplierFormData;
-      updateSupplierFormData({ ...currentData, supplierId: session.id });
     }
   }, [session]);
 
@@ -107,6 +103,14 @@ const DeliverPage: React.FC = () => {
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (session && session.id){
+      const currentData = supplierFormData as SupplierFormData;
+      updateSupplierFormData({ ...currentData, supplierId: session.id });
+    } else {
+      setError("User session not found. Please log in again.");
+      return;
+    }
 
     const capacitySum = (supplierFormData?.tripCapacity.smallCapacity || 0) +
                         (supplierFormData?.tripCapacity.mediumCapacity || 0) +

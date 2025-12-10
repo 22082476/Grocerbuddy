@@ -81,8 +81,8 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
             SupplierId: data.supplierId,
             TownModelId: data.selectedTown.id,
             Supermarket: data.supermarket,
-            TripOffsetDate: data.offsetDate.toISOString().slice(0, 16),
-            TripStartDate: data.shoppingDate.toISOString().slice(0, 16),
+            TripOffsetDate: data.offsetDate.toISOString(),
+            TripStartDate: data.shoppingDate.toISOString(),
             Capacity: {
                 SmallCapacity: data.tripCapacity.smallCapacity,
                 MediumCapacity: data.tripCapacity.mediumCapacity,
@@ -133,7 +133,6 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (!supplierFormData) return false;
 
         const payload = formatSupplierFormData(supplierFormData);
-        console.log("Submitting Supplier Payload:", payload);
         try {
             const response = await fetch(buildApiUrl(SUPPLIER_ENDPOINT), {
                 method: 'POST',
