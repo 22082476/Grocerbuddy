@@ -17,19 +17,19 @@ const WelcomePage: React.FC = () => {
       <p style={{ width: "80%", textAlign: "center" }}>{t("welcomeDescription")}</p>
       <div className={style.usage_selection_div}>
         <button className={style.status_button} onClick={() => router.push('/requester/order')}>
-          Request groceries
+          {t("buttonRequest")}
         </button>
         <button className={style.status_button} onClick={() => router.push('/supplier/deliver')}>
-          Register a buddy trip
+          {t("buttonSupply")}
         </button>
         <button className={style.status_button} onClick={() => router.push('/buddy')}>
-          Check buddy trip status
+          {t("buttonStatus")}
         </button>
         <button className={style.status_button} onClick={() => router.push('/register')}>
-          Create an account
+          {t("buttonAccount")}
         </button>
         <button className={style.status_button} onClick={() => router.push('/profile')}>
-          Edit profile
+          {t("buttonProfile")}
         </button>
       </div>
       <img className={style.welcome_img} src="/grocerbuddy-bag.png" alt="GrocerBuddy Bag" />
