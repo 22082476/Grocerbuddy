@@ -8,7 +8,7 @@ interface SupplierContextProps {
     allTowns: Town[];
     supplierFormData: SupplierFormData;
     updateSupplierFormData: React.Dispatch<React.SetStateAction<SupplierFormData>>;
-    submitSupplierForm: () => Promise<boolean>;
+    submitSupplierForm: (filledInForm: SupplierFormData) => Promise<boolean>;
 
     anyTripsPending: boolean;
     activeTrips: any[];
@@ -36,8 +36,9 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 console.log("Error fetching towns data");
             }
         };
-
-        fetchTownsData();
+        if (allTowns.length === 0) {
+            fetchTownsData();
+        }
     }, []);
 
     useEffect(() => {
@@ -77,11 +78,11 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
     }, [session]);
 
-    const submitSupplierForm = async () => {
-        if (!supplierFormData || supplierFormData.SupplierId === 0) return false;
+    const submitSupplierForm = async (filledInForm: SupplierFormData) => {
+        if (!filledInForm || filledInForm.SupplierId === 0) return false;
 
         try {
-            const rawPayload = supplierFormData
+            const rawPayload = filledInForm
             const response = await postSupplierTrip(rawPayload);
 
             return response;
@@ -89,6 +90,9 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         } catch (error) {
             console.error('Error submitting supplier form:', error);
             return false;
+        } finally {
+            await fetchSupplierTrips(filledInForm.SupplierId);
+            setSupplierFormData(EmptySupplierFormData);
         }
     };
 

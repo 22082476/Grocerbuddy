@@ -42,7 +42,7 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__title}>My Trips</span>
             <span className={style.dashboard_card__subtitle}>Check your active trips and corresponding orders.</span>
           </div>
-          <AccentButton href="/supplier/mytrips" icon={<Route size={16} />}>My Trips</AccentButton>
+          <AccentButton href="/supplier/trips" icon={<Route size={16} />}>My Trips</AccentButton>
           {supplierContext?.anyTripsPending && (
             <span className={style.dashboard_card__badge} style={{color:"red"}}>!</span>
           )}

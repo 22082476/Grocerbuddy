@@ -1,16 +1,15 @@
 'use client';
-
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
-import { SupplierFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
+import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
+import { SupplierFormData } from "@/contexts/SupplierContext/SupplierTypes";
 import { useSession } from "@/contexts/SessionContext";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import style from "./deliver.module.css";
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
-  const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useGrocerBuddyContext();
+  const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,13 +18,13 @@ const DeliverPage: React.FC = () => {
 
   useEffect(() => {
     // Pre-fill town based on session data.
-    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
+    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.TownModelId) {
       const sessionTownId = session.profile.townModelId;
       const sessionTown = allTowns.find((town) => town.id === sessionTownId);
 
       const currentData = supplierFormData as SupplierFormData;
       if (sessionTown) {
-        updateSupplierFormData({ ...currentData, selectedTown: sessionTown });
+        updateSupplierFormData({ ...currentData, TownModelId: sessionTownId });
       }
     }
   }, [session]);
@@ -57,7 +56,7 @@ const DeliverPage: React.FC = () => {
     const newTown = allTowns.find((town) => town.id === townId);
     const currentData = supplierFormData as SupplierFormData;
     if (newTown) {
-      updateSupplierFormData({ ...currentData, selectedTown: newTown });
+      updateSupplierFormData({ ...currentData, TownModelId: townId });
     }
   };
 
@@ -68,24 +67,24 @@ const DeliverPage: React.FC = () => {
     const numericValue = parseInt(value, 10);
     if (Number.isNaN(numericValue) || numericValue < 0) return;
 
-    const updatedCapacity = { ...currentData.tripCapacity };
+    const updatedCapacity = { ...currentData.Capacity };
     if (type === "small") {
-      updatedCapacity.smallCapacity = numericValue;
+      updatedCapacity.SmallCapacity = numericValue;
     } else if (type === "medium") {
-      updatedCapacity.mediumCapacity = numericValue;
+      updatedCapacity.MediumCapacity = numericValue;
     } else if (type === "large") {
-      updatedCapacity.largeCapacity = numericValue;
+      updatedCapacity.LargeCapacity = numericValue;
     }
 
-    updateSupplierFormData({ ...currentData, tripCapacity: updatedCapacity });
+    updateSupplierFormData({ ...currentData, Capacity: updatedCapacity });
   }
 
   const checkDateValidity = (): boolean => {
     if (!supplierFormData) return false;
 
     const today = new Date();
-    const offsetDate = supplierFormData.offsetDate;
-    const shoppingDate = supplierFormData.shoppingDate;
+    const offsetDate = supplierFormData.TripOffsetDate;
+    const shoppingDate = supplierFormData.TripStartDate;
 
     if (offsetDate < today) {
       alert("Offset date cannot be in the past.");
@@ -107,17 +106,18 @@ const DeliverPage: React.FC = () => {
     e.preventDefault();
     setError(null);
 
+    const supplierForm = supplierFormData as SupplierFormData;
+
     if (session && session.id){
-      const currentData = supplierFormData as SupplierFormData;
-      updateSupplierFormData({ ...currentData, supplierId: session.id });
+      supplierForm.SupplierId = session.id;
     } else {
       setError("User session not found. Please log in again.");
       return;
     }
 
-    const capacitySum = (supplierFormData?.tripCapacity.smallCapacity || 0) +
-                        (supplierFormData?.tripCapacity.mediumCapacity || 0) +
-                        (supplierFormData?.tripCapacity.largeCapacity || 0);
+    const capacitySum = (supplierForm?.Capacity.SmallCapacity || 0) +
+                        (supplierForm?.Capacity.MediumCapacity || 0) +
+                        (supplierForm?.Capacity.LargeCapacity || 0);
 
     if (capacitySum === 0) {
       setError("Please specify at least one item in trip capacity.");
@@ -127,7 +127,7 @@ const DeliverPage: React.FC = () => {
       return;
     }
     try {
-      const success = await submitSupplierForm();
+      const success = await submitSupplierForm(supplierForm);
       if (success) {
         setFormSubmitted(true);
       }
@@ -174,7 +174,7 @@ const DeliverPage: React.FC = () => {
               <label className={style.form_label}>Town</label>
               <select
                 className={style.form_select}
-                value={supplierFormData?.selectedTown?.id ?? ""}
+                value={supplierFormData?.TownModelId ?? ""}
                 onChange={handleTownChange}
                 name="selectedTown"
                 required
@@ -192,9 +192,9 @@ const DeliverPage: React.FC = () => {
               <input
                 className={style.form_input}
                 type="text"
-                value={supplierFormData?.supermarket || ""}
+                value={supplierFormData?.Supermarket || ""}
                 onChange={handleChange}
-                name="supermarket"
+                name="Supermarket"
                 placeholder="Albert Heijn"
                 required
               />
@@ -207,8 +207,8 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.smallCapacity || 0}
-                  name="smallCapacity"
+                  value={supplierFormData?.Capacity?.SmallCapacity || 0}
+                  name="SmallCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "small")}
                 />
@@ -218,8 +218,8 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.mediumCapacity || 0}
-                  name="mediumCapacity"
+                  value={supplierFormData?.Capacity?.MediumCapacity || 0}
+                  name="MediumCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
                 />
@@ -229,8 +229,8 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.largeCapacity || 0}
-                  name="largeCapacity"
+                  value={supplierFormData?.Capacity?.LargeCapacity || 0}
+                  name="LargeCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "large")}
                 />
@@ -243,10 +243,10 @@ const DeliverPage: React.FC = () => {
                 className={style.form_input}
                 type="datetime-local"
                 value={
-                  supplierFormData?.offsetDate ? supplierFormData.offsetDate.toISOString().slice(0, 16): ""
+                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16): ""
                 }
                 onChange={handleDateChange}
-                name="offsetDate"
+                name="TripOffsetDate"
                 required
               />
             </div>
@@ -257,10 +257,10 @@ const DeliverPage: React.FC = () => {
                 className={style.form_input}
                 type="datetime-local"
                 value={
-                  supplierFormData?.shoppingDate ? supplierFormData.shoppingDate.toISOString().slice(0, 16) : ""
+                  supplierFormData?.TripStartDate ? supplierFormData.TripStartDate.toISOString().slice(0, 16) : ""
                 }
                 onChange={handleDateChange}
-                name="shoppingDate"
+                name="TripStartDate"
                 required
               />
             </div>
