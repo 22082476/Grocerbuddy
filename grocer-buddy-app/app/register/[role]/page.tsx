@@ -123,7 +123,7 @@ const Register: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <HeaderHomeButton />
+      <HeaderHomeButton href="/register" label="Back to register" />
       <h1>Register</h1>
       <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
       <form className={style.register_form} onSubmit={handleSubmit}>

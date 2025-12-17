@@ -10,7 +10,7 @@ type Props = {
   label?: string;
 };
 
-const HeaderHomeButton: React.FC<Props> = ({ href = "/", label = "Return to GrocerBuddy home" }) => {
+const HeaderHomeButton: React.FC<Props> = ({ href = "/login", label = "Back" }) => {
   return (
     <nav className={style.accent_button_wrapper} aria-label="GrocerBuddy home navigation">
       <AccentButton href={href} aria-label={label} icon={<ArrowLeft />}>

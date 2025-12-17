@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Route, Settings, User } from "lucide-react";
-import HeaderHomeButton from "@/components/homeButton/HomeButton";
+// HeaderHomeButton intentionally removed for supplier dashboard (no home return)
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
 import style from "./supplier.module.css";
@@ -18,7 +18,7 @@ const SupplierHome = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <HeaderHomeButton />
+      
       <h1>Welcome, {displayName}!</h1>
       <p className={style.dashboard_intro}>Share your upcoming supermarket trip so neighbors can send requests.</p>
 
