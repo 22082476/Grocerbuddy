@@ -5,10 +5,13 @@ import { Route, Settings, User } from "lucide-react";
 // HeaderHomeButton intentionally removed for supplier dashboard (no home return)
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
+import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import style from "./supplier.module.css";
+import { useEffect } from "react";
 
 const SupplierHome = () => {
   const session = useSession();
+  const supplierContext = useSupplierContext();
   const displayName = session.profile?.displayName?.trim() || session.firstName || "supplier";
 
   return (
@@ -29,6 +32,35 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__subtitle}>Post your route and timing to start receiving orders.</span>
           </div>
           <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Order</AccentButton>
+        </div>
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>My Trips</span>
+            <span className={style.dashboard_card__subtitle}>Check your active trips and corresponding orders.</span>
+          </div>
+          <AccentButton href="/supplier/trips" icon={<Route size={16} />}>
+            My Trips
+            {supplierContext?.anyTripsPending && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#dc2626",
+                  color: "white",
+                  borderRadius: "50%",
+                  width: "18px",
+                  height: "18px",
+                  marginLeft: "5px",
+                  fontWeight: "bold",
+                  fontSize: "13px",
+                  lineHeight: 1,
+                }}
+              >
+                !
+              </span>
+            )}
+          </AccentButton>
         </div>
 
         <div className={style.dashboard_card}>

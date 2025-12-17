@@ -13,7 +13,12 @@ export const resources = {
       // Page specific
       "welcomeMessage": "Welcome to GrocerBuddy!",
       "welcomeDescription":
-        "Your personal grocery shopping assistant, how do you want to use our services?"
+        "Your personal grocery shopping assistant, how do you want to use our services?",
+      "buttonRequest": "Request groceries",
+      "buttonSupply": "Register a buddy trip",
+      "buttonStatus": "Check buddy trip status",
+      "buttonAccount": "Create an account",
+      "buttonProfile": "Edit profile",
     }
   },
   es: {
@@ -26,7 +31,12 @@ export const resources = {
       // Page specific
       "welcomeMessage": "¡Bienvenido a GrocerBuddy!",
       "welcomeDescription":
-        "Tu asistente personal de compras de comestibles, ¿cómo quieres usar nuestros servicios?"
+        "Tu asistente personal de compras de comestibles, ¿cómo quieres usar nuestros servicios?",
+      "buttonRequest": "Solicitar comestibles",
+      "buttonSupply": "Registrar un viaje de amigo",
+      "buttonStatus": "Verificar el estado del viaje del amigo",
+      "buttonAccount": "Crear una cuenta",
+      "buttonProfile": "Editar perfil",
     }
   }
 } as const;
