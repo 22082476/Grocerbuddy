@@ -1,6 +1,7 @@
 using DotNetEnv;
 using GrocerBuddyApi.Endpoints;
 using GrocerBuddyApi.Notifications.BuddyTrips;
+using GrocerBuddyApi.Services;
 using GrocerBuddyApi.Services.Email;
 using Microsoft.EntityFrameworkCore;
 using Resend;
@@ -17,7 +18,9 @@ builder.Services.Configure<ResendClientOptions>(options =>
 });
 builder.Services.AddHttpClient<IResend, ResendClient>();
 builder.Services.AddScoped<IBuddyTripNotificationService, BuddyTripNotificationService>();
+builder.Services.AddHostedService<TripAutoCloseService>();
 builder.Services.AddMemoryCache();
+
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
