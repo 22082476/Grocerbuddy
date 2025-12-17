@@ -14,10 +14,6 @@ const SupplierHome = () => {
   const supplierContext = useSupplierContext();
   const displayName = session.profile?.displayName?.trim() || session.firstName || "supplier";
 
-  useEffect(() => {
-    console.log("Supplier Context:", supplierContext);
-  },[supplierContext]);
-
   return (
     <motion.div
       className={style.dashboard_page}
@@ -42,10 +38,29 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__title}>My Trips</span>
             <span className={style.dashboard_card__subtitle}>Check your active trips and corresponding orders.</span>
           </div>
-          <AccentButton href="/supplier/trips" icon={<Route size={16} />}>My Trips</AccentButton>
-          {supplierContext?.anyTripsPending && (
-            <span className={style.dashboard_card__badge} style={{color:"red"}}>!</span>
-          )}
+          <AccentButton href="/supplier/trips" icon={<Route size={16} />}>
+            My Trips
+            {supplierContext?.anyTripsPending && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: "#dc2626",
+                  color: "white",
+                  borderRadius: "50%",
+                  width: "18px",
+                  height: "18px",
+                  marginLeft: "5px",
+                  fontWeight: "bold",
+                  fontSize: "13px",
+                  lineHeight: 1,
+                }}
+              >
+                !
+              </span>
+            )}
+          </AccentButton>
         </div>
 
         <div className={style.dashboard_card}>

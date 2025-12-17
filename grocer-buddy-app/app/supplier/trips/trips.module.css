@@ -377,9 +377,13 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
+    max-height: 85vh;
+    overflow-y: hidden;
 }
 
 .modal_header {
+    background: white; /* Ensures content doesn't show behind it */
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -466,6 +470,70 @@
     cursor: pointer;
 }
 
+.pending_order_card {
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #f9fafb;
+    margin-bottom: 10px;
+}
+
+.pending_order_header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pending_order_header_buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.modal_trip_header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal_trip_details {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    width: 60%;
+}
+
+.pending_order_table {
+  width: 100%;
+  table-layout: fixed; /* <--- This is the magic property */
+  border-collapse: collapse;
+}
+
+/* Now, define widths for your headers. The body cells will follow these widths exactly. */
+.pending_order_table th:nth-child(1) { width: 25%; } /* Product Name */
+.pending_order_table th:nth-child(2) { width: 40%; } /* Description (usually needs more space) */
+.pending_order_table th:nth-child(3) { width: 15%; } /* Quantity */
+.pending_order_table th:nth-child(4) { width: 20%; } /* Category */
+
+.pending_order_table td:nth-child(2) { /* Targeting the Description column */
+  max-width: 80%; /* Adjust this to your preferred width */
+  white-space: nowrap; /* Prevents text from wrapping to a new line */
+  overflow: hidden;    /* Hides the overflow text */
+  text-overflow: ellipsis; /* Adds the "..." at the end */
+}
+
+.pending_order_table th {
+  text-align: left;
+  padding: 8px; 
+}
+
+.pending_order_table td {
+  padding: 8px;
+}
+
 .modal_row {
     display: flex;
     flex-direction: column;
@@ -520,6 +588,15 @@
     padding: 8px 10px;
     border-radius: 10px;
     cursor: pointer;
+}
+
+.modal_content {
+  overflow-y: auto; /* Enables vertical scrolling */
+  flex-grow: 1;     /* Takes up remaining space */
+  -webkit-overflow-scrolling: touch; 
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px;
 }
 
 .modal_capacity_info {

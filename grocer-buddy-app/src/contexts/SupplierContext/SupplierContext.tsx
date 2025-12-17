@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, createContext, useContext } from 'react';
-import { Town, SupplierFormData, EmptySupplierFormData } from './SupplierTypes';
-import { fetchTowns, postSupplierTrip, fetchUserTrips } from './SupplierController';
+import { Town, SupplierFormData, EmptySupplierFormData, Order, SupplierTrip } from './SupplierTypes';
+import { fetchTowns, postSupplierTrip, fetchUserTrips, fetchPendingTripOrders, handlePendingTripOrder } from './SupplierController';
 import { useSession } from "@/contexts/SessionContext";
 
 interface SupplierContextProps {
@@ -9,9 +9,11 @@ interface SupplierContextProps {
     supplierFormData: SupplierFormData;
     updateSupplierFormData: React.Dispatch<React.SetStateAction<SupplierFormData>>;
     submitSupplierForm: (filledInForm: SupplierFormData) => Promise<boolean>;
+    handlePendingOrder: (tripId: number, orderId: number, action: 'accept' | 'decline') => Promise<void>;
 
     anyTripsPending: boolean;
     activeTrips: any[];
+    pendingOrders: { [key: string]: Order[] } | undefined;
 }
 
 const SupplierContext = createContext<SupplierContextProps | undefined>(undefined);
@@ -19,13 +21,13 @@ const SupplierContext = createContext<SupplierContextProps | undefined>(undefine
 export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [allTowns, setAllTowns] = useState<Town[]>([]);
     const [supplierFormData, setSupplierFormData] = useState<SupplierFormData>(EmptySupplierFormData);
-    const [validUser, setValidUser] = useState<boolean>(false);
     const session = useSession();
 
-    const [userTrips, setUserTrips] = useState<any[]>([]);
-    const [activeTrips, setActiveTrips] = useState<any[]>([]);
+    const [userTrips, setUserTrips] = useState<SupplierTrip[]>([]);
+    const [activeTrips, setActiveTrips] = useState<SupplierTrip[]>([]);
     const [anyPendingTrips, setAnyPendingTrips] = useState<boolean>(false);
-    const [pendingOrders, setPendingOrders] = useState<any[]>([]);
+    
+    const [pendingOrders, setPendingOrders] = useState<{ [key: string]: Order[] }>();
 
     useEffect(() => {
         const fetchTownsData = async () => {
@@ -41,17 +43,36 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
     }, []);
 
-    useEffect(() => {
-        const checkUserSession = async () => {
-            if (session && session.role === 'Supplier') {
-                setValidUser(true);
-            } else {
-                setValidUser(false);
+    const handlePendingOrder = async (tripId: number, orderId: number, action: 'accept' | 'decline') => {
+        const result = await handlePendingTripOrder(orderId, action);
+        if (result) {
+            await fetchSupplierTrips(session.id);
+        } else {
+            console.log(`Failed to ${action} order ID: ${orderId}`);
+        }
+    };
+
+    const fetchPendingOrders = async (trips: any[]) => {
+        for (const trip of trips) {
+            if (trip.status === 'Pending') {
+                const tripId = trip.tripId;
+                const pendingOrders = await fetchPendingTripOrders(tripId);
+
+                setPendingOrders((prev) => ({
+                    ...prev,
+                    [tripId]: pendingOrders
+                }));
             }
         }
+    }
 
-        checkUserSession();
-    }, [session]);
+    useEffect(() => {
+        if (activeTrips.length > 0 && anyPendingTrips) {
+            fetchPendingOrders(activeTrips);
+        } else {
+            setPendingOrders(undefined);
+        }
+    }, [activeTrips, anyPendingTrips]);
 
     const fetchSupplierTrips = async (supplierId: number) => {
         if (!supplierId || supplierId === 0) return;
@@ -59,7 +80,7 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const trips = await fetchUserTrips(supplierId);
         setUserTrips(trips);
 
-        const validStatuses = ['Open', 'Pending'];
+        const validStatuses = ['Open', 'Pending', 'InProgress'];
         const filteredTrips = trips.filter((trip: any) => trip.status && validStatuses.includes(trip.status));
         setActiveTrips(filteredTrips);
         
@@ -70,7 +91,6 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     useEffect(() => {
         if (session && session.role === 'Supplier' && session.id !== 0) {
             const userId = session.id;
-
             fetchSupplierTrips(userId);
         } else {
             console.log("No valid supplier session found for fetching trips.");
@@ -102,8 +122,10 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             supplierFormData,
             updateSupplierFormData: setSupplierFormData,
             submitSupplierForm: submitSupplierForm,
+            handlePendingOrder: handlePendingOrder,
             anyTripsPending: anyPendingTrips,
-            activeTrips: activeTrips
+            activeTrips: activeTrips,
+            pendingOrders: pendingOrders
         }}>
             {children}
         </SupplierContext.Provider>

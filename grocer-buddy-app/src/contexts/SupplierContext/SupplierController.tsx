@@ -5,9 +5,7 @@ import { buildApiUrl } from '../../config/api';
 
 const TOWN_ENDPOINT = '/api/TownModel';
 const BASE_TRIPS_ENDPOINT = '/api/Trip';
-
-const BUDDYTRIPS_ENDPOINT = '/api/BuddyTrip';
-const SUPPLIER_ENDPOINT = '/api/BuddyTrip';
+const BASE_ORDER_ENDPOINT = '/api/Order';
 
 export const fetchTowns = async (): Promise<Town[]> => {
     try {
@@ -72,5 +70,37 @@ export const fetchUserTrips = async (supplierId: number): Promise<any[]> => {
     } catch {
         console.log("Error fetching user trips");
         return [];
+    }
+};
+
+export const fetchPendingTripOrders = async (tripId: number): Promise<any[]> => {
+    try {
+        const fetchEndpoint = `${BASE_ORDER_ENDPOINT}/trip/${tripId}`;
+        const response = await fetch(buildApiUrl(fetchEndpoint), {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        if (!response.ok) {
+            throw new Error("Failed to fetch trip orders");
+        }
+        const ordersData = await response.json();
+        return ordersData;
+    } catch {
+        console.log(`Error fetching orders for trip ID: ${tripId}`);
+        return [];
+    }
+};
+
+export const handlePendingTripOrder = async (orderId: number, action: 'accept' | 'decline'): Promise<boolean> => {
+    try {
+        const endpoint = `${BASE_ORDER_ENDPOINT}/${action}/${orderId}`; 
+        const response = await fetch(buildApiUrl(endpoint), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        return response.ok;
+    } catch {
+        console.log(`Error ${action}ing order ID: ${orderId}`);
+        return false;
     }
 };

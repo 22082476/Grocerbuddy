@@ -4,26 +4,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Package, AlertCircle } from "lucide-react";
 import { useSession } from "@/contexts/SessionContext";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
+import { Order } from "@/contexts/SupplierContext/SupplierTypes";
 import { AccentButton } from "@/components/accentButton";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
-
+import { TripModal } from "./TripModal";
+import { OrderCard } from "./OrderCard";
 import style from "./trips.module.css";
 
-type ProductCategory = "Small" | "Medium" | "Large";
-
-type order = {
-  id: number;
-  status: string;
-  products: {
-    id: string;
-    name: string;
-    description: string;
-    category: ProductCategory;
-    quantity: number;
-  }[];
-}
-
-type TripCard = {
+export type TripCard = {
   id: number;
   town: string;
   supermarket: string;
@@ -32,12 +20,13 @@ type TripCard = {
   departure: string;
   capacity: Record<"small" | "medium" | "large", number>;
   remaining: Record<"small" | "medium" | "large", number>;
-  orders: order[];
+  orders: Order[];
+  pendingOrders: Order[];
 };
 
 const allStatuses = ["Open", "Pending", "InProgress", "Closed", "Cancelled"];
 
-const StatusBadge = ({ status }: { status: string }) => {
+export const StatusBadge = ({ status }: { status: string }) => {
   const getStatusStyle = (s: string) => {
     switch (s) {
       case "Open": return style.badge_green;
@@ -51,9 +40,10 @@ const StatusBadge = ({ status }: { status: string }) => {
   return <span className={`${style.badge} ${getStatusStyle(status)}`}>{status}</span>;
 };
 
-const CapacityBar = ({ label, total, remaining }: { label: string, total: number, remaining: number }) => {
+export const CapacityBar = ({ label, total, remaining }: { label: string, total: number, remaining: number }) => {
   const used = total - remaining;
   const percentage = total > 0 ? (used / total) * 100 : 0;
+  const barColor = percentage == 100 ? '#ef4444' : percentage >= 90 ? '#cca809ff' : '#3b82f6';
   
   return (
     <div className={style.capacity_row}>
@@ -64,7 +54,7 @@ const CapacityBar = ({ label, total, remaining }: { label: string, total: number
       <div className={style.progress_bg}>
         <div 
           className={style.progress_fill} 
-          style={{ width: `${percentage}%`, backgroundColor: percentage > 90 ? '#ef4444' : '#3b82f6' }} 
+          style={{ width: `${percentage}%`, backgroundColor: barColor }} 
         />
       </div>
     </div>
@@ -72,18 +62,27 @@ const CapacityBar = ({ label, total, remaining }: { label: string, total: number
 };
 
 const SupplierTripsPage = () => {
-  const session = useSession();
-  const { allTowns, activeTrips } = useSupplierContext();
+  const { allTowns, activeTrips, pendingOrders, handlePendingOrder } = useSupplierContext();
   const [activeFilters, setActiveFilters] = useState<string[]>([...allStatuses]);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
 
-  const [trips, setTrips] = useState<TripCard[]>([]);
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
   const dashboardHref = "/supplier";
   const dashboardLabel = "Back to Homepage";
+
+  useEffect(() => {
+    if (!selectedTripId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelectedTripId(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedTripId]);
+
+  const closeModal = () => {
+    setSelectedTripId(null);
+  };
 
   // Optimized Data Derivation (No useEffect needed)
   const formattedTrips = useMemo(() => {
@@ -91,11 +90,10 @@ const SupplierTripsPage = () => {
 
     return activeTrips.map((trip: any): TripCard => {
       const currentTrip: TripCard = {
-        id: trip.id,
+        id: trip.tripId,
         town: allTowns.find((town) => town.id === trip.townModelId)?.name || "Unknown Town",
         supermarket: trip.supermarket,
         status: trip.status,
-        // departure offet formatting includes the time
         departureOffset: `Closing time: ${new Date(trip.tripOffsetDate).toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
         departure: new Date(trip.tripStartDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
         capacity: {
@@ -109,9 +107,8 @@ const SupplierTripsPage = () => {
           large: trip.capacity.largeCapacity || 0,
         },
         orders: trip.orders || [],
+        pendingOrders: pendingOrders ? pendingOrders[trip.tripId] || [] : []
       };
-
-      console.log("Trip before usage calculation:", currentTrip);
 
       // Calculate usage
       currentTrip.orders.forEach((order) => {
@@ -124,22 +121,23 @@ const SupplierTripsPage = () => {
 
       return currentTrip;
     });
-  }, [activeTrips, allTowns]);
+  }, [activeTrips, pendingOrders, allTowns]);
 
-  // Filter Logic
   const filteredTrips = useMemo(() => {
     return formattedTrips.filter((trip) => activeFilters.includes(trip.status));
   }, [formattedTrips, activeFilters]);
+
+  const handleModalAction = async (tripId: number, orderId: number, action: 'accept' | 'decline') => {
+    await handlePendingOrder(tripId, orderId, action);
+    // Idk of we automatisch willen sluiten na actie
+    // setSelectedTripId(null); 
+  };
 
   const toggleFilter = (status: string) => {
     setActiveFilters(prev => 
       prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
     );
   };
-
-  useEffect(() => {
-    console.log("Filtered Trips:", filteredTrips);
-  }, [filteredTrips]);
 
   return (
     <motion.div
@@ -202,7 +200,29 @@ const SupplierTripsPage = () => {
                     <span className={style.town_name}>{trip.town}</span>
                     <span className={style.town_name}> - {trip.supermarket}</span>
                   </div>
-                  <StatusBadge status={trip.status} />
+                  <div>
+                    <StatusBadge status={trip.status} />
+                    {trip.status === "Pending" && (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: "#dc2626",
+                          color: "white",
+                          borderRadius: "50%",
+                          width: "18px",
+                          height: "18px",
+                          marginLeft: "5px",
+                          fontWeight: "bold",
+                          fontSize: "13px",
+                          lineHeight: 1,
+                        }}
+                      >
+                        !
+                      </span>   
+                    )}
+                  </div>
                 </div>
 
                 {/* Card Body */}
@@ -233,7 +253,7 @@ const SupplierTripsPage = () => {
                     // Assuming AccentButton accepts className or style, otherwise wrap it
                     style={{ width: '100%' }}
                   >
-                    Manage Orders ({trip.orders.length})
+                    Manage Orders ({trip.orders.length + (trip.pendingOrders ? trip.pendingOrders.length : 0)})
                   </AccentButton>
                 </div>
               </motion.div>
@@ -241,6 +261,72 @@ const SupplierTripsPage = () => {
           )}
         </AnimatePresence>
       </div>
+      {selectedTripId && (
+        <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={closeModal}>
+          <motion.div
+            className={style.modal}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={style.modal_header}>
+              <div>
+                <h2>Manage the orders for your Trip!</h2>
+                <p className={style.modal_subtitle}>
+                  Accept or decline pending orders, manage your trip capacity.
+                </p>
+              </div>
+              <button className={style.modal_close} onClick={closeModal} aria-label="Close">
+                X
+              </button>
+            </div>
+            <div className={style.modal_content}>
+              {filteredTrips.map((trip) => {
+                if (trip.id !== selectedTripId) return null;
+                return (<div key={trip.id}>
+                  <div className={style.modal_trip_header}> 
+                    <h3 className={style.modal_trip_title}>
+                      Trip to {trip.town} - {trip.supermarket} <StatusBadge status={trip.status} />
+                    </h3>
+                    <h4 className={style.modal_trip_title}>
+                      {trip.departureOffset}
+                    </h4>
+                  </div>
+                  
+                  <div className={style.modal_section}>
+                    <div className={style.modal_trip_details}>
+                      <h4 className={style.section_title} style={{marginTop: "-5px"}}><strong>Trip Capacity</strong></h4>
+                      <CapacityBar label="Small" total={trip.capacity.small} remaining={trip.remaining.small} />
+                      <CapacityBar label="Medium" total={trip.capacity.medium} remaining={trip.remaining.medium} />
+                      <CapacityBar label="Large" total={trip.capacity.large} remaining={trip.remaining.large} />
+                    </div>
+                    <h4>Pending Orders ({trip.pendingOrders?.length || 0})</h4>
+                    {trip.pendingOrders?.length > 0 ? (
+                      trip.pendingOrders.map((order) => (
+                        <OrderCard 
+                            key={order.orderId} 
+                            order={order} 
+                            isPending={true}
+                            onAccept={(id) => handleModalAction(trip.id, id, 'accept')}
+                            onDecline={(id) => handleModalAction(trip.id, id, 'decline')}
+                        />
+                      ))
+                    ) : <p className={style.empty_text}>No pending orders.</p>}
+
+                    <h4>Confirmed Orders ({trip.orders.length})</h4>
+                    {trip.orders.length > 0 ? (
+                      trip.orders.map((order) => (
+                        <OrderCard key={order.orderId} order={order} />
+                      ))
+                    ) : <p className={style.empty_text}>No confirmed orders yet.</p>}
+                  </div>
+                </div>);
+              })}
+              </div>
+          </motion.div>
+        </div>
+      )}
     </motion.div>
   );
 };

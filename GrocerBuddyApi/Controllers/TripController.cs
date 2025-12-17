@@ -178,6 +178,9 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             context.Orders.Add(order);
         }
 
+        trip.Status = TripStatus.Pending;
+        context.Trips.Update(trip);
+
         await context.SaveChangesAsync(cancellationToken);
 
         return Ok(new
@@ -408,7 +411,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         await context.SaveChangesAsync();
 
         return StatusCode(201, new 
-        { 
+        {
             message = "Trip created successfully", 
             tripId = trip.TripId 
         });
@@ -418,11 +421,56 @@ public class TripController(ApplicationDbContext context) : ControllerBase
     [HttpGet("supplier/{supplierId:int}")]
     public async Task<IActionResult> GetTripsBySupplier(int supplierId, CancellationToken cancellationToken)
     {
+        // var trips = await context.Trips
+        //     .AsNoTracking()
+        //     .Where(t => t.SupplierId == supplierId)
+        //     .Include(t => t.Orders.Where(o => o.Status == OrderStatus.Accepted)) 
+        //         // 2. Also include the products inside those orders
+        //         .ThenInclude(o => o.Products)
+        //     .OrderBy(t => t.TripStartDate)
+        //     .ToListAsync(cancellationToken);
+
+        // return Ok(trips);
         var trips = await context.Trips
-            .AsNoTracking()
-            .Where(t => t.SupplierId == supplierId)
-            .OrderByDescending(t => t.TripStartDate)
-            .ToListAsync(cancellationToken);
+        .AsNoTracking()
+        .Where(t => t.SupplierId == supplierId)
+        .OrderBy(t => t.TripStartDate)
+        .Select(t => new 
+        {
+            t.TripId,
+            t.Status,
+            t.TripStartDate,
+            t.TripOffsetDate,
+            t.Capacity,
+            t.Supermarket,
+            t.TownModelId,
+            // Manually select only the Accepted orders to avoid fetching the whole tree
+            Orders = t.Orders
+                .Where(o => o.Status == OrderStatus.Accepted)
+                .Select(o => new 
+                {
+                    o.OrderId,
+                    o.Status,
+                    // Flatten the Requester object to avoid cycles
+                    Requester = new 
+                    {
+                        o.Requester.Id,
+                        FullName = $"{o.Requester.FirstName} {o.Requester.LastName}",
+                        o.Requester.AddressLine1,
+                        o.Requester.City
+                    },
+                    // Project products into a simple list without the 'Order' reference
+                    Products = o.Products.Select(p => new 
+                    {
+                        p.Id,
+                        p.Name,
+                        p.Description,
+                        p.Category,
+                        p.Quantity
+                    }),
+                    TownId = o.TownModelId
+                })
+        }).ToListAsync(cancellationToken);
 
         return Ok(trips);
     }
