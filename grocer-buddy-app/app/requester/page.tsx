@@ -2,7 +2,6 @@
 
 import { motion } from "framer-motion";
 import { Settings, ShoppingBag, User, Users } from "lucide-react";
-// HeaderHomeButton intentionally removed for requester dashboard (no home return)
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
 import style from "./requester.module.css";
