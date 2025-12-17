@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import HeaderHomeButton from "@/components/homeButton/HomeButton";
+// No home button on login (root redirects to login now)
 import { AccentButton } from "@/components/accentButton";
 import type { SessionUser } from "@/types/session";
 import style from "../register/register.module.css";
@@ -94,7 +94,6 @@ const LoginClient: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <HeaderHomeButton />
       <h1>Log in</h1>
       <p>Access your GrocerBuddy account securely.</p>
 

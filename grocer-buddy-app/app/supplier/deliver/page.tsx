@@ -1,21 +1,24 @@
 'use client';
 
 import { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { SupplierFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
 import { useSession } from "@/contexts/SessionContext";
-import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import { AccentButton } from "@/components/accentButton";
+import homeButtonStyles from "@/components/homeButton/homeButton.module.css";
 import style from "./deliver.module.css";
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
   const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useGrocerBuddyContext();
+  const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Pre-fill town based on session data.
     if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
       const sessionTownId = session.profile.townModelId;
       const sessionTown = allTowns.find((town) => town.id === sessionTownId);
@@ -127,6 +130,9 @@ const DeliverPage: React.FC = () => {
       const success = await submitSupplierForm();
       if (success) {
         setFormSubmitted(true);
+        setTimeout(() => {
+          router.push('/supplier');
+        }, 1200);
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -140,7 +146,13 @@ const DeliverPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <HeaderHomeButton />
+      
+      <nav className={homeButtonStyles.accent_button_wrapper} aria-label="Back to dashboard">
+        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label="Back to dashboard">
+          Back to dashboard
+        </AccentButton>
+      </nav>
+
       <motion.div
         className={style.form_card}
         initial={{ opacity: 0, y: 8 }}
@@ -275,10 +287,13 @@ const DeliverPage: React.FC = () => {
 
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
-            <span className={`${style.form_status} ${style["form_status--success"]}`}>
-              Trip registered! We'll notify nearby requests.
-            </span>
-          </div>
+              <span className={`${style.form_status} ${style["form_status--success"]}`}>
+                Trip registered! We'll notify nearby requests.
+              </span>
+              <div style={{ marginTop: 12 }}>
+                <AccentButton href="/supplier">Back to supplier</AccentButton>
+              </div>
+            </div>
         )}
       </motion.div>
     </motion.div>

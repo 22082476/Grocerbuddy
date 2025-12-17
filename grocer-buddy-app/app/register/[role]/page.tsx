@@ -123,7 +123,7 @@ const Register: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <HeaderHomeButton />
+      <HeaderHomeButton href="/register" label="Return to register" />
       <h1>Register</h1>
       <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
       <form className={style.register_form} onSubmit={handleSubmit}>
@@ -178,14 +178,14 @@ const Register: React.FC = () => {
 
         <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
           <label>
-              <input
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={handleTermsChange}
-                required
-              />
-              <span>
-                I agree to the{" "}
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={handleTermsChange}
+              required
+            />
+            <span>
+              I agree to the{" "}
               <Link href="/terms" target="_blank" rel="noreferrer">
                 Terms of Use
               </Link>{" "}
@@ -194,9 +194,9 @@ const Register: React.FC = () => {
                 Privacy Policy
               </Link>
               .
-              </span>
-            </label>
-          </div>
+            </span>
+          </label>
+        </div>
 
         <div className={`${style.register_form__submit} ${style.register_form__full}`}>
           <AccentButton type="submit" disabled={submitting || !canSubmit} fullWidth>

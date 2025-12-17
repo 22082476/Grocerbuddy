@@ -137,9 +137,7 @@ const RegisterLanding: React.FC = () => {
         Already have an account? <Link href="/login">Log in</Link>
       </p>
 
-      <Link href="/" className={style.register_choice__back}>
-        Back to homepage
-      </Link>
+      {/* Back link removed — root now redirects to /login and register chooser has its own navigation */}
 
       <AnimatePresence>
         {transitioning && (
