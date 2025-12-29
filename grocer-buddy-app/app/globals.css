@@ -1,4 +1,6 @@
-Reset and base styles
+@import "tailwindcss";
+
+/* Reset and base styles */
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Open Sans', 'Segoe UI', 'Oxygen',
@@ -15,8 +17,17 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 
-h1, h2, h3, h4, h5, h6,
-p, span, li, ul, a,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+li,
+ul,
+a,
 label {
   color: var(--main-text-colour-dark);
   font-family: 'Open Sans', sans-serif;
@@ -37,11 +48,4 @@ label {
   --foreground: #171717;
 
   --font-sans: var(--font-open-sans);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }

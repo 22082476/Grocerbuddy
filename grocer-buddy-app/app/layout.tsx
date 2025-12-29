@@ -13,12 +13,18 @@ export const metadata = {
   title: "GrocerBuddy",
   description: "Your grocery helper",
 };
+import GlobalLanguageSwitcher from "@/components/common/GlobalLanguageSwitcher";
+import I18nProvider from "@/components/providers/I18nProvider";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={openSans.variable}>
         <GrocerBuddyProvider>
-          {children}
+          <I18nProvider>
+            <GlobalLanguageSwitcher />
+            {children}
+          </I18nProvider>
         </GrocerBuddyProvider>
       </body>
     </html>

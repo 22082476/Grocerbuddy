@@ -1,137 +1,134 @@
-import styles from "./legal.module.css";
+'use client';
 
-export const metadata = {
-  title: "GrocerBuddy - Terms of Use",
-  description: "Terms of Use for the GrocerBuddy prototype.",
-};
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import styles from "./legal.module.css";
+import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import LanguageSwitcher from '@/components/languageSwitcher/LanguageSwitcher';
 
 export default function TermsPage() {
+  const { t } = useTranslation();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+
   return (
     <main className={styles.legalPage}>
-      <h1>Terms of Use</h1>
-      <p><strong>Last updated:</strong> January 2025</p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <HeaderHomeButton href="/" label={t("Back to Home")} />
+        <LanguageSwitcher variant="light" />
+      </div>
+      <h1>{t("Terms of Service")}</h1>
+      <p><strong>{t("Last updated")}</strong>: {t("January 2025")}</p>
 
       <p>
-        These Terms of Use ("Terms") govern your access to and use of the GrocerBuddy web application
-        ("GrocerBuddy", "we", "us", "our"). GrocerBuddy is a non-commercial student project and
-        prototype. It is provided for educational purposes only and is not operated by a registered
-        company or charity. By using GrocerBuddy, you agree to these Terms.
+        {t("Terms Intro")}
       </p>
 
-      <h2>1. Who operates GrocerBuddy</h2>
+      <h2>{t("1. Who operates GrocerBuddy")}</h2>
       <p>
-        GrocerBuddy is a student project developed in the Netherlands (EU). There is no separate legal
-        entity, VAT number, or commercial registration. Contact us at
+        {t("Terms 1 Text")}
         {" "}<a href="mailto:privacy@grocerbuddy.eu">privacy@grocerbuddy.eu</a>.
       </p>
 
-      <h2>2. Service description</h2>
+      <h2>{t("2. Service description")}</h2>
       <p>
-        GrocerBuddy allows residents ("receivers") to request grocery help and volunteers ("suppliers")
-        to offer it. The application uses basic account and address details to match people and can send
-        basic notification emails. It is web-only, runs in a development environment, and is for
-        coursework/demonstration only. Do not rely on it for emergencies.
+        {t("Terms 2 Text")}
       </p>
 
-      <h2>3. Prototype-only and no guarantees</h2>
+      <h2>{t("3. Prototype-only and no guarantees")}</h2>
       <ul>
-        <li>There is no marketplace, payment handling, or verified service.</li>
-        <li>We do not verify identities or supervise offline interactions.</li>
-        <li>Use the app at your own risk; you are responsible for real-world arrangements.</li>
+        <li>{t("Terms 3 List 1")}</li>
+        <li>{t("Terms 3 List 2")}</li>
+        <li>{t("Terms 3 List 3")}</li>
       </ul>
 
-      <h2>4. Eligibility</h2>
+      <h2>{t("4. Eligibility")}</h2>
       <p>
-        GrocerBuddy is intended for adults (18+) in Spain/Europe. If you are under 18, do not use it
-        unless it is part of a supervised school exercise with appropriate consent.
+        {t("Terms 4 Text")}
       </p>
 
-      <h2>5. Accounts</h2>
-      <p>To use GrocerBuddy you must register with accurate details:</p>
+      <h2>{t("5. Accounts")}</h2>
+      <p>{t("Terms 5 Text")}</p>
       <ul>
-        <li>First and last name, email, password, and role.</li>
-        <li>Receivers must provide address information.</li>
-        <li>Keep your login credentials secure and notify us of any misuse.</li>
+        <li>{t("Terms 5 List 1")}</li>
+        <li>{t("Terms 5 List 2")}</li>
+        <li>{t("Terms 5 List 3")}</li>
       </ul>
 
-      <h2>6. Acceptable use</h2>
-      <p>You agree not to:</p>
+      <h2>{t("6. Acceptable use")}</h2>
+      <p>{t("Terms 6 Text")}</p>
       <ul>
-        <li>Break any laws or harass or discriminate against others.</li>
-        <li>Misrepresent yourself or attempt fraud.</li>
-        <li>Scrape, reverse engineer, or disrupt the service.</li>
-        <li>Upload unsafe or inappropriate content.</li>
+        <li>{t("Terms 6 List 1")}</li>
+        <li>{t("Terms 6 List 2")}</li>
+        <li>{t("Terms 6 List 3")}</li>
+        <li>{t("Terms 6 List 4")}</li>
       </ul>
-      <p>We may suspend or remove accounts for misuse.</p>
+      <p>{t("Terms 6 End")}</p>
 
-      <h2>7. User content</h2>
+      <h2>{t("7. User content")}</h2>
       <p>
-        You are responsible for the accuracy and legality of information you submit. We may remove data
-        that is unsafe or inappropriate for an educational project.
+        {t("Terms 7 Text")}
       </p>
 
-      <h2>8. No payments</h2>
+      <h2>{t("8. No payments")}</h2>
       <p>
-        GrocerBuddy does not process payments or donations. If users exchange money offline, GrocerBuddy
-        has no role or liability.
+        {t("Terms 8 Text")}
       </p>
 
-      <h2>9. Availability</h2>
+      <h2>{t("9. Availability")}</h2>
       <p>
-        The project may change or be shut down without notice. Features and storage may evolve at any
-        time.
+        {t("Terms 9 Text")}
       </p>
 
-      <h2>10. Intellectual property</h2>
+      <h2>{t("10. Intellectual property")}</h2>
       <p>
-        All code and design remain with the GrocerBuddy Project Team or its licensors. You have a
-        limited license to use GrocerBuddy for personal, non-commercial purposes.
+        {t("Terms 10 Text")}
       </p>
 
-      <h2>11. Third-party services</h2>
+      <h2>{t("11. Third-party services")}</h2>
       <p>
-        We rely on providers such as Resend for email notifications. Their terms apply in addition to
-        ours when handling personal data.
+        {t("Terms 11 Text")}
       </p>
 
-      <h2>12. "As is" disclaimer</h2>
+      <h2>{t("12. \"As is\" disclaimer")}</h2>
       <p>
-        GrocerBuddy is provided "as is." We disclaim all warranties, including fitness for purpose,
-        availability, and accuracy. You use the prototype at your own risk.
+        {t("Terms 12 Text")}
       </p>
 
-      <h2>13. Limitation of liability</h2>
+      <h2>{t("13. Limitation of liability")}</h2>
       <p>
-        We are not liable for indirect or consequential damages, loss of data, or harm arising from user
-        interactions. Where liability cannot be excluded, it is limited to the maximum extent permitted
-        by law.
+        {t("Terms 13 Text")}
       </p>
 
-      <h2>14. Indemnity</h2>
+      <h2>{t("14. Indemnity")}</h2>
       <p>
-        You agree to indemnify the GrocerBuddy Project Team against claims arising from your breach of
-        these Terms or misuse of the service.
+        {t("Terms 14 Text")}
       </p>
 
-      <h2>15. Termination</h2>
+      <h2>{t("15. Termination")}</h2>
       <p>
-        We may suspend or terminate access at any time. You may request account deletion via
+        {t("Terms 15 Text")}
         {" "}<a href="mailto:privacy@grocerbuddy.eu">privacy@grocerbuddy.eu</a>.
       </p>
 
-      <h2>16. Governing law</h2>
+      <h2>{t("16. Governing law")}</h2>
       <p>
-        These Terms are governed by Dutch law. Disputes will be handled by courts in the Netherlands.
+        {t("Terms 16 Text")}
       </p>
 
-      <h2>17. Changes</h2>
+      <h2>{t("17. Changes")}</h2>
       <p>
-        We may update these Terms; the latest version date appears at the top. Continued use means you
-        accept the updated Terms.
+        {t("Terms 17 Text")}
       </p>
 
-      <h2>18. Contact</h2>
-      <p>Email <a href="mailto:privacy@grocerbuddy.eu">privacy@grocerbuddy.eu</a>.</p>
+      <h2>{t("18. Contact")}</h2>
+      <p>{t("Terms 18 Text")} <a href="mailto:privacy@grocerbuddy.eu">privacy@grocerbuddy.eu</a>.</p>
     </main>
   );
 }

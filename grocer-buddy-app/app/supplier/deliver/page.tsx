@@ -39,7 +39,7 @@ const DeliverPage: React.FC = () => {
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
-    
+
     const selectedDate = new Date(value);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -102,14 +102,14 @@ const DeliverPage: React.FC = () => {
 
     return true;
   };
-    
+
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
     const supplierForm = supplierFormData as SupplierFormData;
 
-    if (session && session.id){
+    if (session && session.id) {
       supplierForm.SupplierId = session.id;
     } else {
       setError("User session not found. Please log in again.");
@@ -117,8 +117,8 @@ const DeliverPage: React.FC = () => {
     }
 
     const capacitySum = (supplierForm?.Capacity.SmallCapacity || 0) +
-                        (supplierForm?.Capacity.MediumCapacity || 0) +
-                        (supplierForm?.Capacity.LargeCapacity || 0);
+      (supplierForm?.Capacity.MediumCapacity || 0) +
+      (supplierForm?.Capacity.LargeCapacity || 0);
 
     if (capacitySum === 0) {
       setError("Please specify at least one item in trip capacity.");
@@ -147,7 +147,7 @@ const DeliverPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      
+
       <nav className={homeButtonStyles.accent_button_wrapper} aria-label="Back to dashboard">
         <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label="Back to dashboard">
           Back to dashboard
@@ -213,7 +213,7 @@ const DeliverPage: React.FC = () => {
             <div className={style.form_field_capacity}>
               <label className={style.form_label}>Trip capacity</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Small items:</label>        
+                <label className={style.form_label_small}>Small items:</label>
                 <input
                   className={style.form_input}
                   type="number"
@@ -253,7 +253,7 @@ const DeliverPage: React.FC = () => {
                 className={style.form_input}
                 type="datetime-local"
                 value={
-                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16): ""
+                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16) : ""
                 }
                 onChange={handleDateChange}
                 name="TripOffsetDate"
@@ -288,13 +288,13 @@ const DeliverPage: React.FC = () => {
 
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
-              <span className={`${style.form_status} ${style["form_status--success"]}`}>
-                Trip registered! We'll notify nearby requests.
-              </span>
-              <div style={{ marginTop: 12 }}>
-                <AccentButton href="/supplier">Back to supplier</AccentButton>
-              </div>
+            <span className={`${style.form_status} ${style["form_status--success"]}`}>
+              Trip registered! We'll notify nearby requests.
+            </span>
+            <div style={{ marginTop: 12 }}>
+              <AccentButton href="/supplier">Back to supplier</AccentButton>
             </div>
+          </div>
         )}
       </motion.div>
     </motion.div>

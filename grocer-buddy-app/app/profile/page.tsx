@@ -1,6 +1,9 @@
 'use client';
 
+
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+
 import { motion } from "framer-motion";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import AccentButton from "@/components/accentButton";
@@ -43,6 +46,7 @@ const buildDefaultForm = (townId?: number): ProfileForm => ({
 });
 
 const ProfilePage: React.FC = () => {
+  const { t } = useTranslation();
   const session = useSession();
   const [towns, setTowns] = useState<TownOption[]>([]);
   const [form, setForm] = useState<ProfileForm>(() => buildDefaultForm());
@@ -54,7 +58,7 @@ const ProfilePage: React.FC = () => {
   const requiresAddress = session.role === "Receiver";
   const postalPattern = /^[A-Za-z0-9\s-]{3,10}$/;
   const dashboardHref = session.role === "Supplier" ? "/supplier" : "/requester";
-  const dashboardLabel = "Back to dashboard";
+  const dashboardLabel = t("Back to dashboard");
 
   const loadTowns = async (): Promise<TownOption[]> => {
     const response = await fetch(buildApiUrl("/api/TownModel"), {
@@ -63,7 +67,7 @@ const ProfilePage: React.FC = () => {
     });
 
     if (!response.ok) {
-      throw new Error("Failed to load towns.");
+      throw new Error(t("Failed to load towns."));
     }
 
     const raw: Array<{ id: number; townName: string }> = await response.json();
@@ -102,7 +106,7 @@ const ProfilePage: React.FC = () => {
           postalCode: user.postalCode ?? "",
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Could not load profile.");
+        setError(err instanceof Error ? err.message : t("Could not load profile."));
       } finally {
         setLoading(false);
       }
@@ -127,19 +131,19 @@ const ProfilePage: React.FC = () => {
   const validateForm = (): Record<string, string> => {
     const errors: Record<string, string> = {};
     if (!form.displayName.trim()) {
-      errors.displayName = "Display name is required.";
+      errors.displayName = t("Display name is required.");
     }
     if (!form.townModelId || Number.isNaN(form.townModelId)) {
-      errors.townModelId = "Pick a town.";
+      errors.townModelId = t("Pick a town.");
     }
     if (requiresAddress) {
-      if (!form.addressLine1.trim()) errors.addressLine1 = "Address line 1 is required for receivers.";
-      if (!form.city.trim()) errors.city = "City is required for receivers.";
-      if (!form.province.trim()) errors.province = "Province is required for receivers.";
+      if (!form.addressLine1.trim()) errors.addressLine1 = t("Address line 1 is required for receivers.");
+      if (!form.city.trim()) errors.city = t("City is required for receivers.");
+      if (!form.province.trim()) errors.province = t("Province is required for receivers.");
       if (!form.postalCode.trim()) {
-        errors.postalCode = "Postal code is required for receivers.";
+        errors.postalCode = t("Postal code is required for receivers.");
       } else if (!postalPattern.test(form.postalCode.trim())) {
-        errors.postalCode = "Postal code must be 3-10 letters/numbers.";
+        errors.postalCode = t("Postal code must be 3-10 letters/numbers.");
       }
     }
     return errors;
@@ -169,7 +173,7 @@ const ProfilePage: React.FC = () => {
     setFieldErrors(validation);
     if (Object.keys(validation).length > 0) {
       setSaving(false);
-      setError("Please fix the highlighted fields and try again.");
+      setError(t("Please fix the highlighted fields and try again."));
       return;
     }
 
@@ -190,14 +194,14 @@ const ProfilePage: React.FC = () => {
       const updatedUser = requiresAddress
         ? await updateUser(session.id, userPayload)
         : {
-            addressLine1: form.addressLine1 || null,
-            addressLine2: form.addressLine2 || null,
-            city: form.city || null,
-            province: form.province || null,
-            postalCode: form.postalCode || null,
-          };
+          addressLine1: form.addressLine1 || null,
+          addressLine2: form.addressLine2 || null,
+          city: form.city || null,
+          province: form.province || null,
+          postalCode: form.postalCode || null,
+        };
       const response: UserProfileDto = await updateUserProfile(session.id, profilePayload);
-      setStatus("Profile saved.");
+      setStatus(t("Profile saved."));
       const persistedName = response.displayName?.trim() || "User";
       setForm({
         displayName: persistedName,
@@ -209,7 +213,7 @@ const ProfilePage: React.FC = () => {
         postalCode: updatedUser.postalCode ?? "",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save profile.");
+      setError(err instanceof Error ? err.message : t("Could not save profile."));
     } finally {
       setSaving(false);
     }
@@ -226,15 +230,15 @@ const ProfilePage: React.FC = () => {
       >
         <div className={style.profile_header}>
           <div className={style.profile_header__copy}>
-            <span className={style.profile_kicker}>Account</span>
-            <h1>Edit your GrocerBuddy profile</h1>
-            <p>Update your details so we can match you with the right neighbors.</p>
+            <span className={style.profile_kicker}>{t("Account")}</span>
+            <h1>{t("Edit your GrocerBuddy profile")}</h1>
+            <p>{t("Update your details so we can match you with the right neighbors.")}</p>
           </div>
         </div>
 
         <form className={style.profile_form} onSubmit={handleSubmit}>
           <div className={style.profile_form__field}>
-            <label htmlFor="displayName">Display name</label>
+            <label htmlFor="displayName">{t("Display name")}</label>
             <input
               id="displayName"
               name="displayName"
@@ -244,36 +248,36 @@ const ProfilePage: React.FC = () => {
               className={style.profile_form__input}
               required
             />
-            <small className={style.profile_hint}>Shown to other users. Keep it friendly.</small>
+            <small className={style.profile_hint}>{t("Shown to other users. Keep it friendly.")}</small>
             {fieldErrors.displayName && <small className={style.profile_error}>{fieldErrors.displayName}</small>}
           </div>
 
           {requiresAddress && (
             <>
               <div className={`${style.profile_form__field} ${style.profile_form__full}`}>
-                <label htmlFor="addressLine1">Address line 1</label>
+                <label htmlFor="addressLine1">{t("Address line 1")}</label>
                 <input
-              id="addressLine1"
-              name="addressLine1"
-              type="text"
-              autoComplete="address-line1"
-              value={form.addressLine1}
-              onChange={handleInputChange("addressLine1")}
-              className={style.profile_form__input}
-              required
-            />
-            <small className={style.profile_hint}>Receivers need an address so buddies know where to deliver.</small>
-            {fieldErrors.addressLine1 && <small className={style.profile_error}>{fieldErrors.addressLine1}</small>}
-          </div>
+                  id="addressLine1"
+                  name="addressLine1"
+                  type="text"
+                  autoComplete="address-line1"
+                  value={form.addressLine1}
+                  onChange={handleInputChange("addressLine1")}
+                  className={style.profile_form__input}
+                  required
+                />
+                <small className={style.profile_hint}>{t("Receivers need an address so buddies know where to deliver.")}</small>
+                {fieldErrors.addressLine1 && <small className={style.profile_error}>{fieldErrors.addressLine1}</small>}
+              </div>
 
               <div className={`${style.profile_form__field} ${style.profile_form__full}`}>
-                <label htmlFor="addressLine2">Address line 2</label>
+                <label htmlFor="addressLine2">{t("Address line 2")}</label>
                 <input
                   id="addressLine2"
                   name="addressLine2"
                   type="text"
                   autoComplete="address-line2"
-                  placeholder="Apartment, suite, etc. (optional)"
+                  placeholder={t("Apartment, suite, etc. (optional)")}
                   value={form.addressLine2}
                   onChange={handleInputChange("addressLine2")}
                   className={style.profile_form__input}
@@ -281,54 +285,54 @@ const ProfilePage: React.FC = () => {
               </div>
 
               <div className={style.profile_form__field}>
-                <label htmlFor="city">City</label>
+                <label htmlFor="city">{t("City")}</label>
                 <input
                   id="city"
                   name="city"
                   type="text"
-              autoComplete="address-level2"
-              value={form.city}
-              onChange={handleInputChange("city")}
-              className={style.profile_form__input}
-              required
-            />
-            {fieldErrors.city && <small className={style.profile_error}>{fieldErrors.city}</small>}
-          </div>
+                  autoComplete="address-level2"
+                  value={form.city}
+                  onChange={handleInputChange("city")}
+                  className={style.profile_form__input}
+                  required
+                />
+                {fieldErrors.city && <small className={style.profile_error}>{fieldErrors.city}</small>}
+              </div>
 
               <div className={style.profile_form__field}>
-                <label htmlFor="province">Province</label>
+                <label htmlFor="province">{t("Province")}</label>
                 <input
                   id="province"
                   name="province"
                   type="text"
-              autoComplete="address-level1"
-              value={form.province}
-              onChange={handleInputChange("province")}
-              className={style.profile_form__input}
-              required
-            />
-            {fieldErrors.province && <small className={style.profile_error}>{fieldErrors.province}</small>}
-          </div>
+                  autoComplete="address-level1"
+                  value={form.province}
+                  onChange={handleInputChange("province")}
+                  className={style.profile_form__input}
+                  required
+                />
+                {fieldErrors.province && <small className={style.profile_error}>{fieldErrors.province}</small>}
+              </div>
 
               <div className={style.profile_form__field}>
-                <label htmlFor="postalCode">Postal code</label>
+                <label htmlFor="postalCode">{t("Postal code")}</label>
                 <input
                   id="postalCode"
                   name="postalCode"
                   type="text"
-              autoComplete="postal-code"
-              value={form.postalCode}
-              onChange={handleInputChange("postalCode")}
-              className={style.profile_form__input}
-              required
-            />
-            {fieldErrors.postalCode && <small className={style.profile_error}>{fieldErrors.postalCode}</small>}
-          </div>
-        </>
-      )}
+                  autoComplete="postal-code"
+                  value={form.postalCode}
+                  onChange={handleInputChange("postalCode")}
+                  className={style.profile_form__input}
+                  required
+                />
+                {fieldErrors.postalCode && <small className={style.profile_error}>{fieldErrors.postalCode}</small>}
+              </div>
+            </>
+          )}
 
           <div className={style.profile_form__field}>
-            <label htmlFor="townModelId">Home base</label>
+            <label htmlFor="townModelId">{t("Home base")}</label>
             <select
               id="townModelId"
               name="townModelId"
@@ -338,7 +342,7 @@ const ProfilePage: React.FC = () => {
               disabled={towns.length === 0 || loading}
             >
               <option value={0} disabled>
-                Select a town
+                {t("Select a town")}
               </option>
               {towns.map((town) => (
                 <option key={town.id} value={town.id}>
@@ -351,13 +355,13 @@ const ProfilePage: React.FC = () => {
 
           <div className={`${style.profile_form__actions} ${style.profile_form__full}`}>
             <AccentButton type="submit" disabled={saving || loading || !canSubmit} fullWidth>
-              {saving ? "Saving..." : "Save profile"}
+              {saving ? t("Saving...") : t("Save profile")}
             </AccentButton>
           </div>
         </form>
 
         <div className={style.profile_status} role="status" aria-live="polite">
-          {loading && <span>Loading profile...</span>}
+          {loading && <span>{t("Loading profile...")}</span>}
           {!loading && status && <span>{status}</span>}
           {!loading && error && <span className={style.profile_error}>{error}</span>}
         </div>

@@ -4,7 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-// No home button on login (root redirects to login now)
+import { useTranslation } from 'react-i18next';
+import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import type { SessionUser } from "@/types/session";
 import style from "../register/register.module.css";
@@ -20,6 +21,7 @@ const buildInitialForm = (): LoginForm => ({
 });
 
 const LoginClient: React.FC = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [form, setForm] = useState<LoginForm>(buildInitialForm());
@@ -31,9 +33,9 @@ const LoginClient: React.FC = () => {
 
   useEffect(() => {
     if (searchParams?.get("unauthorized") === "1") {
-      setError("Please log in to continue.");
+      setError(t("Please log in to continue."));
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const canSubmit = useMemo(() => {
     const hasEmail = form.email.trim().length > 0;
@@ -62,11 +64,11 @@ const LoginClient: React.FC = () => {
       });
 
       if (response.status === 401) {
-        throw new Error("Invalid email or password.");
+        throw new Error(t("Invalid email or password."));
       }
 
       if (!response.ok) {
-        throw new Error("Unable to login right now.");
+        throw new Error(t("Unable to login right now."));
       }
 
       const data = await response.json();
@@ -81,7 +83,7 @@ const LoginClient: React.FC = () => {
         router.push(route);
       }, 240);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to login right now.");
+      setError(err instanceof Error ? err.message : t("Unable to login right now."));
     } finally {
       setSubmitting(false);
     }
@@ -94,17 +96,18 @@ const LoginClient: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <h1>Log in</h1>
-      <p>Access your GrocerBuddy account securely.</p>
+      <HeaderHomeButton href="/" label={t("Back to Home")} />
+      <h1>{t("Log in")}</h1>
+      <p>{t("Access your GrocerBuddy account securely.")}</p>
 
       <form className={style.register_form} onSubmit={handleSubmit}>
         <div className={`${style.register_form__role} ${style.register_form__full}`}>
-          <span>Log in to your account.</span>
-          <Link href="/register">Create an account</Link>
+          <span>{t("Log in to your account.")}</span>
+          <Link href="/register">{t("Create an account")}</Link>
         </div>
 
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label htmlFor="email">Email</label>
+          <label htmlFor="email">{t("Email")}</label>
           <input
             id="email"
             name="email"
@@ -118,7 +121,7 @@ const LoginClient: React.FC = () => {
         </div>
 
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label htmlFor="password">Password</label>
+          <label htmlFor="password">{t("Password")}</label>
           <input
             id="password"
             name="password"
@@ -136,10 +139,10 @@ const LoginClient: React.FC = () => {
             {submitting ? (
               <>
                 <span className={style.register_form__spinner} aria-hidden="true" />
-                Signing in...
+                {t("Signing in...")}
               </>
             ) : (
-              "Log in"
+              t("Log in")
             )}
           </AccentButton>
         </div>
