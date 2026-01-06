@@ -7,5 +7,3 @@ export async function POST(request: NextRequest) {
   response.cookies.set(clearSessionCookie());
   return response;
 }
-
-https://localhost:80/login
