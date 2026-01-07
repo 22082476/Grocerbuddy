@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from "framer-motion";
-import { Settings, ShoppingBag, User, Users } from "lucide-react";
+import { MapPin, Settings, ShoppingBag, User, Users } from "lucide-react";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
@@ -40,6 +40,16 @@ const RequesterHome = () => {
           </div>
           <AccentButton href="/requester/trips" icon={<Users size={16} />}>
             View trips
+          </AccentButton>
+        </div>
+
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>My trips</span>
+            <span className={style.dashboard_card__subtitle}>Check active and pending requests in one place.</span>
+          </div>
+          <AccentButton href="/requester/my-trips" icon={<MapPin size={16} />}>
+            My trips
           </AccentButton>
         </div>
 

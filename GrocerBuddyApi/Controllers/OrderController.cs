@@ -75,6 +75,7 @@ public class OrderController : ControllerBase
             .Include(o => o.Requester)
             .Include(o => o.Products)
             .Include(o => o.Trip)
+                .ThenInclude(t => t.Town)
             .Include(o => o.Town)
             .FirstOrDefaultAsync(o => o.OrderId == id);
 
@@ -82,6 +83,47 @@ public class OrderController : ControllerBase
             return NotFound();
 
         return Ok(order);
+    }
+
+    [HttpGet("requester/{requesterId:int}")]
+    public async Task<IActionResult> GetOrdersForRequester(int requesterId)
+    {
+        var orders = await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Products)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Town)
+            .Where(o => o.RequesterId == requesterId)
+            .OrderByDescending(o => o.OrderId)
+            .ToListAsync();
+
+        var response = orders.Select(o => new
+        {
+            o.OrderId,
+            Status = o.Status.ToString(),
+            o.TripId,
+            Trip = o.Trip is null
+                ? null
+                : new
+                {
+                    o.Trip.TripId,
+                    o.Trip.Supermarket,
+                    o.Trip.TownModelId,
+                    TownName = o.Trip.Town?.TownName,
+                    o.Trip.TripStartDate,
+                    o.Trip.TripOffsetDate
+                },
+            Products = o.Products.Select(p => new
+            {
+                p.Id,
+                p.Name,
+                p.Description,
+                Category = p.Category.ToString(),
+                p.Quantity
+            })
+        });
+
+        return Ok(response);
     }
 
     [HttpPut("{id}")]
