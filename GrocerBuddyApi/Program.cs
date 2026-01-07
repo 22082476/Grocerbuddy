@@ -146,3 +146,5 @@ void LoadEnvFile(IHostEnvironment environment)
         Env.Load(envPath);
     }
 }
+
+public partial class Program { }
