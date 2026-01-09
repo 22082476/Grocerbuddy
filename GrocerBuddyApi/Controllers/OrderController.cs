@@ -234,6 +234,12 @@ public class OrderController : ControllerBase
                 p.Id,
                 p.Name,
                 p.Description,
+                p.Category,
+                p.Quantity
+            })
+        });
+
+        return Ok(response);
     }
 
     [HttpPut("{id}")]
@@ -247,4 +253,6 @@ public class OrderController : ControllerBase
 
         return NoContent();
     }
+
+}
 
