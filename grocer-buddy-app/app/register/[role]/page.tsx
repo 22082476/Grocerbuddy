@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from 'react-i18next';
 import { AccentButton } from "@/components/accentButton";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { CURRENT_LEGAL_VERSION } from "@/config/legal";
@@ -37,6 +38,7 @@ const buildInitialForm = (): RegisterForm => ({
 });
 
 const Register: React.FC = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname(); // e.g., /register/supplier
   const roleParam = pathname.split("/")[2]; // get role from URL
@@ -105,12 +107,12 @@ const Register: React.FC = () => {
         ConsentVersion: CURRENT_LEGAL_VERSION,
         ConsentAt: consentTimestamp,
       });
-      setSuccess("Registered successfully. Redirecting to login...");
+      setSuccess(t("Registered successfully. Redirecting to login..."));
       setForm(buildInitialForm());
       setTransitioning(true);
       setTimeout(() => router.push("/login"), 240);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setError(err instanceof Error ? err.message : t("Something went wrong."));
     } finally {
       setSubmitting(false);
     }
@@ -123,54 +125,54 @@ const Register: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
     >
-      <HeaderHomeButton />
-      <h1>Register</h1>
-      <p>Create your GrocerBuddy profile to become a supplier or receiver.</p>
+      <HeaderHomeButton href="/register" label={t("Return to register")} />
+      <h1>{t("Register")}</h1>
+      <p>{t("Create your GrocerBuddy profile to become a supplier or receiver.")}</p>
       <form className={style.register_form} onSubmit={handleSubmit}>
         <div className={`${style.register_form__role} ${style.register_form__full}`}>
-          <span>Registering as {selectedRole.toLowerCase()}.</span>
+          <span>{t("Registering as")} {t(selectedRole.toLowerCase() as "receiver" | "supplier")}.</span>
           <button type="button" onClick={() => router.push("/register")}>
-            Pick a different role
+            {t("Pick a different role")}
           </button>
         </div>
 
         <div className={style.register_form__field}>
-          <label>First name</label>
+          <label>{t("First name")}</label>
           <input name="firstName" value={form.firstName} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={style.register_form__field}>
-          <label>Last name</label>
+          <label>{t("Last name")}</label>
           <input name="lastName" value={form.lastName} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label>Email</label>
+          <label>{t("Email")}</label>
           <input type="email" name="email" value={form.email} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label>Password</label>
+          <label>{t("Password")}</label>
           <input type="password" name="password" value={form.password} onChange={handleChange} className={style.register_form__input} required />
         </div>
 
         {isReceiver && (
           <>
             <div className={`${style.register_form__field} ${style.register_form__full}`}>
-              <label>Address line 1</label>
+              <label>{t("Address line 1")}</label>
               <input name="addressLine1" value={form.addressLine1} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={`${style.register_form__field} ${style.register_form__full}`}>
-              <label>Address line 2</label>
-              <input name="addressLine2" value={form.addressLine2} onChange={handleChange} className={style.register_form__input} placeholder="Optional" />
+              <label>{t("Address line 2")}</label>
+              <input name="addressLine2" value={form.addressLine2} onChange={handleChange} className={style.register_form__input} placeholder={t("Optional")} />
             </div>
             <div className={style.register_form__field}>
-              <label>City</label>
+              <label>{t("City")}</label>
               <input name="city" value={form.city} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={style.register_form__field}>
-              <label>Province</label>
+              <label>{t("Province")}</label>
               <input name="province" value={form.province} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={style.register_form__field}>
-              <label>Postal code</label>
+              <label>{t("Postal code")}</label>
               <input name="postalCode" value={form.postalCode} onChange={handleChange} className={style.register_form__input} required />
             </div>
           </>
@@ -178,35 +180,35 @@ const Register: React.FC = () => {
 
         <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
           <label>
-              <input
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={handleTermsChange}
-                required
-              />
-              <span>
-                I agree to the{" "}
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={handleTermsChange}
+              required
+            />
+            <span>
+              {t("I agree to the")}{" "}
               <Link href="/terms" target="_blank" rel="noreferrer">
-                Terms of Use
+                {t("Terms of Use")}
               </Link>{" "}
-              and{" "}
+              {t("and")}{" "}
               <Link href="/privacy" target="_blank" rel="noreferrer">
-                Privacy Policy
+                {t("Privacy Policy")}
               </Link>
               .
-              </span>
-            </label>
-          </div>
+            </span>
+          </label>
+        </div>
 
         <div className={`${style.register_form__submit} ${style.register_form__full}`}>
           <AccentButton type="submit" disabled={submitting || !canSubmit} fullWidth>
             {submitting ? (
               <>
                 <span className={style.register_form__spinner} aria-hidden="true" />
-                Submitting...
+                {t("Submitting...")}
               </>
             ) : (
-              "Register"
+              t("Register")
             )}
           </AccentButton>
         </div>

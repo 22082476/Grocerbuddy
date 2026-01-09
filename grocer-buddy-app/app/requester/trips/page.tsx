@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
 import { useSession } from "@/contexts/SessionContext";
@@ -126,10 +127,10 @@ const TripsPage = () => {
   const remainingTotals =
     selectedTrip?.remaining
       ? {
-          small: Math.max(0, selectedTrip.remaining.small - usedTotals.small),
-          medium: Math.max(0, selectedTrip.remaining.medium - usedTotals.medium),
-          large: Math.max(0, selectedTrip.remaining.large - usedTotals.large),
-        }
+        small: Math.max(0, selectedTrip.remaining.small - usedTotals.small),
+        medium: Math.max(0, selectedTrip.remaining.medium - usedTotals.medium),
+        large: Math.max(0, selectedTrip.remaining.large - usedTotals.large),
+      }
       : { small: 0, medium: 0, large: 0 };
 
   const openModal = (tripId: number) => {
@@ -187,7 +188,7 @@ const TripsPage = () => {
     ]);
     setFormError(null);
   };
-  
+
   const validateTotals = (list: typeof products) => {
     if (!selectedTrip) return null;
     const totals = computeTotals(list);

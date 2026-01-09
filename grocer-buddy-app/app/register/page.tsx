@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShoppingBag, HeartHandshake } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useTranslation } from 'react-i18next';
 import HomeButton from "@/components/homeButton/HomeButton";
 import style from "./register.module.css";
 
 const RegisterLanding: React.FC = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [pendingRole, setPendingRole] = useState<"receiver" | "supplier" | null>(null);
   const [transitioning, setTransitioning] = useState(false);
@@ -52,10 +54,10 @@ const RegisterLanding: React.FC = () => {
 
   return (
     <div className={style.register_choice}>
-      <HomeButton />
+      <HomeButton href="/" label={t("Back to Home")} />
       <h1 className={style.register_choice__brand}>GrocerBuddy</h1>
       <p className={style.register_choice__intro}>
-        Pick how you'd like to join the GrocerBuddy community.
+        {t("Pick how you'd like to join the GrocerBuddy community.")}
       </p>
 
       <div className={style.register_choice__options}>
@@ -76,21 +78,21 @@ const RegisterLanding: React.FC = () => {
             <ShoppingBag size={44} strokeWidth={1.8} />
           </div>
           <h2 id={receiverTitleId} className={style.register_choice__title}>
-            Get Groceries
+            {t("Get Groceries")}
           </h2>
-          <span className={style.register_choice__label}>Receiver</span>
+          <span className={style.register_choice__label}>{t("Receiver")}</span>
           <ul id={receiverDetailsId}>
-            <li>Use GrocerBuddy to request the groceries you need.</li>
-            <li>Pair with nearby suppliers who can deliver to you.</li>
+            <li>{t("Use GrocerBuddy to request the groceries you need.")}</li>
+            <li>{t("Pair with nearby suppliers who can deliver to you.")}</li>
           </ul>
           <motion.button
             type="button"
             className={style.register_choice__cta}
             whileTap={{ scale: 0.96 }}
-            aria-label="Continue registering as a receiver"
+            aria-label={t("Continue as receiver")}
             onClick={handleCardButtonClick("receiver")}
           >
-            Continue as receiver
+            {t("Continue as receiver")}
           </motion.button>
         </motion.article>
 
@@ -114,32 +116,30 @@ const RegisterLanding: React.FC = () => {
             id={supplierTitleId}
             className={`${style.register_choice__title} ${style.register_choice__title_alt}`}
           >
-            Become a Supplier
+            {t("Become a Supplier")}
           </h2>
-          <span className={style.register_choice__label}>Supplier</span>
+          <span className={style.register_choice__label}>{t("Supplier")}</span>
           <ul id={supplierDetailsId}>
-            <li>Help neighbors by sharing your planned supermarket trips.</li>
-            <li>Receive organized requests and deliver where it matters.</li>
+            <li>{t("Help neighbors by sharing your planned supermarket trips.")}</li>
+            <li>{t("Receive organized requests and deliver where it matters.")}</li>
           </ul>
           <motion.button
             type="button"
             className={style.register_choice__cta}
             whileTap={{ scale: 0.96 }}
-            aria-label="Continue registering as a supplier"
+            aria-label={t("Continue as supplier")}
             onClick={handleCardButtonClick("supplier")}
           >
-            Continue as supplier
+            {t("Continue as supplier")}
           </motion.button>
         </motion.article>
       </div>
 
       <p className={style.register_choice__login}>
-        Already have an account? <Link href="/login">Log in</Link>
+        {t("Already have an account?")} <Link href="/login">{t("Log in")}</Link>
       </p>
 
-      <Link href="/" className={style.register_choice__back}>
-        Back to homepage
-      </Link>
+      {/* Back link removed — root now redirects to /login and register chooser has its own navigation */}
 
       <AnimatePresence>
         {transitioning && (

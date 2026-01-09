@@ -2,6 +2,7 @@
 import React, { useState, useEffect, createContext, useContext } from 'react';
 import { Town, RequesterFormData, SupplierFormData } from './GrocerBuddyInterfaces';
 import { buildApiUrl } from '../../config/api';
+import '../../i18n';
 
 interface GrocerBuddyContextProps {
     allTowns: Town[];
@@ -30,7 +31,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const initializeInitialStructures = (towns: Town[]) => {
         setAllTowns(towns);
         const defaultTown = towns.length > 0 ? towns[0] : { id: 0, name: "N/A" };
-        
+
         setRequesterFormData({
             name: "",
             email: "",
@@ -59,13 +60,13 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
                     method: 'GET',
                     headers: { 'Content-Type': 'application/json' },
                 });
-                
+
                 if (!response.ok) {
                     throw new Error("Failed to fetch towns");
                 }
-                    
+
                 const townsData = await response.json();
-                
+
                 const formattedTowns: Town[] = townsData.map((town: any) => ({
                     id: town.id,
                     name: town.townName,
@@ -157,7 +158,7 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
 
     return (
-        <GrocerBuddyContext.Provider value={{ 
+        <GrocerBuddyContext.Provider value={{
             allTowns,
             requesterFormData,
             supplierFormData,
@@ -172,10 +173,10 @@ export const GrocerBuddyProvider: React.FC<{ children: React.ReactNode }> = ({ c
 }
 
 export const useGrocerBuddyContext = () => {
-  const context = useContext(GrocerBuddyContext);
-  if (!context) {
-    throw new Error('The GrocerBuddyContext must be used within a GrocerBuddyProvider.');
-  }
-  return context;
+    const context = useContext(GrocerBuddyContext);
+    if (!context) {
+        throw new Error('The GrocerBuddyContext must be used within a GrocerBuddyProvider.');
+    }
+    return context;
 };
 

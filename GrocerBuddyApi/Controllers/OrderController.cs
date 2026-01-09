@@ -84,6 +84,122 @@ public class OrderController : ControllerBase
 
         return Ok(order);
     }
+    // Get all pending orders for a specific trip
+    [HttpGet("trip/{tripId:int}")]
+    public async Task<IActionResult> GetPendingOrdersForTrip(int tripId)
+    {
+        var pendingOrders = await _context.Orders
+        .Where(o => o.TripId == tripId && o.Status == OrderStatus.Pending)
+        .Select(o => new 
+        {
+            o.OrderId,
+            o.Status,
+            // Flatten the Requester object to avoid cycles
+            Requester = new 
+            {
+                o.Requester.Id,
+                FullName = $"{o.Requester.FirstName} {o.Requester.LastName}",
+                o.Requester.AddressLine1,
+                o.Requester.City
+            },
+            // Project products into a simple list without the 'Order' reference
+            Products = o.Products.Select(p => new 
+            {
+                p.Id,
+                p.Name,
+                p.Description,
+                p.Category,
+                p.Quantity
+            }),
+            TownId = o.TownModelId
+        })
+        .ToListAsync();
+
+        return Ok(pendingOrders);
+    }
+
+    // Accept an order for a specific trip
+    [HttpPost("accept/{orderId:int}")]
+    public async Task<IActionResult> PostPendingOrdersAccept(int orderId)
+    {
+        var order = await _context.Orders.FindAsync(orderId);
+        if (order == null || order.Status != OrderStatus.Pending)
+        {
+            return NotFound();
+        }
+
+        var tripId = order.TripId;
+        var trip  = await _context.Trips.FindAsync(order.TripId);
+        if (trip == null)
+        {
+            return NotFound();
+        }
+
+        order.Status = OrderStatus.Accepted;
+
+        // Check if there are other orders pending for the same trip
+        var otherPendingOrders = await _context.Orders
+            .Where(o => o.TripId == tripId && o.Status == OrderStatus.Pending && o.OrderId != orderId)
+            .ToListAsync();
+
+        if (!otherPendingOrders.Any())
+        {
+            trip.Status = TripStatus.Open;
+        }
+
+        if (trip.Orders == null)
+        {
+            trip.Orders = new List<OrderModel>();
+        }
+            
+        if (trip.Orders.Contains(order) == false)
+        {
+            trip.Orders.Add(order);
+        }
+
+        _context.Trips.Update(trip);
+        _context.Orders.Update(order);
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Message = "Order accepted" });
+    }
+
+    [HttpPost("decline/{orderId:int}")]
+    public async Task<IActionResult> PostPendingOrdersDecline(int orderId)
+    {
+        var order = await _context.Orders.FindAsync(orderId);
+        if (order == null || order.Status != OrderStatus.Pending)
+        {
+            return NotFound();
+        }
+
+        var tripId = order.TripId;
+        var trip  = await _context.Trips.FindAsync(order.TripId);
+        if (trip == null)
+        {
+            return NotFound();
+        }
+
+        var otherPendingOrders = await _context.Orders
+            .Where(o => o.TripId == tripId && o.Status == OrderStatus.Pending && o.OrderId != orderId)
+            .ToListAsync();
+
+        if (!otherPendingOrders.Any())
+        {
+            trip.Status = TripStatus.Open;
+        }
+
+        order.Status = OrderStatus.Declined;
+
+        _context.Orders.Update(order);
+        _context.Trips.Update(trip);
+        
+        await _context.SaveChangesAsync();
+
+        return Ok();
+    }
+    
 
     [HttpGet("requester/{requesterId:int}")]
     public async Task<IActionResult> GetOrdersForRequester(int requesterId)
@@ -118,12 +234,6 @@ public class OrderController : ControllerBase
                 p.Id,
                 p.Name,
                 p.Description,
-                Category = p.Category.ToString(),
-                p.Quantity
-            })
-        });
-
-        return Ok(response);
     }
 
     [HttpPut("{id}")]
@@ -137,4 +247,4 @@ public class OrderController : ControllerBase
 
         return NoContent();
     }
-}
+

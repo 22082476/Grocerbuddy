@@ -11,8 +11,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace GrocerBuddyApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251210120442_InitialPostgres")]
-    partial class InitialPostgres
+    [Migration("20251217101451_een")]
+    partial class een
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

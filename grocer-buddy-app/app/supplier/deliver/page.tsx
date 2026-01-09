@@ -1,28 +1,31 @@
 'use client';
-
 import { useState, useEffect } from "react";
+import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
-import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
-import { SupplierFormData } from "@/contexts/GrocerBuddyContext/GrocerBuddyInterfaces";
+import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
+import { SupplierFormData } from "@/contexts/SupplierContext/SupplierTypes";
+import { ArrowLeft } from "lucide-react";
 import { useSession } from "@/contexts/SessionContext";
-import HeaderHomeButton from "@/components/homeButton/HomeButton";
+import { AccentButton } from "@/components/accentButton";
+import homeButtonStyles from "@/components/homeButton/homeButton.module.css";
 import style from "./deliver.module.css";
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
-  const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useGrocerBuddyContext();
+  const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
+  const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Pre-fill town based on session data.
-    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.selectedTown?.id) {
+    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.TownModelId) {
       const sessionTownId = session.profile.townModelId;
       const sessionTown = allTowns.find((town) => town.id === sessionTownId);
 
       const currentData = supplierFormData as SupplierFormData;
       if (sessionTown) {
-        updateSupplierFormData({ ...currentData, selectedTown: sessionTown });
+        updateSupplierFormData({ ...currentData, TownModelId: sessionTownId });
       }
     }
   }, [session]);
@@ -36,7 +39,7 @@ const DeliverPage: React.FC = () => {
   const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
-    
+
     const selectedDate = new Date(value);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -54,7 +57,7 @@ const DeliverPage: React.FC = () => {
     const newTown = allTowns.find((town) => town.id === townId);
     const currentData = supplierFormData as SupplierFormData;
     if (newTown) {
-      updateSupplierFormData({ ...currentData, selectedTown: newTown });
+      updateSupplierFormData({ ...currentData, TownModelId: townId });
     }
   };
 
@@ -65,24 +68,24 @@ const DeliverPage: React.FC = () => {
     const numericValue = parseInt(value, 10);
     if (Number.isNaN(numericValue) || numericValue < 0) return;
 
-    const updatedCapacity = { ...currentData.tripCapacity };
+    const updatedCapacity = { ...currentData.Capacity };
     if (type === "small") {
-      updatedCapacity.smallCapacity = numericValue;
+      updatedCapacity.SmallCapacity = numericValue;
     } else if (type === "medium") {
-      updatedCapacity.mediumCapacity = numericValue;
+      updatedCapacity.MediumCapacity = numericValue;
     } else if (type === "large") {
-      updatedCapacity.largeCapacity = numericValue;
+      updatedCapacity.LargeCapacity = numericValue;
     }
 
-    updateSupplierFormData({ ...currentData, tripCapacity: updatedCapacity });
+    updateSupplierFormData({ ...currentData, Capacity: updatedCapacity });
   }
 
   const checkDateValidity = (): boolean => {
     if (!supplierFormData) return false;
 
     const today = new Date();
-    const offsetDate = supplierFormData.offsetDate;
-    const shoppingDate = supplierFormData.shoppingDate;
+    const offsetDate = supplierFormData.TripOffsetDate;
+    const shoppingDate = supplierFormData.TripStartDate;
 
     if (offsetDate < today) {
       alert("Offset date cannot be in the past.");
@@ -99,22 +102,23 @@ const DeliverPage: React.FC = () => {
 
     return true;
   };
-    
+
   const submitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (session && session.id){
-      const currentData = supplierFormData as SupplierFormData;
-      updateSupplierFormData({ ...currentData, supplierId: session.id });
+    const supplierForm = supplierFormData as SupplierFormData;
+
+    if (session && session.id) {
+      supplierForm.SupplierId = session.id;
     } else {
       setError("User session not found. Please log in again.");
       return;
     }
 
-    const capacitySum = (supplierFormData?.tripCapacity.smallCapacity || 0) +
-                        (supplierFormData?.tripCapacity.mediumCapacity || 0) +
-                        (supplierFormData?.tripCapacity.largeCapacity || 0);
+    const capacitySum = (supplierForm?.Capacity.SmallCapacity || 0) +
+      (supplierForm?.Capacity.MediumCapacity || 0) +
+      (supplierForm?.Capacity.LargeCapacity || 0);
 
     if (capacitySum === 0) {
       setError("Please specify at least one item in trip capacity.");
@@ -124,9 +128,12 @@ const DeliverPage: React.FC = () => {
       return;
     }
     try {
-      const success = await submitSupplierForm();
+      const success = await submitSupplierForm(supplierForm);
       if (success) {
         setFormSubmitted(true);
+        setTimeout(() => {
+          router.push('/supplier');
+        }, 1200);
       }
     } catch {
       setError("Something went wrong. Please try again.");
@@ -140,7 +147,13 @@ const DeliverPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <HeaderHomeButton />
+
+      <nav className={homeButtonStyles.accent_button_wrapper} aria-label="Back to dashboard">
+        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label="Back to dashboard">
+          Back to dashboard
+        </AccentButton>
+      </nav>
+
       <motion.div
         className={style.form_card}
         initial={{ opacity: 0, y: 8 }}
@@ -171,7 +184,7 @@ const DeliverPage: React.FC = () => {
               <label className={style.form_label}>Town</label>
               <select
                 className={style.form_select}
-                value={supplierFormData?.selectedTown?.id ?? ""}
+                value={supplierFormData?.TownModelId ?? ""}
                 onChange={handleTownChange}
                 name="selectedTown"
                 required
@@ -189,9 +202,9 @@ const DeliverPage: React.FC = () => {
               <input
                 className={style.form_input}
                 type="text"
-                value={supplierFormData?.supermarket || ""}
+                value={supplierFormData?.Supermarket || ""}
                 onChange={handleChange}
-                name="supermarket"
+                name="Supermarket"
                 placeholder="Albert Heijn"
                 required
               />
@@ -200,12 +213,12 @@ const DeliverPage: React.FC = () => {
             <div className={style.form_field_capacity}>
               <label className={style.form_label}>Trip capacity</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Small items:</label>        
+                <label className={style.form_label_small}>Small items:</label>
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.smallCapacity || 0}
-                  name="smallCapacity"
+                  value={supplierFormData?.Capacity?.SmallCapacity || 0}
+                  name="SmallCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "small")}
                 />
@@ -215,8 +228,8 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.mediumCapacity || 0}
-                  name="mediumCapacity"
+                  value={supplierFormData?.Capacity?.MediumCapacity || 0}
+                  name="MediumCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
                 />
@@ -226,8 +239,8 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.tripCapacity?.largeCapacity || 0}
-                  name="largeCapacity"
+                  value={supplierFormData?.Capacity?.LargeCapacity || 0}
+                  name="LargeCapacity"
                   required
                   onChange={(e) => handleTripCapacityChange(e, "large")}
                 />
@@ -240,10 +253,10 @@ const DeliverPage: React.FC = () => {
                 className={style.form_input}
                 type="datetime-local"
                 value={
-                  supplierFormData?.offsetDate ? supplierFormData.offsetDate.toISOString().slice(0, 16): ""
+                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16) : ""
                 }
                 onChange={handleDateChange}
-                name="offsetDate"
+                name="TripOffsetDate"
                 required
               />
             </div>
@@ -254,10 +267,10 @@ const DeliverPage: React.FC = () => {
                 className={style.form_input}
                 type="datetime-local"
                 value={
-                  supplierFormData?.shoppingDate ? supplierFormData.shoppingDate.toISOString().slice(0, 16) : ""
+                  supplierFormData?.TripStartDate ? supplierFormData.TripStartDate.toISOString().slice(0, 16) : ""
                 }
                 onChange={handleDateChange}
-                name="shoppingDate"
+                name="TripStartDate"
                 required
               />
             </div>
@@ -278,6 +291,9 @@ const DeliverPage: React.FC = () => {
             <span className={`${style.form_status} ${style["form_status--success"]}`}>
               Trip registered! We'll notify nearby requests.
             </span>
+            <div style={{ marginTop: 12 }}>
+              <AccentButton href="/supplier">Back to supplier</AccentButton>
+            </div>
           </div>
         )}
       </motion.div>
