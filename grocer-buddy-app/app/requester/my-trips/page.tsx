@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { useSession } from "@/contexts/SessionContext";
 import { buildApiUrl } from "@/config/api";
@@ -50,6 +51,7 @@ const statusBadgeClass = (status: OrderStatus) => {
 
 const MyTripsPage = () => {
   const session = useSession();
+  const { t } = useTranslation();
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,12 +66,12 @@ const MyTripsPage = () => {
       try {
         const res = await fetch(buildApiUrl(`/api/Order/requester/${session.id}`));
         if (!res.ok) {
-          throw new Error("Failed to load orders");
+          throw new Error(t("Failed to load orders"));
         }
         const data = await res.json();
         setOrders(data);
       } catch (err: any) {
-        setError(err.message || "Unable to load your trips");
+        setError(err.message || t("Unable to load your trips"));
       } finally {
         setLoading(false);
       }
@@ -90,7 +92,7 @@ const MyTripsPage = () => {
   const visibleOrders = selectedFilter === "active" ? activeOrders : inactiveOrders;
 
   const formatDate = (value?: string | null) => {
-    if (!value) return "TBD";
+    if (!value) return t("TBD");
     const dt = new Date(value);
     return dt.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
@@ -102,34 +104,34 @@ const MyTripsPage = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <HeaderHomeButton href="/requester" label="Back to dashboard" />
+      <HeaderHomeButton href="/requester" label={t("Back to dashboard")} />
       <div className={style.hero}>
         <div>
-          <p className={style.kicker}>My Trips</p>
-          <h1>Track your requests</h1>
-          <p className={style.subhead}>See accepted trips and pending orders in one place.</p>
+          <p className={style.kicker}>{t("My Trips")}</p>
+          <h1>{t("Track your requests")}</h1>
+          <p className={style.subhead}>{t("See accepted trips and pending orders in one place.")}</p>
         </div>
         <div className={style.filters}>
           <button
             className={`${style.filter_btn} ${selectedFilter === "active" ? style.filter_btn_active : ""}`}
             onClick={() => setSelectedFilter("active")}
           >
-            Active
+            {t("Active")}
           </button>
           <button
             className={`${style.filter_btn} ${selectedFilter === "inactive" ? style.filter_btn_active : ""}`}
             onClick={() => setSelectedFilter("inactive")}
           >
-            Inactive
+            {t("Inactive")}
           </button>
         </div>
       </div>
 
-      {loading && <div className={style.placeholder}>Loading your orders...</div>}
+      {loading && <div className={style.placeholder}>{t("Loading your orders...")}</div>}
       {error && <div className={style.error}>{error}</div>}
 
       {!loading && !error && visibleOrders.length === 0 && (
-        <div className={style.placeholder}>No orders in this view yet.</div>
+        <div className={style.placeholder}>{t("No orders in this view yet.")}</div>
       )}
 
       <div className={style.grid}>
@@ -139,9 +141,9 @@ const MyTripsPage = () => {
             const trip = order.trip;
             const title =
               selectedFilter === "active" && trip
-                ? `${trip.supermarket} • ${trip.townName ?? "Town"}`
-                : `Order #${order.orderId}`;
-            const meta = trip ? `Departs ${formatDate(trip.tripStartDate)}` : "No trip linked.";
+                ? `${trip.supermarket} • ${trip.townName ?? t("Town")}`
+                : `${t("Order")} #${order.orderId}`;
+            const meta = trip ? `${t("Departs")} ${formatDate(trip.tripStartDate)}` : t("No trip linked.");
 
             return (
               <motion.div
@@ -157,7 +159,7 @@ const MyTripsPage = () => {
                     <div className={style.title}>{title}</div>
                     <div className={style.meta}>{meta}</div>
                   </div>
-                  <span className={`${style.badge} ${statusBadgeClass(order.status)}`}>{order.status}</span>
+                  <span className={`${style.badge} ${statusBadgeClass(order.status)}`}>{t(order.status)}</span>
                 </div>
 
                 <div className={style.products_preview}>
@@ -167,13 +169,13 @@ const MyTripsPage = () => {
                     </span>
                   ))}
                   {order.products.length > 2 && (
-                    <span className={style.more}>+{order.products.length - 2} more</span>
+                    <span className={style.more}>+{order.products.length - 2} {t("more")}</span>
                   )}
                 </div>
 
                 <div className={style.card_actions}>
                   <AccentButton onClick={() => setExpandedOrderId(isExpanded ? null : order.orderId)}>
-                    {isExpanded ? "Hide details" : "View details"}
+                    {isExpanded ? t("Hide details") : t("View details")}
                   </AccentButton>
                 </div>
 
@@ -187,26 +189,26 @@ const MyTripsPage = () => {
                       className={style.details}
                     >
                       <div className={style.detail_row}>
-                        <span>Trip</span>
-                        <span>{trip ? `#${trip.tripId}` : "Not assigned"}</span>
+                        <span>{t("Trip")}</span>
+                        <span>{trip ? `#${trip.tripId}` : t("Not assigned")}</span>
                       </div>
                       <div className={style.detail_row}>
-                        <span>When</span>
-                        <span>{trip ? formatDate(trip.tripStartDate) : "No trip linked."}</span>
+                        <span>{t("When")}</span>
+                        <span>{trip ? formatDate(trip.tripStartDate) : t("No trip linked.")}</span>
                       </div>
                       <div className={style.detail_row}>
-                        <span>Where</span>
-                        <span>{trip?.townName ?? "Unknown"}</span>
+                        <span>{t("Where")}</span>
+                        <span>{trip?.townName ?? t("Unknown")}</span>
                       </div>
                       <div className={style.products_block}>
-                        <h4>Items</h4>
+                        <h4>{t("Items")}</h4>
                         <div className={style.products_list}>
                           {order.products.map((p) => (
                             <div key={p.id} className={style.product_item}>
                               <div className={style.product_name}>{p.name}</div>
                               <div className={style.product_meta}>
                                 <span>{p.category}</span>
-                                <span>Qty {p.quantity}</span>
+                                <span>{t("Qty")} {p.quantity}</span>
                               </div>
                               {p.description && <div className={style.product_desc}>{p.description}</div>}
                             </div>
@@ -226,3 +228,4 @@ const MyTripsPage = () => {
 };
 
 export default MyTripsPage;
+
