@@ -1,0 +1,141 @@
+trigger: none
+pr:
+  branches:
+    include:
+      - '*'
+
+variables:
+  BACKEND_IMAGE_NAME: grocerbuddy-backend
+  FRONTEND_IMAGE_NAME: grocerbuddy-frontend
+  # SONARQUBE_SERVICE: SonarQube   # Replace with your SonarQube service connection
+
+stages:
+
+- stage: Backend
+  displayName: "Backend Build, Test & SonarQube"
+  jobs:
+  - job: BackendJob
+    displayName: "Build & Analyze Backend"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+      fetchDepth: 0  # Required for accurate blame information and PR decoration
+
+    - task: UseDotNet@2
+      displayName: 'Install .NET SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '9.x'
+
+    - task: SonarQubePrepare@7
+      inputs:
+        SonarQube: $(SONARQUBE_SERVICE)
+        scannerMode: 'MSBuild'
+        projectKey: 'grocerbuddy-backend'
+        projectName: 'GrocerBuddy Backend'
+        extraProperties: |
+          sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
+      displayName: "Prepare SonarQube (Backend)"
+
+    # Build & Test on Host for SonarQube
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore'
+      inputs:
+        command: 'restore'
+        projects: 'GrocerBuddyApi/*.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Build Backend (Host)'
+      inputs:
+        command: 'build'
+        projects: 'GrocerBuddyApi/*.csproj'
+        arguments: '--configuration Release --no-restore'
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Test Backend (Host)'
+      inputs:
+        command: 'test'
+        projects: 'GrocerBuddyApi/*.csproj'
+        arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage" -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover'
+
+    - task: SonarQubeAnalyze@7
+      displayName: "Analyze Backend with SonarQube"
+
+    - task: SonarQubePublish@7
+      inputs:
+        pollingTimeoutSec: '300'
+      displayName: "Publish Backend SonarQube Results"
+
+    # Build backend Docker image (Packaging)
+    - task: Docker@2
+      inputs:
+        command: build
+        Dockerfile: GrocerBuddyApi/Dockerfile
+        buildContext: GrocerBuddyApi
+        tags: ci-build-backend
+      displayName: "Build Backend Docker Image"
+
+
+# ========================
+# Frontend Build + Test + SonarQube on Host
+# ========================
+- stage: Frontend
+  displayName: "Frontend Build, Test & SonarQube"
+  dependsOn: Backend
+  jobs:
+  - job: FrontendJob
+    displayName: "Build & Analyze Frontend"
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+    - checkout: self
+      fetchDepth: 0
+
+    - task: NodeTool@0
+      inputs:
+        versionSpec: '22.x'
+      displayName: 'Install Node.js'
+
+    - task: SonarQubePrepare@7
+      inputs:
+        SonarQube: $(SONARQUBE_SERVICE)
+        scannerMode: 'CLI'
+        configMode: 'manual'
+        cliProjectKey: 'grocerbuddy-frontend'
+        cliProjectName: 'GrocerBuddy Frontend'
+        cliSources: 'grocer-buddy-app'
+        extraProperties: |
+          sonar.javascript.lcov.reportPaths=grocer-buddy-app/coverage/lcov.info
+          sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**
+      displayName: "Prepare SonarQube (Frontend)"
+
+    # Build & Test on Host for SonarQube
+    - script: |
+        npm ci
+        npm run build
+      workingDirectory: grocer-buddy-app
+      displayName: "Install & Build Frontend (Host)"
+
+    - script: |
+        npm run test -- --watch=false --coverage
+      workingDirectory: grocer-buddy-app
+      displayName: "Test Frontend (Host)"
+
+    # SonarQube analysis
+    - task: SonarQubeAnalyze@7
+      displayName: "Analyze Frontend with SonarQube"
+
+    - task: SonarQubePublish@7
+      inputs:
+        pollingTimeoutSec: '300'
+      displayName: "Publish Frontend SonarQube Results"
+
+    # Build frontend Docker image (Packaging)
+    - task: Docker@2
+      inputs:
+        command: build
+        Dockerfile: grocer-buddy-app/DockerfileCI
+        buildContext: grocer-buddy-app
+        tags: ci-build-frontend
+      displayName: "Build Frontend Docker Image"
