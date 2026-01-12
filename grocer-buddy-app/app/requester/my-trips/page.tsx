@@ -34,7 +34,7 @@ type OrderItem = {
   products: OrderProduct[];
 };
 
-type FilterTab = "active" | "inactive";
+type FilterTab = "accepted" | "pending" | "declined";
 
 const statusBadgeClass = (status: OrderStatus) => {
   switch (status) {
@@ -55,8 +55,10 @@ const MyTripsPage = () => {
   const [orders, setOrders] = useState<OrderItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedFilter, setSelectedFilter] = useState<FilterTab>("active");
+  const [selectedFilter, setSelectedFilter] = useState<FilterTab>("accepted");
   const [expandedOrderId, setExpandedOrderId] = useState<number | null>(null);
+  const [removingOrderId, setRemovingOrderId] = useState<number | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<OrderItem | null>(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -79,23 +81,86 @@ const MyTripsPage = () => {
     fetchOrders();
   }, [session?.id]);
 
-  const activeOrders = useMemo(
-    () => orders.filter((o) => o.status === "Accepted" && o.tripId),
+  const acceptedOrders = useMemo(
+    () => orders.filter((o) => o.status === "Accepted"),
     [orders]
   );
 
-  const inactiveOrders = useMemo(
-    () => orders.filter((o) => !(o.status === "Accepted" && o.tripId)),
+  const pendingOrders = useMemo(
+    () => orders.filter((o) => o.status === "Pending"),
     [orders]
   );
 
-  const visibleOrders = selectedFilter === "active" ? activeOrders : inactiveOrders;
+  const declinedOrders = useMemo(
+    () => orders.filter((o) => o.status === "Declined"),
+    [orders]
+  );
+
+  const visibleOrders =
+    selectedFilter === "accepted"
+      ? acceptedOrders
+      : selectedFilter === "pending"
+        ? pendingOrders
+        : declinedOrders;
 
   const formatDate = (value?: string | null) => {
     if (!value) return t("TBD");
     const dt = new Date(value);
     return dt.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   };
+
+  const canRemoveOrder = (order: OrderItem) => {
+    if (!order.trip || order.status === "Declined") return false;
+    const offsetMs = new Date(order.trip.tripOffsetDate).getTime();
+    return Number.isFinite(offsetMs) && offsetMs > Date.now();
+  };
+
+  const isRemovalClosed = (order: OrderItem) => {
+    if (!order.trip || order.status === "Declined") return false;
+    const offsetMs = new Date(order.trip.tripOffsetDate).getTime();
+    return Number.isFinite(offsetMs) && offsetMs <= Date.now();
+  };
+
+  const handleRemoveOrder = async (order: OrderItem) => {
+    if (!session?.id) return;
+    if (!canRemoveOrder(order)) {
+      setError(t("This order can no longer be removed."));
+      return;
+    }
+
+    setRemovingOrderId(order.orderId);
+    setError(null);
+
+    try {
+      const res = await fetch(
+        buildApiUrl(`/api/Order/${order.orderId}?requesterId=${session.id}`),
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || t("Failed to remove order"));
+      }
+
+      setOrders((prev) => prev.filter((o) => o.orderId !== order.orderId));
+      setExpandedOrderId((prev) => (prev === order.orderId ? null : prev));
+      setRemoveTarget(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("Unable to remove order"));
+    } finally {
+      setRemovingOrderId(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!removeTarget) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setRemoveTarget(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [removeTarget]);
 
   return (
     <motion.div
@@ -104,43 +169,50 @@ const MyTripsPage = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <HeaderHomeButton href="/requester" label={t("Back to dashboard")} />
-      <div className={style.hero}>
-        <div>
-          <p className={style.kicker}>{t("My Trips")}</p>
-          <h1>{t("Track your requests")}</h1>
-          <p className={style.subhead}>{t("See accepted trips and pending orders in one place.")}</p>
+      <div className={style.content}>
+        <HeaderHomeButton href="/requester" label={t("Back to dashboard")} />
+        <div className={style.hero}>
+          <div>
+            <p className={style.kicker}>{t("My Trips")}</p>
+            <h1>{t("Track your requests")}</h1>
+            <p className={style.subhead}>{t("See accepted trips and pending orders in one place.")}</p>
+          </div>
+          <div className={style.filters}>
+            <button
+              className={`${style.filter_btn} ${selectedFilter === "accepted" ? style.filter_btn_active : ""}`}
+              onClick={() => setSelectedFilter("accepted")}
+            >
+              {t("Accepted")}
+            </button>
+            <button
+              className={`${style.filter_btn} ${selectedFilter === "pending" ? style.filter_btn_active : ""}`}
+              onClick={() => setSelectedFilter("pending")}
+            >
+              {t("Pending")}
+            </button>
+            <button
+              className={`${style.filter_btn} ${selectedFilter === "declined" ? style.filter_btn_active : ""}`}
+              onClick={() => setSelectedFilter("declined")}
+            >
+              {t("Declined")}
+            </button>
+          </div>
         </div>
-        <div className={style.filters}>
-          <button
-            className={`${style.filter_btn} ${selectedFilter === "active" ? style.filter_btn_active : ""}`}
-            onClick={() => setSelectedFilter("active")}
-          >
-            {t("Active")}
-          </button>
-          <button
-            className={`${style.filter_btn} ${selectedFilter === "inactive" ? style.filter_btn_active : ""}`}
-            onClick={() => setSelectedFilter("inactive")}
-          >
-            {t("Inactive")}
-          </button>
-        </div>
-      </div>
 
-      {loading && <div className={style.placeholder}>{t("Loading your orders...")}</div>}
-      {error && <div className={style.error}>{error}</div>}
+        {loading && <div className={style.placeholder}>{t("Loading your orders...")}</div>}
+        {error && <div className={style.error}>{error}</div>}
 
-      {!loading && !error && visibleOrders.length === 0 && (
-        <div className={style.placeholder}>{t("No orders in this view yet.")}</div>
-      )}
+        {!loading && !error && visibleOrders.length === 0 && (
+          <div className={style.placeholder}>{t("No orders in this view yet.")}</div>
+        )}
 
-      <div className={style.grid}>
-        <AnimatePresence>
-          {visibleOrders.map((order) => {
+        <div className={style.grid}>
+          <AnimatePresence>
+            {visibleOrders.map((order) => {
             const isExpanded = expandedOrderId === order.orderId;
             const trip = order.trip;
             const title =
-              selectedFilter === "active" && trip
+              selectedFilter === "accepted" && trip
                 ? `${trip.supermarket} • ${trip.townName ?? t("Town")}`
                 : `${t("Order")} #${order.orderId}`;
             const meta = trip ? `${t("Departs")} ${formatDate(trip.tripStartDate)}` : t("No trip linked.");
@@ -177,7 +249,22 @@ const MyTripsPage = () => {
                   <AccentButton onClick={() => setExpandedOrderId(isExpanded ? null : order.orderId)}>
                     {isExpanded ? t("Hide details") : t("View details")}
                   </AccentButton>
+                  {canRemoveOrder(order) && (
+                    <button
+                      type="button"
+                      className={style.remove_btn}
+                      disabled={removingOrderId === order.orderId}
+                      onClick={() => setRemoveTarget(order)}
+                    >
+                      {removingOrderId === order.orderId ? t("Removing...") : t("Remove order")}
+                    </button>
+                  )}
                 </div>
+                {isRemovalClosed(order) && (
+                  <div className={style.removal_hint}>
+                    {t("Removal closed on {{date}}", { date: formatDate(order.trip?.tripOffsetDate) })}
+                  </div>
+                )}
 
                 <AnimatePresence>
                   {isExpanded && (
@@ -220,7 +307,62 @@ const MyTripsPage = () => {
                 </AnimatePresence>
               </motion.div>
             );
-          })}
+            })}
+          </AnimatePresence>
+        </div>
+        <AnimatePresence>
+          {removeTarget && (
+            <motion.div
+              className={style.modal_backdrop}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setRemoveTarget(null)}
+            >
+              <motion.div
+                className={style.modal}
+                initial={{ opacity: 0, y: 12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.98 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className={style.modal_header}>
+                  <h3>{t("Remove order")}</h3>
+                <button
+                  type="button"
+                  className={style.modal_close}
+                  onClick={() => setRemoveTarget(null)}
+                  disabled={removingOrderId === removeTarget.orderId}
+                >
+                  X
+                </button>
+                </div>
+                <p className={style.modal_body}>{t("This will remove your order from the trip.")}</p>
+                {removeTarget.trip && (
+                  <p className={style.modal_deadline}>
+                    {t("Removal deadline: {{date}}", { date: formatDate(removeTarget.trip.tripOffsetDate) })}
+                  </p>
+                )}
+                <div className={style.modal_actions}>
+                  <button
+                    type="button"
+                    className={style.modal_cancel}
+                    onClick={() => setRemoveTarget(null)}
+                    disabled={removingOrderId === removeTarget.orderId}
+                  >
+                    {t("Cancel")}
+                  </button>
+                  <AccentButton
+                    onClick={() => handleRemoveOrder(removeTarget)}
+                    disabled={removingOrderId === removeTarget.orderId}
+                  >
+                    {removingOrderId === removeTarget.orderId ? t("Removing...") : t("Remove order")}
+                  </AccentButton>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
     </motion.div>
@@ -228,4 +370,5 @@ const MyTripsPage = () => {
 };
 
 export default MyTripsPage;
+
 

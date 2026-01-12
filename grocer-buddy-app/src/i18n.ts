@@ -175,6 +175,15 @@ export const resources = {
       "Town": "Town",
       "Accepted": "Accepted",
       "Declined": "Declined",
+      "Remove order": "Remove order",
+      "Removal closed on {{date}}": "Removal closed on {{date}}",
+      "Removing...": "Removing...",
+      "Remove this order?": "Remove this order?",
+      "This will remove your order from the trip.": "This will remove your order from the trip.",
+      "Removal deadline: {{date}}": "Removal deadline: {{date}}",
+      "This order can no longer be removed.": "This order can no longer be removed.",
+      "Failed to remove order": "Failed to remove order",
+      "Unable to remove order": "Unable to remove order",
       "more": "more",
       "Available trips": "Available trips",
       "Pick an open Buddy trip that matches your schedule.": "Pick an open Buddy trip that matches your schedule.",
@@ -548,6 +557,15 @@ export const resources = {
       "Town": "Ciudad",
       "Accepted": "Aceptado",
       "Declined": "Rechazado",
+      "Remove order": "Eliminar pedido",
+      "Removal closed on {{date}}": "Eliminacion cerrada el {{date}}",
+      "Removing...": "Eliminando...",
+      "Remove this order?": "Eliminar este pedido?",
+      "This will remove your order from the trip.": "Esto eliminara tu pedido del viaje.",
+      "Removal deadline: {{date}}": "Limite de eliminacion: {{date}}",
+      "This order can no longer be removed.": "Este pedido ya no se puede eliminar.",
+      "Failed to remove order": "No se pudo eliminar el pedido",
+      "Unable to remove order": "No se pudo eliminar el pedido",
       "more": "más",
       "Available trips": "Viajes disponibles",
       "Pick an open Buddy trip that matches your schedule.": "Elige un viaje de Buddy abierto que coincida con tu horario.",
@@ -767,6 +785,7 @@ if (!i18n.isInitialized) {
 }
 
 export default i18n;
+
 
 
 

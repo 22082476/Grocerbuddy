@@ -242,6 +242,66 @@ public class OrderController : ControllerBase
         return Ok(response);
     }
 
+    [HttpDelete("{orderId:int}")]
+    public async Task<IActionResult> DeleteOrder(int orderId, [FromQuery] int requesterId)
+    {
+        if (requesterId <= 0)
+        {
+            return BadRequest("RequesterId is required.");
+        }
+
+        var order = await _context.Orders
+            .Include(o => o.Products)
+            .Include(o => o.Trip)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId);
+
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        if (order.RequesterId != requesterId)
+        {
+            return Forbid();
+        }
+
+        if (order.Trip == null)
+        {
+            return BadRequest("Order is not linked to a trip.");
+        }
+
+        if (order.Status == OrderStatus.Declined)
+        {
+            return BadRequest("Declined orders cannot be removed.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (order.Trip.TripOffsetDate <= now)
+        {
+            return BadRequest("Order can no longer be removed.");
+        }
+
+        if (order.Status == OrderStatus.Pending)
+        {
+            var hasOtherPending = await _context.Orders.AnyAsync(o =>
+                o.TripId == order.TripId &&
+                o.Status == OrderStatus.Pending &&
+                o.OrderId != orderId);
+
+            if (!hasOtherPending && order.Trip.Status == TripStatus.Pending)
+            {
+                order.Trip.Status = TripStatus.Open;
+            }
+        }
+
+        _context.Products.RemoveRange(order.Products);
+        _context.Orders.Remove(order);
+
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateOrder(int id, [FromBody] OrderModel order)
     {
