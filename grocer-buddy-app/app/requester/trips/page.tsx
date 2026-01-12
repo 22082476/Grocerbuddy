@@ -39,6 +39,7 @@ const TripsPage = () => {
   const [townFilter, setTownFilter] = useState<string>("");
   const [successTripId, setSuccessTripId] = useState<number | null>(null);
   const [trips, setTrips] = useState<TripCard[]>([]);
+  const [towns, setTowns] = useState<Array<{id:number,name:string}>>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
@@ -73,15 +74,51 @@ const TripsPage = () => {
       setLoading(true);
       setError(null);
       try {
-        const response = await fetch(buildApiUrl("/api/Trip"));
-        if (!response.ok) {
-          throw new Error("Failed to load trips.");
+        // fetch towns and trips in parallel
+        const [townRes, tripRes] = await Promise.all([
+          fetch(buildApiUrl('/api/TownModel')),
+          fetch(buildApiUrl('/api/Trip')),
+        ]);
+
+        let normalizedTowns: Array<{id:number,name:string}> = [];
+        if (townRes.ok) {
+          const townData = await townRes.json();
+          normalizedTowns = (townData || []).map((t: any) => ({
+            id: Number(t.id ?? t.townModelId ?? t.townId ?? 0) || 0,
+            name: t.townName ?? t.name ?? t.displayName ?? "",
+          })).filter((t: any) => t.id && t.name);
         }
-        const data = await response.json();
+        setTowns(normalizedTowns);
+
+        if (!tripRes.ok) throw new Error('Failed to load trips.');
+        const data = await tripRes.json();
+
         const mapped: TripCard[] = (data as any[]).map((trip) => ({
           id: trip.id ?? trip.Id ?? 0,
           buddy: trip.buddyName ?? trip.buddy ?? "",
-          town: trip.location ?? trip.town ?? "",
+          town: (() => {
+            const candidateIds = [
+              (trip as any).townModelId,
+              (trip as any).townModelID,
+              (trip as any).townId,
+              (trip as any).townID,
+              (trip as any).town?.id,
+              (trip as any).townModel?.id,
+              (trip as any).townModel?.townId,
+            ];
+
+            for (const cid of candidateIds) {
+              if (cid === undefined || cid === null) continue;
+              const num = Number(cid);
+              if (Number.isNaN(num)) continue;
+              const found = normalizedTowns.find((tt) => tt.id === num);
+              if (found) return found.name;
+            }
+
+            return (
+              trip.townName ?? trip.location ?? trip.town ?? "Unknown Town"
+            );
+          })(),
           departure: trip.departureUtc ?? trip.departure ?? "",
           remaining: {
             small: trip.remainingSmall ?? trip.remaining?.small ?? 0,

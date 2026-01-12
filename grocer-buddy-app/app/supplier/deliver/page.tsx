@@ -1,4 +1,4 @@
-'use client';
+"use client";
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
@@ -9,6 +9,9 @@ import { useSession } from "@/contexts/SessionContext";
 import { AccentButton } from "@/components/accentButton";
 import homeButtonStyles from "@/components/homeButton/homeButton.module.css";
 import style from "./deliver.module.css";
+import { buildApiUrl } from '@/config/api';
+
+const TOWN_ENDPOINT = '/api/TownModel';
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
@@ -16,12 +19,13 @@ const DeliverPage: React.FC = () => {
   const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localTowns, setLocalTowns] = useState<Array<{id:number,name:string}>>([]);
 
   useEffect(() => {
     // Pre-fill town based on session data.
     if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.TownModelId) {
       const sessionTownId = session.profile.townModelId;
-      const sessionTown = allTowns.find((town) => town.id === sessionTownId);
+      const sessionTown = allTowns.find((town) => town.id === sessionTownId) || localTowns.find((t) => t.id === sessionTownId);
 
       const currentData = supplierFormData as SupplierFormData;
       if (sessionTown) {
@@ -29,6 +33,27 @@ const DeliverPage: React.FC = () => {
       }
     }
   }, [session]);
+
+  useEffect(() => {
+    // Fetch raw towns and normalize locally so select options use correct ids regardless of backend key names
+    const fetchLocalTowns = async () => {
+      try {
+        const res = await fetch(buildApiUrl(TOWN_ENDPOINT));
+        if (!res.ok) return;
+        const data = await res.json();
+        const normalized = (data || []).map((town: any) => ({
+          id: Number(town.id ?? town.townModelId ?? town.townId ?? 0) || 0,
+          name: town.townName ?? town.name ?? town.displayName ?? "",
+        })).filter((t: any) => t.id && t.name);
+        console.debug('Local normalized towns:', normalized);
+        setLocalTowns(normalized);
+      } catch (err) {
+        console.error('Failed to fetch local towns', err);
+      }
+    };
+
+    fetchLocalTowns();
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -52,12 +77,19 @@ const DeliverPage: React.FC = () => {
   };
 
   const handleTownChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const townId = Number(e.target.value);
-    if (Number.isNaN(townId)) return;
-    const newTown = allTowns.find((town) => town.id === townId);
+    const val = e.target.value;
+    const townId = Number(val);
     const currentData = supplierFormData as SupplierFormData;
-    if (newTown) {
+
+    if (!Number.isNaN(townId) && townId > 0) {
       updateSupplierFormData({ ...currentData, TownModelId: townId });
+      return;
+    }
+
+    // Fallback: try to match by name
+    const byName = localTowns.find((t) => t.name.toLowerCase() === val.toLowerCase());
+    if (byName) {
+      updateSupplierFormData({ ...currentData, TownModelId: byName.id });
     }
   };
 
@@ -128,15 +160,30 @@ const DeliverPage: React.FC = () => {
       return;
     }
     try {
-      const success = await submitSupplierForm(supplierForm);
-      if (success) {
-        setFormSubmitted(true);
-        setTimeout(() => {
-          router.push('/supplier');
-        }, 1200);
+      const result: any = await submitSupplierForm(supplierForm as any);
+
+      // submitSupplierForm historically returned boolean; newer versions returned { ok, message }.
+      if (typeof result === 'boolean') {
+        if (result) {
+          setFormSubmitted(true);
+          setTimeout(() => router.push('/supplier'), 1200);
+        } else {
+          setError('Something went wrong. Please try again.');
+        }
+      } else if (result && typeof result === 'object') {
+        if (result.ok) {
+          setFormSubmitted(true);
+          setTimeout(() => router.push('/supplier'), 1200);
+        } else {
+          const msg = result.message || 'Something went wrong. Please try again.';
+          setError(msg);
+        }
+      } else {
+        setError('Something went wrong. Please try again.');
       }
-    } catch {
-      setError("Something went wrong. Please try again.");
+    } catch (err) {
+      console.error('Submit trip exception', err);
+      setError('Something went wrong. Please try again.');
     }
   };
 
@@ -189,7 +236,8 @@ const DeliverPage: React.FC = () => {
                 name="selectedTown"
                 required
               >
-                {allTowns.map((town) => (
+                <option value="">Select town</option>
+                {localTowns.map((town) => (
                   <option key={town.id} value={town.id}>
                     {town.name}
                   </option>

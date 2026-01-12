@@ -18,10 +18,13 @@ export const fetchTowns = async (): Promise<Town[]> => {
         }
         const townsData = await response.json();
 
-        return townsData.map((town: any) => ({
-            id: town.id,
-            name: town.townName,
-        }));
+        // Broaden normalization to handle different backend shapes (id, townModelId, TownId, etc.)
+        const normalized = (townsData || []).map((town: any) => ({
+            id: Number(town.id ?? town.townModelId ?? town.townId ?? town.TownModelId ?? town.TownId ?? 0) || 0,
+            name: town.townName ?? town.name ?? town.displayName ?? town.TownName ?? town.Town ?? "",
+        })).filter((t: any) => t.id && t.name);
+
+        return normalized;
     } catch {
         console.log("Error fetching towns data");
         return [];
