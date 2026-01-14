@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { SupplierFormData } from "@/contexts/SupplierContext/SupplierTypes";
 import { ArrowLeft } from "lucide-react";
@@ -12,6 +13,7 @@ import style from "./deliver.module.css";
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
+  const { t } = useTranslation();
   const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
   const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -47,7 +49,7 @@ const DeliverPage: React.FC = () => {
     if (selectedDate >= today) {
       updateSupplierFormData({ ...currentData, [name]: selectedDate });
     } else {
-      alert("Please select a valid date that is today or in the future.");
+      alert(t("Please select a valid date that is today or in the future."));
     }
   };
 
@@ -88,15 +90,15 @@ const DeliverPage: React.FC = () => {
     const shoppingDate = supplierFormData.TripStartDate;
 
     if (offsetDate < today) {
-      alert("Offset date cannot be in the past.");
+      alert(t("Offset date cannot be in the past."));
       return false;
     }
     if (shoppingDate < today) {
-      alert("Shopping date cannot be in the past.");
+      alert(t("Shopping date cannot be in the past."));
       return false;
     }
     if (offsetDate > shoppingDate) {
-      alert("Offset date must be before or equal to the shopping date.");
+      alert(t("Offset date must be before or equal to the shopping date."));
       return false;
     }
 
@@ -112,7 +114,7 @@ const DeliverPage: React.FC = () => {
     if (session && session.id) {
       supplierForm.SupplierId = session.id;
     } else {
-      setError("User session not found. Please log in again.");
+      setError(t("User session not found. Please log in again."));
       return;
     }
 
@@ -121,7 +123,7 @@ const DeliverPage: React.FC = () => {
       (supplierForm?.Capacity.LargeCapacity || 0);
 
     if (capacitySum === 0) {
-      setError("Please specify at least one item in trip capacity.");
+      setError(t("Please specify at least one item in trip capacity."));
       return;
     }
     if (!checkDateValidity()) {
@@ -136,7 +138,7 @@ const DeliverPage: React.FC = () => {
         }, 1200);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("Something went wrong. Please try again."));
     }
   };
 
@@ -148,9 +150,9 @@ const DeliverPage: React.FC = () => {
       transition={{ duration: 0.22 }}
     >
 
-      <nav className={homeButtonStyles.accent_button_wrapper} aria-label="Back to dashboard">
-        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label="Back to dashboard">
-          Back to dashboard
+      <nav className={homeButtonStyles.accent_button_wrapper} aria-label={t("Back to dashboard")}>
+        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label={t("Back to dashboard")}>
+          {t("Back to dashboard")}
         </AccentButton>
       </nav>
 
@@ -161,16 +163,18 @@ const DeliverPage: React.FC = () => {
         transition={{ duration: 0.28, delay: 0.05 }}
       >
         <div className={style.form_card__header}>
-          <h1 className={style.form_card__title}>Offer a delivery</h1>
+          <h1 className={style.form_card__title}>{t("Offer a delivery")}</h1>
           <span className={style.form_card__subtitle}>
-            Thanks {session.firstName || "there"}! Share your trip details so neighbors can send requests.
+            {t("Thanks {{name}}! Share your trip details so neighbors can send requests.", {
+              name: session.firstName || t("there"),
+            })}
           </span>
         </div>
 
         {!formSubmitted && supplierFormData !== null && (
           <form className={style.form_grid} onSubmit={submitForm}>
             <div className={style.form_field}>
-              <label className={style.form_label}>Display name</label>
+              <label className={style.form_label}>{t("Display name")}</label>
               <input
                 className={style.form_input}
                 type="text"
@@ -181,7 +185,7 @@ const DeliverPage: React.FC = () => {
               />
             </div>
             <div className={style.form_field}>
-              <label className={style.form_label}>Town</label>
+              <label className={style.form_label}>{t("Town")}</label>
               <select
                 className={style.form_select}
                 value={supplierFormData?.TownModelId ?? ""}
@@ -198,7 +202,7 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Supermarket</label>
+              <label className={style.form_label}>{t("Supermarket")}</label>
               <input
                 className={style.form_input}
                 type="text"
@@ -211,9 +215,9 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field_capacity}>
-              <label className={style.form_label}>Trip capacity</label>
+              <label className={style.form_label}>{t("Trip Capacity")}</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Small items:</label>
+                <label className={style.form_label_small}>{t("Small items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
@@ -224,7 +228,7 @@ const DeliverPage: React.FC = () => {
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Medium items:</label>
+                <label className={style.form_label_small}>{t("Medium items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
@@ -235,7 +239,7 @@ const DeliverPage: React.FC = () => {
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Large items:</label>
+                <label className={style.form_label_small}>{t("Large items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
@@ -248,7 +252,7 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Trip date closing offset</label>
+              <label className={style.form_label}>{t("Trip date closing offset")}</label>
               <input
                 className={style.form_input}
                 type="datetime-local"
@@ -262,7 +266,7 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Trip date</label>
+              <label className={style.form_label}>{t("Trip date")}</label>
               <input
                 className={style.form_input}
                 type="datetime-local"
@@ -277,7 +281,7 @@ const DeliverPage: React.FC = () => {
 
             <div className={style.form_actions}>
               <button className={style.form_submit_button} type="submit">
-                Submit trip
+                {t("Submit trip")}
               </button>
               <div className={style.form_status}>
                 {error && <span className={style["form_status--error"]}>{error}</span>}
@@ -289,10 +293,10 @@ const DeliverPage: React.FC = () => {
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
             <span className={`${style.form_status} ${style["form_status--success"]}`}>
-              Trip registered! We'll notify nearby requests.
+              {t("Trip registered! We'll notify nearby requests.")}
             </span>
             <div style={{ marginTop: 12 }}>
-              <AccentButton href="/supplier">Back to supplier</AccentButton>
+              <AccentButton href="/supplier">{t("Back to supplier")}</AccentButton>
             </div>
           </div>
         )}

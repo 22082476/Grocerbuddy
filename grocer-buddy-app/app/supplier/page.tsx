@@ -7,12 +7,13 @@ import { AccentButton } from "@/components/accentButton";
 import { useSession } from "@/contexts/SessionContext";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import style from "./supplier.module.css";
-import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 const SupplierHome = () => {
   const session = useSession();
   const supplierContext = useSupplierContext();
-  const displayName = session.profile?.displayName?.trim() || session.firstName || "supplier";
+  const { t } = useTranslation();
+  const displayName = session.profile?.displayName?.trim() || session.firstName || t("Supplier");
 
   return (
     <motion.div
@@ -22,24 +23,24 @@ const SupplierHome = () => {
       transition={{ duration: 0.22 }}
     >
 
-      <h1>Welcome, {displayName}!</h1>
-      <p className={style.dashboard_intro}>Share your upcoming supermarket trip so neighbors can send requests.</p>
+      <h1>{t("Welcome, {{name}}!", { name: displayName })}</h1>
+      <p className={style.dashboard_intro}>{t("Share your upcoming supermarket trip so neighbors can send requests.")}</p>
 
       <div className={style.dashboard_actions}>
-        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>Order</span>
-            <span className={style.dashboard_card__subtitle}>Post your route and timing to start receiving orders.</span>
+            <span className={style.dashboard_card__title}>{t("Order")}</span>
+            <span className={style.dashboard_card__subtitle}>{t("Post your route and timing to start receiving orders.")}</span>
           </div>
-          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>Order</AccentButton>
+          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>{t("Order")}</AccentButton>
         </div>
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>My Trips</span>
-            <span className={style.dashboard_card__subtitle}>Check your active trips and corresponding orders.</span>
+            <span className={style.dashboard_card__title}>{t("My Trips")}</span>
+            <span className={style.dashboard_card__subtitle}>{t("Check your active trips and corresponding orders.")}</span>
           </div>
           <AccentButton href="/supplier/trips" icon={<Route size={16} />}>
-            My Trips
+            {t("My Trips")}
             {supplierContext?.anyTripsPending && (
               <span
                 style={{
@@ -65,23 +66,23 @@ const SupplierHome = () => {
 
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>Profile</span>
-            <span className={style.dashboard_card__subtitle}>Update your details and delivery preferences.</span>
+            <span className={style.dashboard_card__title}>{t("Profile")}</span>
+            <span className={style.dashboard_card__subtitle}>{t("Update your details and delivery preferences.")}</span>
           </div>
-          <AccentButton href="/profile" icon={<User size={16} />}>Profile</AccentButton>
+          <AccentButton href="/profile" icon={<User size={16} />}>{t("Profile")}</AccentButton>
         </div>
 
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>Settings</span>
-            <span className={style.dashboard_card__subtitle}>Manage notifications, language, and privacy.</span>
+            <span className={style.dashboard_card__title}>{t("Settings")}</span>
+            <span className={style.dashboard_card__subtitle}>{t("Manage notifications, language, and privacy.")}</span>
           </div>
-          <AccentButton href="/supplier/settings" icon={<Settings size={16} />}>Settings</AccentButton>
+          <AccentButton href="/supplier/settings" icon={<Settings size={16} />}>{t("Settings")}</AccentButton>
         </div>
 
         <form className={style.dashboard_logout} action="/api/auth/logout" method="post">
           <AccentButton type="submit" fullWidth>
-            Logout
+            {t("Logout")}
           </AccentButton>
         </form>
       </div>

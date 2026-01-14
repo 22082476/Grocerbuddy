@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { CapacityBar, StatusBadge } from "./page"; // Assuming these are exported or in same file
 import { OrderCard } from "./OrderCard";
 import { TripCard } from "./page"; // Your Trip type
+import { useTranslation } from "react-i18next";
 import style from "./trips.module.css";
 
 type TripModalProps = {
@@ -12,6 +13,7 @@ type TripModalProps = {
 };
 
 export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
+  const { t } = useTranslation();
   return (
     <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={onClose}>
       <motion.div
@@ -24,31 +26,31 @@ export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
       >
         <div className={style.modal_header}>
           <div>
-            <h2>Manage Trip</h2>
+            <h2>{t("Manage Trip")}</h2>
             <p className={style.modal_subtitle}>
               {trip.town} - {trip.supermarket}
             </p>
           </div>
-          <button className={style.modal_close} onClick={onClose}>X</button>
+          <button className={style.modal_close} onClick={onClose} aria-label={t("Close")}>X</button>
         </div>
 
         <div className={style.modal_content}>
           <div className={style.modal_trip_header}>
             <h3 className={style.modal_trip_title}>
-               Details <StatusBadge status={trip.status} />
+               {t("Details")} <StatusBadge status={trip.status} />
             </h3>
             <span>{trip.departureOffset}</span>
           </div>
 
           <div className={style.modal_section}>
             <div className={style.modal_trip_details}>
-              <h4 className={style.section_title}>Trip Capacity</h4>
-              <CapacityBar label="Small" total={trip.capacity.small} remaining={trip.remaining.small} />
-              <CapacityBar label="Medium" total={trip.capacity.medium} remaining={trip.remaining.medium} />
-              <CapacityBar label="Large" total={trip.capacity.large} remaining={trip.remaining.large} />
+              <h4 className={style.section_title}>{t("Trip Capacity")}</h4>
+              <CapacityBar label={t("Small")} total={trip.capacity.small} remaining={trip.remaining.small} />
+              <CapacityBar label={t("Medium")} total={trip.capacity.medium} remaining={trip.remaining.medium} />
+              <CapacityBar label={t("Large")} total={trip.capacity.large} remaining={trip.remaining.large} />
             </div>
 
-            <h4>Pending Orders ({trip.pendingOrders?.length || 0})</h4>
+            <h4>{t("Pending Orders")} ({trip.pendingOrders?.length || 0})</h4>
             {trip.pendingOrders?.length > 0 ? (
               trip.pendingOrders.map((order) => (
                 <OrderCard 
@@ -59,14 +61,14 @@ export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
                     onDecline={(id) => onHandleOrder(trip.id, id, 'decline')}
                 />
               ))
-            ) : <p className={style.empty_text}>No pending orders.</p>}
+            ) : <p className={style.empty_text}>{t("No pending orders.")}</p>}
 
-            <h4>Confirmed Orders ({trip.orders.length})</h4>
+            <h4>{t("Confirmed Orders")} ({trip.orders.length})</h4>
             {trip.orders.length > 0 ? (
               trip.orders.map((order) => (
                 <OrderCard key={order.orderId} order={order} />
               ))
-            ) : <p className={style.empty_text}>No confirmed orders yet.</p>}
+            ) : <p className={style.empty_text}>{t("No confirmed orders yet.")}</p>}
           </div>
         </div>
       </motion.div>
