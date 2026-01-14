@@ -64,10 +64,6 @@ const Hero: React.FC = () => {
                                 <CheckCircle className="h-5 w-5 text-green-600" />
                                 <span>{t("Verified Volunteers")}</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                                <CheckCircle className="h-5 w-5 text-green-600" />
-                                <span>{t("Secure Payments")}</span>
-                            </div>
                         </div>
                     </motion.div>
 

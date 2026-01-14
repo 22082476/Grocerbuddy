@@ -29,7 +29,7 @@ const Footer: React.FC = () => {
                             <a href="https://x.com/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#E7A400] transition-colors cursor-pointer">
                                 <span className="text-xs font-bold !text-white">X</span>
                             </a>
-                            <a href="https://x.com/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#E7A400] transition-colors cursor-pointer">
+                            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center hover:bg-[#E7A400] transition-colors cursor-pointer">
                                 <span className="text-xs font-bold !text-white">LI</span>
                             </a>
                         </div>

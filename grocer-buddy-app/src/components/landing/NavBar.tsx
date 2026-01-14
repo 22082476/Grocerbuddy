@@ -12,6 +12,8 @@ const NavBar: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const { t } = useTranslation();
   const router = useRouter();
+  const navLinkClassName = "text-gray-700 hover:!text-[#E7A400] transition-colors font-medium";
+  const mobileNavLinkClassName = "block px-3 py-2 text-base font-medium text-gray-700 hover:!text-[#E7A400] transition-colors rounded-md";
 
   useEffect(() => {
     setMounted(true);
@@ -36,18 +38,18 @@ const NavBar: React.FC = () => {
 
             {/* Desktop Menu */}
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#about" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+              <a href="#about" className={navLinkClassName}>
                 About
               </a>
-              <a href="#features" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+              <a href="#features" className={navLinkClassName}>
                 Features
               </a>
-              <a href="#impact" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+              <a href="#impact" className={navLinkClassName}>
                 Impact
               </a>
               <button
                 onClick={() => router.push('/login')}
-                className="text-gray-700 hover:text-[#E7A400] transition-colors font-medium"
+                className={navLinkClassName}
               >
                 Login
               </button>
@@ -77,13 +79,13 @@ const NavBar: React.FC = () => {
         {isOpen && (
           <div className="md:hidden absolute w-full bg-white border-b border-gray-100 shadow-xl">
             <div className="px-4 pt-2 pb-6 space-y-2">
-              <a href="#about" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+              <a href="#about" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
                 About
               </a>
-              <a href="#features" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+              <a href="#features" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
                 Features
               </a>
-              <a href="#impact" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+              <a href="#impact" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
                 Impact
               </a>
               <div className="pt-4 flex flex-col space-y-3">
@@ -120,18 +122,18 @@ const NavBar: React.FC = () => {
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-8">
-            <a href="#about" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+            <a href="#about" className={navLinkClassName}>
               {t('About')}
             </a>
-            <a href="#features" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+            <a href="#features" className={navLinkClassName}>
               {t('Features')}
             </a>
-            <a href="#impact" className="text-gray-700 hover:text-[#E7A400] transition-colors">
+            <a href="#impact" className={navLinkClassName}>
               {t('Impact')}
             </a>
             <button
               onClick={() => router.push('/login')}
-              className="text-gray-700 hover:text-[#E7A400] transition-colors font-medium"
+              className={navLinkClassName}
             >
               {t('Login')}
             </button>
@@ -161,13 +163,13 @@ const NavBar: React.FC = () => {
       {isOpen && (
         <div className="md:hidden absolute w-full bg-white border-b border-gray-100 shadow-xl">
           <div className="px-4 pt-2 pb-6 space-y-2">
-            <a href="#about" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+            <a href="#about" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
               {t('About')}
             </a>
-            <a href="#features" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+            <a href="#features" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
               {t('Features')}
             </a>
-            <a href="#impact" onClick={() => setIsOpen(false)} className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-amber-500 hover:bg-gray-50 rounded-md">
+            <a href="#impact" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
               {t('Impact')}
             </a>
             <div className="pt-4 flex flex-col space-y-3">
