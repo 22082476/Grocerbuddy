@@ -214,7 +214,7 @@ const DeliverPage: React.FC = () => {
               />
             </div>
 
-            <div className={style.form_field_capacity}>
+            <div className={`${style.form_field_capacity} ${style.form_field__full}`}>
               <label className={style.form_label}>{t("Trip Capacity")}</label>
               <div className={style.form_field_capacity_div}>
                 <label className={style.form_label_small}>{t("Small items")}:</label>
