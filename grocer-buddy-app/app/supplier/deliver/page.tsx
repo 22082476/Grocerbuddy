@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import DatePicker from "react-datepicker";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { SupplierFormData } from "@/contexts/SupplierContext/SupplierTypes";
 import { ArrowLeft } from "lucide-react";
@@ -18,6 +19,7 @@ const DeliverPage: React.FC = () => {
   const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offsetTouched, setOffsetTouched] = useState(false);
 
   useEffect(() => {
     // Pre-fill town based on session data.
@@ -38,19 +40,29 @@ const DeliverPage: React.FC = () => {
     updateSupplierFormData({ ...currentData, [name]: value });
   };
 
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+  const handleDateSelect = (field: "TripOffsetDate" | "TripStartDate") => (date: Date | null) => {
+    if (!date) return;
     const currentData = supplierFormData as SupplierFormData;
 
-    const selectedDate = new Date(value);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (selectedDate >= today) {
-      updateSupplierFormData({ ...currentData, [name]: selectedDate });
-    } else {
-      alert(t("Please select a valid date that is today or in the future."));
+    if (field === "TripOffsetDate") {
+      setOffsetTouched(true);
+      updateSupplierFormData({ ...currentData, TripOffsetDate: date });
+      return;
     }
+
+    if (!offsetTouched) {
+      const derivedOffset = new Date(date.getTime() - 60 * 60 * 1000);
+      const now = new Date();
+      const safeOffset = derivedOffset < now ? now : derivedOffset;
+      updateSupplierFormData({
+        ...currentData,
+        TripStartDate: date,
+        TripOffsetDate: safeOffset,
+      });
+      return;
+    }
+
+    updateSupplierFormData({ ...currentData, TripStartDate: date });
   };
 
   const handleTownChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -252,31 +264,45 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Trip date closing offset")}</label>
-              <input
-                className={style.form_input}
-                type="datetime-local"
-                value={
-                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16) : ""
-                }
-                onChange={handleDateChange}
-                name="TripOffsetDate"
-                required
-              />
+              <label className={style.form_label}>{t("Order cutoff time")}</label>
+              <p className={style.form_hint}>
+                {t("Set the latest time neighbors can add items to your trip.")}
+              </p>
+              <div className={style.datepicker_field}>
+                <DatePicker
+                  selected={supplierFormData?.TripOffsetDate ?? null}
+                  onChange={handleDateSelect("TripOffsetDate")}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="Pp"
+                  minDate={new Date()}
+                  className={style.form_input}
+                  wrapperClassName={style.datepicker_wrapper}
+                  calendarClassName={style.datepicker_calendar}
+                  popperClassName={style.datepicker_popper}
+                  required
+                />
+              </div>
             </div>
 
             <div className={style.form_field}>
               <label className={style.form_label}>{t("Trip date")}</label>
-              <input
-                className={style.form_input}
-                type="datetime-local"
-                value={
-                  supplierFormData?.TripStartDate ? supplierFormData.TripStartDate.toISOString().slice(0, 16) : ""
-                }
-                onChange={handleDateChange}
-                name="TripStartDate"
-                required
-              />
+              <p className={style.form_hint}>{t("Choose when you plan to go shopping.")}</p>
+              <div className={style.datepicker_field}>
+                <DatePicker
+                  selected={supplierFormData?.TripStartDate ?? null}
+                  onChange={handleDateSelect("TripStartDate")}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="Pp"
+                  minDate={supplierFormData?.TripOffsetDate ?? new Date()}
+                  className={style.form_input}
+                  wrapperClassName={style.datepicker_wrapper}
+                  calendarClassName={style.datepicker_calendar}
+                  popperClassName={style.datepicker_popper}
+                  required
+                />
+              </div>
             </div>
 
             <div className={style.form_actions}>
