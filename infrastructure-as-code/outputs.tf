@@ -1,4 +1,4 @@
-data "kubernetes_service" "rancher" {
+data "kubernetes_service_v1" "rancher" {
   metadata {
     name      = module.kubernetes.rancher_name
     namespace = module.kubernetes.rancher_namespace
@@ -10,7 +10,7 @@ data "kubernetes_service" "rancher" {
 
 output "rancher_external_ip" {
   value = try(
-    data.kubernetes_service.rancher.status[0].load_balancer[0].ingress[0].ip,
+    data.kubernetes_service_v1.rancher.status[0].load_balancer[0].ingress[0].ip,
     "pending"
   )
 }

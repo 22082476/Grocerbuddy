@@ -1,0 +1,702 @@
+{
+  "version": 4,
+  "terraform_version": "1.10.5",
+  "serial": 159,
+  "lineage": "042e9e1f-9a84-0ee6-a700-c88ab94e5fde",
+  "outputs": {
+    "rancher_external_ip": {
+      "value": null,
+      "type": "dynamic"
+    },
+    "rancher_url": {
+      "value": "https://hosting.grocerbuddy.eu",
+      "type": "string",
+      "sensitive": true
+    }
+  },
+  "resources": [
+    {
+      "module": "module.cluster",
+      "mode": "data",
+      "type": "azurerm_resource_group",
+      "name": "rg",
+      "provider": "module.cluster.provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/rg-se-vt-s7-group7",
+            "location": "westeurope",
+            "managed_by": "",
+            "name": "rg-se-vt-s7-group7",
+            "tags": {
+              "Afdeling": "se",
+              "AzDoProject": "se-vt-s7-group7",
+              "Budget": "100",
+              "Groep": "7",
+              "Semester": "7",
+              "Vorm": "VT"
+            },
+            "timeouts": null
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.cluster",
+      "mode": "managed",
+      "type": "azurerm_kubernetes_cluster",
+      "name": "aks",
+      "provider": "module.cluster.provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "index_key": 0,
+          "schema_version": 2,
+          "attributes": {
+            "aci_connector_linux": [],
+            "ai_toolchain_operator_enabled": false,
+            "api_server_access_profile": [],
+            "auto_scaler_profile": [],
+            "automatic_upgrade_channel": "",
+            "azure_active_directory_role_based_access_control": [],
+            "azure_policy_enabled": null,
+            "bootstrap_profile": [
+              {
+                "artifact_source": "Direct",
+                "container_registry_id": ""
+              }
+            ],
+            "confidential_computing": [],
+            "cost_analysis_enabled": false,
+            "current_kubernetes_version": "1.32.9",
+            "custom_ca_trust_certificates_base64": [],
+            "default_node_pool": [
+              {
+                "auto_scaling_enabled": false,
+                "capacity_reservation_group_id": "",
+                "fips_enabled": false,
+                "gpu_driver": "",
+                "gpu_instance": "",
+                "host_encryption_enabled": false,
+                "host_group_id": "",
+                "kubelet_config": [],
+                "kubelet_disk_type": "OS",
+                "linux_os_config": [],
+                "max_count": 0,
+                "max_pods": 250,
+                "min_count": 0,
+                "name": "agentpool",
+                "node_count": 2,
+                "node_labels": {},
+                "node_network_profile": [],
+                "node_public_ip_enabled": false,
+                "node_public_ip_prefix_id": "",
+                "only_critical_addons_enabled": false,
+                "orchestrator_version": "1.32",
+                "os_disk_size_gb": 128,
+                "os_disk_type": "Managed",
+                "os_sku": "Ubuntu",
+                "pod_subnet_id": "",
+                "proximity_placement_group_id": "",
+                "scale_down_mode": "Delete",
+                "snapshot_id": "",
+                "tags": {},
+                "temporary_name_for_rotation": "",
+                "type": "VirtualMachineScaleSets",
+                "ultra_ssd_enabled": false,
+                "upgrade_settings": [
+                  {
+                    "drain_timeout_in_minutes": 0,
+                    "max_surge": "10%",
+                    "node_soak_duration_in_minutes": 0,
+                    "undrainable_node_behavior": ""
+                  }
+                ],
+                "vm_size": "Standard_B2s",
+                "vnet_subnet_id": "",
+                "workload_runtime": "",
+                "zones": []
+              }
+            ],
+            "disk_encryption_set_id": "",
+            "dns_prefix": "rancher-aks",
+            "dns_prefix_private_cluster": "",
+            "edge_zone": "",
+            "fqdn": "rancher-aks-w7zme18w.hcp.westeurope.azmk8s.io",
+            "http_application_routing_enabled": null,
+            "http_application_routing_zone_name": null,
+            "http_proxy_config": [],
+            "id": "/subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/rg-se-vt-s7-group7/providers/Microsoft.ContainerService/managedClusters/rancher-aks",
+            "identity": [
+              {
+                "identity_ids": [],
+                "principal_id": "2d5abbeb-3d84-41b8-aa85-374f0e7864b5",
+                "tenant_id": "a2586b9b-f867-4b3c-9363-5b435c5dbc45",
+                "type": "SystemAssigned"
+              }
+            ],
+            "image_cleaner_enabled": null,
+            "image_cleaner_interval_hours": null,
+            "ingress_application_gateway": [],
+            "key_management_service": [],
+            "key_vault_secrets_provider": [],
+            "kube_admin_config": [],
+            "kube_admin_config_raw": "",
+            "kube_config": [
+              {
+                "client_certificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUZIakNDQXdhZ0F3SUJBZ0lSQU5rSE1Kb2lLWXBiM3U5V0NDdzF2ZVl3RFFZSktvWklodmNOQVFFTEJRQXcKRFRFTE1Ba0dBMVVFQXhNQ1kyRXdIaGNOTWpVeE1USTBNVEEwT1RVM1doY05NamN4TVRJME1UQTFPVFUzV2pBdwpNUmN3RlFZRFZRUUtFdzV6ZVhOMFpXMDZiV0Z6ZEdWeWN6RVZNQk1HQTFVRUF4TU1iV0Z6ZEdWeVkyeHBaVzUwCk1JSUNJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBZzhBTUlJQ0NnS0NBZ0VBbytqOFBBZG1uc2cvNzJ3aWtRb2MKTkJZR2JJZVRiTzNwdUhHeWFaVHk5TkxNZ3IzN2JpaGI4QmthbTcxalJreXpFUXFxR3lFVjIyWW9KWkVsb1R6egpDVWovU1NMbUp1bGRBZnFZN00rMVlnTTRZMkV4QnRHbENVZHVSUXB3Uk55anpESUwwdFYySStNQ3hDd21RQWhUCm5KWFdaSzNXVnNmeTYrRjRiUVlhYVo5QnZsZ25UZDZLa3pFckE0eStnNStGbUUrN3JhWk5tNmVOdkJyaGQ0M1MKcmk2OUtmeDAzWHk1cExycTZuUit4L1llcmVwMnZLSm80NWRwOWdjaTlGUDducmRWSVcrVkc3YTJYaDFiN2lhTApxNnVUOTFYTE5QUVZOcXhsVXZyek1GaThsT0tSekhPMUd3YnpWNzdCbS9EVVJROUtRcTQyQ1NsMGhRUWpwemlBCjRLU0pCOS9JbXBwdGpZc1JkclQxdnB1RVd3S0NtOE4xdit0Y3lVU3NseTl5TmlWSHRlUDA0RWdYTW1sTmt6ZUMKOGdKQWtjZEwzVDhxaXhLTEhGTE44VFlmNmFKaUtBQWgxVXRsdEluOGgrbEN1eFBsQ0FSbXZlZVpVMEhmbEd2Rgo4WkZiZlJFdDVEVmpzQm02b05YMnFKK1JPalIxa3ZqSDNiaTROUVE5NEp1cnZtWW9LdHY1QkJsODNmaG9MMC9DClRNYkJXcnRzUVMwWjRVL3FHV3NkZkpLMjdDeFd6LzAvUGRuRVVPWXg2NG9SM3FZS0ZCQWNuWkRwUmRYaFF3SDMKaDBYQURXbzZmQzhWQkhiMGJqWWZ4ZWZLZlBHZzVkMjlkd3N6L0krOE94Z05LQkd3b25WbnVEOUJ3Rmppelg5awpJc2ZXTVhlczZzMTMxOGRDNFVTWXFiVUNBd0VBQWFOV01GUXdEZ1lEVlIwUEFRSC9CQVFEQWdXZ01CTUdBMVVkCkpRUU1NQW9HQ0NzR0FRVUZCd01DTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVejRkc2Y5RlgKR0ZBRFk3RHc2RHBvK014QmpGRXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnSUJBREhVdnIxT0dFdW9jQ1dLSXZMRgp3QzJ2cjJ6Q1VUSTB2VDNxakNTbWNMcm5pYUk1UEkvbVlXOGVuNzlVQlBpL0E2Z2JwY2FyOFRTN0NLSHB3VUo4Cnc5NDVtVGUwcnRHOHBkaFBneHROYXJEajdHcDM4RTVTeUJvTENvWjB6ckRMdEoxd2hXRk9LMEdoUmYvcVpYWW4KR3RQQXhqKy9TSzR4cFhoNzNTVmliY1EzaDgzWXJIQng5UGtJWTFNaE0wbkw3TCtSM0VpdlVkSVpObjdwNi83YQoyQjhDZ003U3B0alBBRTllUVhuY3gwUURWQ3FNNkpid09MbTF4bEZJOTRuc0JzTFZUQ0lXYVJqTml5MXlhUVlIClcweDV3TEpIS3FXYVJac0c3T2pUNTNDbDZnZHN5U2YzOEVtYTgzRlR3VE45THJuaytBanRyL3hDeXpnSWpUdUUKa3cvN3puczFDNG92RmpvdUVUSUpkSmJteG5IM2REelg3Q0ZrZEtTTVo5WVk4RjJ0OXEybzNPTklka29WQjlmTgpmRmt2NVBsUVVOQndXWGVIa2hTSkVrbVZGMXFvK2wrVldxYmR4UGwvR0p4SzE4eTVwcGZZL0RNTXA0cTliaG5uCmRnOUdKakhiZ1pNQmlLREN5SmV5b2cvQnY1ZVRQQnhxbkVCUmRNbzVtOE93aUlzdXFPaHN5MXNKRkEvaDVVUTQKcTMvL28zMXhMODhFU1RrN3l2SHpudUhwWHNRY3hYa3VsSWpJZGxST2NscXNSeW1xSjRSWDZKTFhxaTB0d1paNAp6SmZkY1YrQ0l0ci9kd3E2K2c2VGxxT0NkYTh5N0YvdlRTVVVETkhzRjVKTVArMU4vVXZuWWgzckpFSXEySVMzCitrUjJzeVhwLzBhUVpUcDVuenMzK2VqbgotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==",
+                "client_key": "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlKS0FJQkFBS0NBZ0VBbytqOFBBZG1uc2cvNzJ3aWtRb2NOQllHYkllVGJPM3B1SEd5YVpUeTlOTE1ncjM3CmJpaGI4QmthbTcxalJreXpFUXFxR3lFVjIyWW9KWkVsb1R6ekNVai9TU0xtSnVsZEFmcVk3TSsxWWdNNFkyRXgKQnRHbENVZHVSUXB3Uk55anpESUwwdFYySStNQ3hDd21RQWhUbkpYV1pLM1dWc2Z5NitGNGJRWWFhWjlCdmxnbgpUZDZLa3pFckE0eStnNStGbUUrN3JhWk5tNmVOdkJyaGQ0M1NyaTY5S2Z4MDNYeTVwTHJxNm5SK3gvWWVyZXAyCnZLSm80NWRwOWdjaTlGUDducmRWSVcrVkc3YTJYaDFiN2lhTHE2dVQ5MVhMTlBRVk5xeGxVdnJ6TUZpOGxPS1IKekhPMUd3YnpWNzdCbS9EVVJROUtRcTQyQ1NsMGhRUWpwemlBNEtTSkI5L0ltcHB0allzUmRyVDF2cHVFV3dLQwptOE4xdit0Y3lVU3NseTl5TmlWSHRlUDA0RWdYTW1sTmt6ZUM4Z0pBa2NkTDNUOHFpeEtMSEZMTjhUWWY2YUppCktBQWgxVXRsdEluOGgrbEN1eFBsQ0FSbXZlZVpVMEhmbEd2RjhaRmJmUkV0NURWanNCbTZvTlgycUorUk9qUjEKa3ZqSDNiaTROUVE5NEp1cnZtWW9LdHY1QkJsODNmaG9MMC9DVE1iQldydHNRUzBaNFUvcUdXc2RmSksyN0N4Vwp6LzAvUGRuRVVPWXg2NG9SM3FZS0ZCQWNuWkRwUmRYaFF3SDNoMFhBRFdvNmZDOFZCSGIwYmpZZnhlZktmUEdnCjVkMjlkd3N6L0krOE94Z05LQkd3b25WbnVEOUJ3Rmppelg5a0lzZldNWGVzNnMxMzE4ZEM0VVNZcWJVQ0F3RUEKQVFLQ0FnQUlZWlFFNFcrcUlWSlc3MUxTS0pxYUZZdmxDMGFxekh5RnRFeWJrUG56c2xRSGxiMTY4UlhkdXZtTgpGVWFlVkRMWTBDWGV2QmJ4R3h5NlA3Si85NHowS3l4MTVIMWJ2U3JjRWN0Z0w5dkF1VlR1REtJZTRqazc0UHJwCllxMVhIQkxGRU1SaGdXTG9nVnNGY0dqUlNvdTBuSnNlbHA2ak1vSUFTbzBTUXJ4aGdtV2JIUjMvWVpNamo4djUKQXhQdnlOMmlLanVPRjNidG1yTHpqTXFvSEJOTEx2UE52STFnNWtLR0xaSkZydk5zOSsreTFBNXRELzg5MmZnWgpWREtXOGQ5bnlzeVAwelBrTzZMQXdRNjZhSjZvMjhoZ1hvaEU1WHZiTkpQOEd2MjBqeE92Zk9sWWMySFlrZ2IvCk5DOXBXNkVOcjBpTVljK1NCdHhnMFNqSWpCU3MzYVdBcHpMcUFITU51UUh4bE44NmlrOEtVaW9MbXZyeEtTd1IKK1Z2SXNuVHg1dnRicmp6MHNyZGlTVEoxMytSeXRRMmdPbUJJeU4rN3NIenBsTXhvdGMxN2FhSi92VjhOTHp5dApOQTU5SG1NYmZaT3g5eU9KbzZlQUFSVEMxaVcyRmpkQStCMGgreks3dmhTekJNdzV4c1F3MVFxTi9RV0hncGRqCm51NDMyYmJKb1ZQbGx4Tkt3MnBsZUgwSXpyeTZ6RFhSVnpNSUh3SkRobjBlNUxiOTkyZENoTjg0MzdEWnBaM2oKOXBMZ3VGVlF0dVZFdzJmemMyUDVIbE04NkdlYmYyUGpmdk1lTEhFT0k3bDI1R1VjRE1Ec3hGTS91N21vM0NwYgpqdzdJS1Eyalg3UTBSV3lmdWM4cS9td2VkMHpRdllyc3RxZGliK3QvZUVtRm5FU2dhUUtDQVFFQTBsYlNQRlhLCnpIVDhVd2szMlJtMEZWdUVMQkJFUHdZM2FnRUU3bXlRSXRmNFhLTmw1bTlIeHoxZTZmazJCcGw0YXhvL3FETzQKeVBwQ3I2Rk5aUHliMDdacEtCaVdLNm93UEZveUZsb1NTVWxEODZlbjkrTUFNUlNOMHROcWFrWFJLd1c2em5aQwpOWXZkS1ZxUkdkN3RDN2ozR2lOdjVIV296eDdQTEU2TjNBSWM4SUd3TG5ITnpiZW9Cejg4L2h5TWNQOWtlWmRzClo5S3ZQME13N2RXdEpCTjNkSmJodjQ2dWd1eUpaQ0liRWMrUFg2bGRjYTFmOGc2Y25JUzhwWFZ1ZURKaHlYSnoKSWdabVpYeXppeXI1eTRLbXRtRUZXWVRtSHEwSWdvbVYwUkNObmZVUjJOMUNDWGN1bDlSTEszZHlEVHlWQitXZwpJMlhiQm8rcVkzTStqUUtDQVFFQXgzMzJXMVdqd1ZZZDM0bDlXeTd0bGxlbFJsSnRWcDhnempmRXFTRTN2T1Q2Ck5wUEdEaGE0NHlNZ0VhclpNRUF4VjJtTkFGbjVoNEpvTC9CRHZsaXdXK0tKYlFWVUNhcHNRZW9Tc0pHb250ZlgKc3NYd0F3ZGxjRTE1MUlQLzNvakNuUkgyL3FtTE1qb2lReFRxTG13RHBITTMzSld0MlNKV2FoZ0tveTIxYW1xVwpITnc0dys3Z2xHVTJWVEpMZXh0bWloUUVZRGhjRjNySXFVekhrRkZKelpDemNoUnRudDBrTWFTVldpOFdiNmwrCmdHczN6OW5XMmhpMThqc3hlS09LQXZFY2VzSzkrSlhZcU5oNmh3QVlVUmlBMld1aUZHbzZXSGtsc0NtL2pOQVMKV0J4T1dZT0xCcWlPdmcvMmRVTHR4eVhTNyt1c1g1ckZlc1RodXRZQnlRS0NBUUVBeGVjR2U5cEVxMFpPdWxucwpBQXBkRTlNOWNyQURaa0VWRmxuTEtBRmhSRWRyMk0yc2JMbTdFVTArNW1taVdXZEFrNVRvMi90K0d5ck1YNjhtCndLT2tnZmdZeks4RmJDUCtxbW82d2lrUkYzOGx2alM2cDFNZnRRNGZ1b05NbHAwR0JyS25adWFCdVJ2VmhMay8KMk5XVXR2amJGZTdOc21pNTRkYWRHcFQyaUZBOHBsVi9UTk9xemFuRklMeHhTSzNYdmVHdHlYR2RmN29OUlRxVQo2TkdvekU2OGtDZitVMXVOK29WUFo3Vm5Qc1RKb3pvWlA0SGV5a0xSTzdyd084VlhvU1BXT2RIRFhmb2prYzFZCnFOSlFvUmhXZnphZDcvSkpDZ2ZILy9vdnlic0hZOTFYWTNJYVZnbWEveU94Ymo0K1F4SURMcUR3b1IyT2pJZlQKeXlwOWFRS0NBUUF3UldpQlBUMjhvSXZsOVN6aURYN3I3QlZQNk00UU1iME1hUzRyQnFDb0VuZ0JFTXpSeCtuQQovRlRjTVkwUVFkZ3VvSm0veGdXOUptN3plcDNKeDBnVlU4R1JJY0x0KzlEcU9pdC9raDlOSUVsUE50b1d3WWxvCkhUY25sekVvdGNyeG10RTdXZWNXcGo1NElPMXhnaTEzYzNIRzdHaitxM0poaGFPOVRHZ2pjZHNVN0t6SHJGdW4KVEw1UzZ6S2NmVXJZaW5Oc25QYWJyOWd5THlQeTVkaUg1MFdraXhEamFmdENEK01ieVYwU2M5N3FVQWRYUWd6ZApCVEd4aFdVNUhjbGRZTjVWVGg0TnNxU1VacDF2WVRTQkd2N0NuV3JBcWR1b1lOZ2Z3bHBaUmxmSi9qOXZKWWRVCmV5RGZHSm00VWhPYkpxbmQ2QmJ6bzAyNW9UNUZxVmNSQW9JQkFCblg3UlF4c1RHNEd3TU1GeFo4RmtYN2V2REQKUGV3Z2JaVld0V3pEODZGdkk1cjhYWUhwQkc2bHNTZk4yQk1lemNNSjhEbHpHeVlVZ1FCWVd0SlVWdTA1VkV3VgpRWk92UDBHdmVncXNaNjhJMDBwR3paNkc0VHJWcWRRZjVKUWg0ajg0ZW1yV2JYMEhNOVY3TW5hczh4RVhIWEt6ClhMN244cW10Y0dqMnphN1pQaHRIOFV0Vnh5RUd6MUNxZVNwdmhYWC8xb3BDdGdZTFJNVVNMTzBINFF6VkJ3M0gKSWZZNkk4ZHBxcFRZbGRlam5FdDlMbVNiTzIzTytuZERxZGRGd3JVWG1JYWlRVXQ2Wm95eU9NeTNkUlZlK2QrZgpuc3Erdlh0Y2pDajVxYVV2WnlsYlgvdkcxUHNEZ082SERpY3phbzc1SU5INTQwdW94em0zUWZ0NnNEOD0KLS0tLS1FTkQgUlNBIFBSSVZBVEUgS0VZLS0tLS0K",
+                "cluster_ca_certificate": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUU2RENDQXRDZ0F3SUJBZ0lRRGNncGp5cmFLSkMxcysrSWJCWlYzakFOQmdrcWhraUc5dzBCQVFzRkFEQU4KTVFzd0NRWURWUVFERXdKallUQWdGdzB5TlRFeE1qUXhNRFE1TlRkYUdBOHlNRFUxTVRFeU5ERXdOVGsxTjFvdwpEVEVMTUFrR0ExVUVBeE1DWTJFd2dnSWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUNEd0F3Z2dJS0FvSUNBUUR5CllyMS9sYVRDODhTUm5zTHF3MnUvekhITDdnS1c1VHI2bGdHMHdvcWZXYUlURkI2Wm9BVlJRTldBcVVxREpXYjAKcVpNS0JITjVRWThtOWJqa2NGOGh2bldNeWUvVCt6WUgzQjRVaGRnV05ib25iU3BTWjR0ZVk5UG85eGJRcGp2ZAp2cHg1cnNIY1hKSGNBL1d4UnJmSWRmY2RNK3I1dFI5M0VRTmloZEJieGpML0hXbEdlSGw3NGZHcVdSWGFIUWxqCjVBVmNUZFdEdVN1R1c2T1JVc3daN2RMa0NPczk2dXZBTGJNdjYwd3pyMVZZbVVrVEtLdnFwZVdxUVRXM1RWZnEKdng0bEJUNXY3TS9zSnhXdVg5M1lpdmk4VzZBMnVyQWhFNmNZRnFNa3RNNG9qVXd1ais5VzNiZjlrOE5aRkplZgorQWFVY1NVYVp1aGcwQzlKQkVBN1FnanYvdkR3ZTQ2TDVDcVFvL095b3dlcCtKQkRyZGNoVmhpd0g4S3hSOU1DClA4Vk1MR25zSFgwekRoRnZ1WUZCUGRaRkRBK1dFKytRcjRFM2c4b1lQTXJQcDhDWWRsU2FQTjBCdHRvNEkwaW0KQXUyMFA2YUVxN0RpYWIxUmZNMUthdVplRU9zYnNrbjlHV1kzNkM1akd6dE1TWWdTMWNDUzV6dGUyU0V3aVZxRQp3dVEwcHFQeWNXVFhLWmpDdDNGdmN3QjJUQmIwMnZYS1lSS1VLM1ZoSFdzSkhZbU9qY1hEejRpUzFYMklhRkdMCm1TeE9GQVNZZGZFZTRXMitoVUJHRkcyenFBZ3ZCc2FxMkFrQmo4UFZ0SFM3MmQ1RGgwc3VyVUVYU1FUaFFCYmgKMnRZb3dDT29ibWJubWovaldQSzNaaFN1K2tGWXJ0RnE5TUk2SWNIRmRRSURBUUFCbzBJd1FEQU9CZ05WSFE4QgpBZjhFQkFNQ0FxUXdEd1lEVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVV6NGRzZjlGWEdGQURZN0R3CjZEcG8rTXhCakZFd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dJQkFBVDlGaVZMMEJEVjhaSmdQN3JsTld1c2xNMkUKZ1JHZmVUM0ZUQURWS1VGUFNOOTdxQnpTejY4RkpXcFB4MTNOYWVEVzVFSGZublBoNytXUG5qRjNCUEpFK3ZNWApMd2p6QWdhc2oxN3RaaVR3NXdCeHNtN0ZRZnRjUU13UndLa1BRRGtCWjh6bzFwaUJEem9XNXJCV0p5T0RSVFV2CmtLQStPN2Q5eTBSNTFSS2J4emZPQi9ySjIyMVdKcVBnTUo3U2FvRUFLVVhXalZyeU9qcFBtaEs0aEEvQ0xrN2oKMVdRTHZqakwwRzhKUGl4MUZBRnZiOTVHUGVXY3dCWUI3UU5XV1BMRU51SEJNd2duNVdKNjRubzFvQ1RTU1JuRwpibkpwbk5YUGV1Mk53dlhFcHBLT2laR0c1cDA1Qzk0SEtUMjhKeWtLaXlvK2VLQ041VUNDZU1jdTFEZ0V1YW9UCnJsNzNSUUhJazFWZkh2OUZsTkZVdDhkenZtdWRab1FuRG9OY204SGNDODNHdWhrdk0wTi9ESEEvYjF2VlRlUlMKaHA1cUVCUzlJeTR5L0NzOHBBSG5ZN1Q3K3lxT0E3dk4ycFhpRkZ4MlJtbW4yei93eDI4QzI5bDRFc2FMa3ZoYwpZb09HZmYwM1J0R1BzTEtGanBvWjRYbkY2WW8vcUZaK3cxMDFHTllMbUVRY202anVaUC9INS9WRUkwUVgrZmFWCldYeHpKYm4va2FGT1IvTGs2dUY3YURPNnRwRUYrZGFHWkJJTzJaak9RbjgvcGgrRmQ3SVBOYlBwaXpJSjJTUnUKcHBDK05ZQUlGeFdhZXNES09ua2NLeVpGYk9jMExRSCtJY3R6anRFMVplTXpXZmV1NkUyU0JOUVZHNWw0cnhZNwp5R1FWVGhMVWVqeWljZHlFCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K",
+                "host": "https://rancher-aks-w7zme18w.hcp.westeurope.azmk8s.io:443",
+                "password": "0uc39zu5tuej3k6t6fejfn72e9xqkyx1kbmkkuixv0a1uhmnhxkoiggcyyujuvypw499eazyibs6j40k5z5syn4l7gn47pcpyl0onpk51q4czgrxcluky8d47qhmkijw",
+                "username": "clusterUser_rg-se-vt-s7-group7_rancher-aks"
+              }
+            ],
+            "kube_config_raw": "apiVersion: v1\nclusters:\n- cluster:\n    certificate-authority-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUU2RENDQXRDZ0F3SUJBZ0lRRGNncGp5cmFLSkMxcysrSWJCWlYzakFOQmdrcWhraUc5dzBCQVFzRkFEQU4KTVFzd0NRWURWUVFERXdKallUQWdGdzB5TlRFeE1qUXhNRFE1TlRkYUdBOHlNRFUxTVRFeU5ERXdOVGsxTjFvdwpEVEVMTUFrR0ExVUVBeE1DWTJFd2dnSWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUNEd0F3Z2dJS0FvSUNBUUR5CllyMS9sYVRDODhTUm5zTHF3MnUvekhITDdnS1c1VHI2bGdHMHdvcWZXYUlURkI2Wm9BVlJRTldBcVVxREpXYjAKcVpNS0JITjVRWThtOWJqa2NGOGh2bldNeWUvVCt6WUgzQjRVaGRnV05ib25iU3BTWjR0ZVk5UG85eGJRcGp2ZAp2cHg1cnNIY1hKSGNBL1d4UnJmSWRmY2RNK3I1dFI5M0VRTmloZEJieGpML0hXbEdlSGw3NGZHcVdSWGFIUWxqCjVBVmNUZFdEdVN1R1c2T1JVc3daN2RMa0NPczk2dXZBTGJNdjYwd3pyMVZZbVVrVEtLdnFwZVdxUVRXM1RWZnEKdng0bEJUNXY3TS9zSnhXdVg5M1lpdmk4VzZBMnVyQWhFNmNZRnFNa3RNNG9qVXd1ais5VzNiZjlrOE5aRkplZgorQWFVY1NVYVp1aGcwQzlKQkVBN1FnanYvdkR3ZTQ2TDVDcVFvL095b3dlcCtKQkRyZGNoVmhpd0g4S3hSOU1DClA4Vk1MR25zSFgwekRoRnZ1WUZCUGRaRkRBK1dFKytRcjRFM2c4b1lQTXJQcDhDWWRsU2FQTjBCdHRvNEkwaW0KQXUyMFA2YUVxN0RpYWIxUmZNMUthdVplRU9zYnNrbjlHV1kzNkM1akd6dE1TWWdTMWNDUzV6dGUyU0V3aVZxRQp3dVEwcHFQeWNXVFhLWmpDdDNGdmN3QjJUQmIwMnZYS1lSS1VLM1ZoSFdzSkhZbU9qY1hEejRpUzFYMklhRkdMCm1TeE9GQVNZZGZFZTRXMitoVUJHRkcyenFBZ3ZCc2FxMkFrQmo4UFZ0SFM3MmQ1RGgwc3VyVUVYU1FUaFFCYmgKMnRZb3dDT29ibWJubWovaldQSzNaaFN1K2tGWXJ0RnE5TUk2SWNIRmRRSURBUUFCbzBJd1FEQU9CZ05WSFE4QgpBZjhFQkFNQ0FxUXdEd1lEVlIwVEFRSC9CQVV3QXdFQi96QWRCZ05WSFE0RUZnUVV6NGRzZjlGWEdGQURZN0R3CjZEcG8rTXhCakZFd0RRWUpLb1pJaHZjTkFRRUxCUUFEZ2dJQkFBVDlGaVZMMEJEVjhaSmdQN3JsTld1c2xNMkUKZ1JHZmVUM0ZUQURWS1VGUFNOOTdxQnpTejY4RkpXcFB4MTNOYWVEVzVFSGZublBoNytXUG5qRjNCUEpFK3ZNWApMd2p6QWdhc2oxN3RaaVR3NXdCeHNtN0ZRZnRjUU13UndLa1BRRGtCWjh6bzFwaUJEem9XNXJCV0p5T0RSVFV2CmtLQStPN2Q5eTBSNTFSS2J4emZPQi9ySjIyMVdKcVBnTUo3U2FvRUFLVVhXalZyeU9qcFBtaEs0aEEvQ0xrN2oKMVdRTHZqakwwRzhKUGl4MUZBRnZiOTVHUGVXY3dCWUI3UU5XV1BMRU51SEJNd2duNVdKNjRubzFvQ1RTU1JuRwpibkpwbk5YUGV1Mk53dlhFcHBLT2laR0c1cDA1Qzk0SEtUMjhKeWtLaXlvK2VLQ041VUNDZU1jdTFEZ0V1YW9UCnJsNzNSUUhJazFWZkh2OUZsTkZVdDhkenZtdWRab1FuRG9OY204SGNDODNHdWhrdk0wTi9ESEEvYjF2VlRlUlMKaHA1cUVCUzlJeTR5L0NzOHBBSG5ZN1Q3K3lxT0E3dk4ycFhpRkZ4MlJtbW4yei93eDI4QzI5bDRFc2FMa3ZoYwpZb09HZmYwM1J0R1BzTEtGanBvWjRYbkY2WW8vcUZaK3cxMDFHTllMbUVRY202anVaUC9INS9WRUkwUVgrZmFWCldYeHpKYm4va2FGT1IvTGs2dUY3YURPNnRwRUYrZGFHWkJJTzJaak9RbjgvcGgrRmQ3SVBOYlBwaXpJSjJTUnUKcHBDK05ZQUlGeFdhZXNES09ua2NLeVpGYk9jMExRSCtJY3R6anRFMVplTXpXZmV1NkUyU0JOUVZHNWw0cnhZNwp5R1FWVGhMVWVqeWljZHlFCi0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K\n    server: https://rancher-aks-w7zme18w.hcp.westeurope.azmk8s.io:443\n  name: rancher-aks\ncontexts:\n- context:\n    cluster: rancher-aks\n    user: clusterUser_rg-se-vt-s7-group7_rancher-aks\n  name: rancher-aks\ncurrent-context: rancher-aks\nkind: Config\npreferences: {}\nusers:\n- name: clusterUser_rg-se-vt-s7-group7_rancher-aks\n  user:\n    client-certificate-data: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUZIakNDQXdhZ0F3SUJBZ0lSQU5rSE1Kb2lLWXBiM3U5V0NDdzF2ZVl3RFFZSktvWklodmNOQVFFTEJRQXcKRFRFTE1Ba0dBMVVFQXhNQ1kyRXdIaGNOTWpVeE1USTBNVEEwT1RVM1doY05NamN4TVRJME1UQTFPVFUzV2pBdwpNUmN3RlFZRFZRUUtFdzV6ZVhOMFpXMDZiV0Z6ZEdWeWN6RVZNQk1HQTFVRUF4TU1iV0Z6ZEdWeVkyeHBaVzUwCk1JSUNJakFOQmdrcWhraUc5dzBCQVFFRkFBT0NBZzhBTUlJQ0NnS0NBZ0VBbytqOFBBZG1uc2cvNzJ3aWtRb2MKTkJZR2JJZVRiTzNwdUhHeWFaVHk5TkxNZ3IzN2JpaGI4QmthbTcxalJreXpFUXFxR3lFVjIyWW9KWkVsb1R6egpDVWovU1NMbUp1bGRBZnFZN00rMVlnTTRZMkV4QnRHbENVZHVSUXB3Uk55anpESUwwdFYySStNQ3hDd21RQWhUCm5KWFdaSzNXVnNmeTYrRjRiUVlhYVo5QnZsZ25UZDZLa3pFckE0eStnNStGbUUrN3JhWk5tNmVOdkJyaGQ0M1MKcmk2OUtmeDAzWHk1cExycTZuUit4L1llcmVwMnZLSm80NWRwOWdjaTlGUDducmRWSVcrVkc3YTJYaDFiN2lhTApxNnVUOTFYTE5QUVZOcXhsVXZyek1GaThsT0tSekhPMUd3YnpWNzdCbS9EVVJROUtRcTQyQ1NsMGhRUWpwemlBCjRLU0pCOS9JbXBwdGpZc1JkclQxdnB1RVd3S0NtOE4xdit0Y3lVU3NseTl5TmlWSHRlUDA0RWdYTW1sTmt6ZUMKOGdKQWtjZEwzVDhxaXhLTEhGTE44VFlmNmFKaUtBQWgxVXRsdEluOGgrbEN1eFBsQ0FSbXZlZVpVMEhmbEd2Rgo4WkZiZlJFdDVEVmpzQm02b05YMnFKK1JPalIxa3ZqSDNiaTROUVE5NEp1cnZtWW9LdHY1QkJsODNmaG9MMC9DClRNYkJXcnRzUVMwWjRVL3FHV3NkZkpLMjdDeFd6LzAvUGRuRVVPWXg2NG9SM3FZS0ZCQWNuWkRwUmRYaFF3SDMKaDBYQURXbzZmQzhWQkhiMGJqWWZ4ZWZLZlBHZzVkMjlkd3N6L0krOE94Z05LQkd3b25WbnVEOUJ3Rmppelg5awpJc2ZXTVhlczZzMTMxOGRDNFVTWXFiVUNBd0VBQWFOV01GUXdEZ1lEVlIwUEFRSC9CQVFEQWdXZ01CTUdBMVVkCkpRUU1NQW9HQ0NzR0FRVUZCd01DTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVejRkc2Y5RlgKR0ZBRFk3RHc2RHBvK014QmpGRXdEUVlKS29aSWh2Y05BUUVMQlFBRGdnSUJBREhVdnIxT0dFdW9jQ1dLSXZMRgp3QzJ2cjJ6Q1VUSTB2VDNxakNTbWNMcm5pYUk1UEkvbVlXOGVuNzlVQlBpL0E2Z2JwY2FyOFRTN0NLSHB3VUo4Cnc5NDVtVGUwcnRHOHBkaFBneHROYXJEajdHcDM4RTVTeUJvTENvWjB6ckRMdEoxd2hXRk9LMEdoUmYvcVpYWW4KR3RQQXhqKy9TSzR4cFhoNzNTVmliY1EzaDgzWXJIQng5UGtJWTFNaE0wbkw3TCtSM0VpdlVkSVpObjdwNi83YQoyQjhDZ003U3B0alBBRTllUVhuY3gwUURWQ3FNNkpid09MbTF4bEZJOTRuc0JzTFZUQ0lXYVJqTml5MXlhUVlIClcweDV3TEpIS3FXYVJac0c3T2pUNTNDbDZnZHN5U2YzOEVtYTgzRlR3VE45THJuaytBanRyL3hDeXpnSWpUdUUKa3cvN3puczFDNG92RmpvdUVUSUpkSmJteG5IM2REelg3Q0ZrZEtTTVo5WVk4RjJ0OXEybzNPTklka29WQjlmTgpmRmt2NVBsUVVOQndXWGVIa2hTSkVrbVZGMXFvK2wrVldxYmR4UGwvR0p4SzE4eTVwcGZZL0RNTXA0cTliaG5uCmRnOUdKakhiZ1pNQmlLREN5SmV5b2cvQnY1ZVRQQnhxbkVCUmRNbzVtOE93aUlzdXFPaHN5MXNKRkEvaDVVUTQKcTMvL28zMXhMODhFU1RrN3l2SHpudUhwWHNRY3hYa3VsSWpJZGxST2NscXNSeW1xSjRSWDZKTFhxaTB0d1paNAp6SmZkY1YrQ0l0ci9kd3E2K2c2VGxxT0NkYTh5N0YvdlRTVVVETkhzRjVKTVArMU4vVXZuWWgzckpFSXEySVMzCitrUjJzeVhwLzBhUVpUcDVuenMzK2VqbgotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==\n    client-key-data: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlKS0FJQkFBS0NBZ0VBbytqOFBBZG1uc2cvNzJ3aWtRb2NOQllHYkllVGJPM3B1SEd5YVpUeTlOTE1ncjM3CmJpaGI4QmthbTcxalJreXpFUXFxR3lFVjIyWW9KWkVsb1R6ekNVai9TU0xtSnVsZEFmcVk3TSsxWWdNNFkyRXgKQnRHbENVZHVSUXB3Uk55anpESUwwdFYySStNQ3hDd21RQWhUbkpYV1pLM1dWc2Z5NitGNGJRWWFhWjlCdmxnbgpUZDZLa3pFckE0eStnNStGbUUrN3JhWk5tNmVOdkJyaGQ0M1NyaTY5S2Z4MDNYeTVwTHJxNm5SK3gvWWVyZXAyCnZLSm80NWRwOWdjaTlGUDducmRWSVcrVkc3YTJYaDFiN2lhTHE2dVQ5MVhMTlBRVk5xeGxVdnJ6TUZpOGxPS1IKekhPMUd3YnpWNzdCbS9EVVJROUtRcTQyQ1NsMGhRUWpwemlBNEtTSkI5L0ltcHB0allzUmRyVDF2cHVFV3dLQwptOE4xdit0Y3lVU3NseTl5TmlWSHRlUDA0RWdYTW1sTmt6ZUM4Z0pBa2NkTDNUOHFpeEtMSEZMTjhUWWY2YUppCktBQWgxVXRsdEluOGgrbEN1eFBsQ0FSbXZlZVpVMEhmbEd2RjhaRmJmUkV0NURWanNCbTZvTlgycUorUk9qUjEKa3ZqSDNiaTROUVE5NEp1cnZtWW9LdHY1QkJsODNmaG9MMC9DVE1iQldydHNRUzBaNFUvcUdXc2RmSksyN0N4Vwp6LzAvUGRuRVVPWXg2NG9SM3FZS0ZCQWNuWkRwUmRYaFF3SDNoMFhBRFdvNmZDOFZCSGIwYmpZZnhlZktmUEdnCjVkMjlkd3N6L0krOE94Z05LQkd3b25WbnVEOUJ3Rmppelg5a0lzZldNWGVzNnMxMzE4ZEM0VVNZcWJVQ0F3RUEKQVFLQ0FnQUlZWlFFNFcrcUlWSlc3MUxTS0pxYUZZdmxDMGFxekh5RnRFeWJrUG56c2xRSGxiMTY4UlhkdXZtTgpGVWFlVkRMWTBDWGV2QmJ4R3h5NlA3Si85NHowS3l4MTVIMWJ2U3JjRWN0Z0w5dkF1VlR1REtJZTRqazc0UHJwCllxMVhIQkxGRU1SaGdXTG9nVnNGY0dqUlNvdTBuSnNlbHA2ak1vSUFTbzBTUXJ4aGdtV2JIUjMvWVpNamo4djUKQXhQdnlOMmlLanVPRjNidG1yTHpqTXFvSEJOTEx2UE52STFnNWtLR0xaSkZydk5zOSsreTFBNXRELzg5MmZnWgpWREtXOGQ5bnlzeVAwelBrTzZMQXdRNjZhSjZvMjhoZ1hvaEU1WHZiTkpQOEd2MjBqeE92Zk9sWWMySFlrZ2IvCk5DOXBXNkVOcjBpTVljK1NCdHhnMFNqSWpCU3MzYVdBcHpMcUFITU51UUh4bE44NmlrOEtVaW9MbXZyeEtTd1IKK1Z2SXNuVHg1dnRicmp6MHNyZGlTVEoxMytSeXRRMmdPbUJJeU4rN3NIenBsTXhvdGMxN2FhSi92VjhOTHp5dApOQTU5SG1NYmZaT3g5eU9KbzZlQUFSVEMxaVcyRmpkQStCMGgreks3dmhTekJNdzV4c1F3MVFxTi9RV0hncGRqCm51NDMyYmJKb1ZQbGx4Tkt3MnBsZUgwSXpyeTZ6RFhSVnpNSUh3SkRobjBlNUxiOTkyZENoTjg0MzdEWnBaM2oKOXBMZ3VGVlF0dVZFdzJmemMyUDVIbE04NkdlYmYyUGpmdk1lTEhFT0k3bDI1R1VjRE1Ec3hGTS91N21vM0NwYgpqdzdJS1Eyalg3UTBSV3lmdWM4cS9td2VkMHpRdllyc3RxZGliK3QvZUVtRm5FU2dhUUtDQVFFQTBsYlNQRlhLCnpIVDhVd2szMlJtMEZWdUVMQkJFUHdZM2FnRUU3bXlRSXRmNFhLTmw1bTlIeHoxZTZmazJCcGw0YXhvL3FETzQKeVBwQ3I2Rk5aUHliMDdacEtCaVdLNm93UEZveUZsb1NTVWxEODZlbjkrTUFNUlNOMHROcWFrWFJLd1c2em5aQwpOWXZkS1ZxUkdkN3RDN2ozR2lOdjVIV296eDdQTEU2TjNBSWM4SUd3TG5ITnpiZW9Cejg4L2h5TWNQOWtlWmRzClo5S3ZQME13N2RXdEpCTjNkSmJodjQ2dWd1eUpaQ0liRWMrUFg2bGRjYTFmOGc2Y25JUzhwWFZ1ZURKaHlYSnoKSWdabVpYeXppeXI1eTRLbXRtRUZXWVRtSHEwSWdvbVYwUkNObmZVUjJOMUNDWGN1bDlSTEszZHlEVHlWQitXZwpJMlhiQm8rcVkzTStqUUtDQVFFQXgzMzJXMVdqd1ZZZDM0bDlXeTd0bGxlbFJsSnRWcDhnempmRXFTRTN2T1Q2Ck5wUEdEaGE0NHlNZ0VhclpNRUF4VjJtTkFGbjVoNEpvTC9CRHZsaXdXK0tKYlFWVUNhcHNRZW9Tc0pHb250ZlgKc3NYd0F3ZGxjRTE1MUlQLzNvakNuUkgyL3FtTE1qb2lReFRxTG13RHBITTMzSld0MlNKV2FoZ0tveTIxYW1xVwpITnc0dys3Z2xHVTJWVEpMZXh0bWloUUVZRGhjRjNySXFVekhrRkZKelpDemNoUnRudDBrTWFTVldpOFdiNmwrCmdHczN6OW5XMmhpMThqc3hlS09LQXZFY2VzSzkrSlhZcU5oNmh3QVlVUmlBMld1aUZHbzZXSGtsc0NtL2pOQVMKV0J4T1dZT0xCcWlPdmcvMmRVTHR4eVhTNyt1c1g1ckZlc1RodXRZQnlRS0NBUUVBeGVjR2U5cEVxMFpPdWxucwpBQXBkRTlNOWNyQURaa0VWRmxuTEtBRmhSRWRyMk0yc2JMbTdFVTArNW1taVdXZEFrNVRvMi90K0d5ck1YNjhtCndLT2tnZmdZeks4RmJDUCtxbW82d2lrUkYzOGx2alM2cDFNZnRRNGZ1b05NbHAwR0JyS25adWFCdVJ2VmhMay8KMk5XVXR2amJGZTdOc21pNTRkYWRHcFQyaUZBOHBsVi9UTk9xemFuRklMeHhTSzNYdmVHdHlYR2RmN29OUlRxVQo2TkdvekU2OGtDZitVMXVOK29WUFo3Vm5Qc1RKb3pvWlA0SGV5a0xSTzdyd084VlhvU1BXT2RIRFhmb2prYzFZCnFOSlFvUmhXZnphZDcvSkpDZ2ZILy9vdnlic0hZOTFYWTNJYVZnbWEveU94Ymo0K1F4SURMcUR3b1IyT2pJZlQKeXlwOWFRS0NBUUF3UldpQlBUMjhvSXZsOVN6aURYN3I3QlZQNk00UU1iME1hUzRyQnFDb0VuZ0JFTXpSeCtuQQovRlRjTVkwUVFkZ3VvSm0veGdXOUptN3plcDNKeDBnVlU4R1JJY0x0KzlEcU9pdC9raDlOSUVsUE50b1d3WWxvCkhUY25sekVvdGNyeG10RTdXZWNXcGo1NElPMXhnaTEzYzNIRzdHaitxM0poaGFPOVRHZ2pjZHNVN0t6SHJGdW4KVEw1UzZ6S2NmVXJZaW5Oc25QYWJyOWd5THlQeTVkaUg1MFdraXhEamFmdENEK01ieVYwU2M5N3FVQWRYUWd6ZApCVEd4aFdVNUhjbGRZTjVWVGg0TnNxU1VacDF2WVRTQkd2N0NuV3JBcWR1b1lOZ2Z3bHBaUmxmSi9qOXZKWWRVCmV5RGZHSm00VWhPYkpxbmQ2QmJ6bzAyNW9UNUZxVmNSQW9JQkFCblg3UlF4c1RHNEd3TU1GeFo4RmtYN2V2REQKUGV3Z2JaVld0V3pEODZGdkk1cjhYWUhwQkc2bHNTZk4yQk1lemNNSjhEbHpHeVlVZ1FCWVd0SlVWdTA1VkV3VgpRWk92UDBHdmVncXNaNjhJMDBwR3paNkc0VHJWcWRRZjVKUWg0ajg0ZW1yV2JYMEhNOVY3TW5hczh4RVhIWEt6ClhMN244cW10Y0dqMnphN1pQaHRIOFV0Vnh5RUd6MUNxZVNwdmhYWC8xb3BDdGdZTFJNVVNMTzBINFF6VkJ3M0gKSWZZNkk4ZHBxcFRZbGRlam5FdDlMbVNiTzIzTytuZERxZGRGd3JVWG1JYWlRVXQ2Wm95eU9NeTNkUlZlK2QrZgpuc3Erdlh0Y2pDajVxYVV2WnlsYlgvdkcxUHNEZ082SERpY3phbzc1SU5INTQwdW94em0zUWZ0NnNEOD0KLS0tLS1FTkQgUlNBIFBSSVZBVEUgS0VZLS0tLS0K\n    token: 0uc39zu5tuej3k6t6fejfn72e9xqkyx1kbmkkuixv0a1uhmnhxkoiggcyyujuvypw499eazyibs6j40k5z5syn4l7gn47pcpyl0onpk51q4czgrxcluky8d47qhmkijw\n",
+            "kubelet_identity": [
+              {
+                "client_id": "104f350e-0726-46f0-8a87-4972bc4a4696",
+                "object_id": "6d67bf2d-6f8b-440d-9fd3-0bf0b3b42687",
+                "user_assigned_identity_id": "/subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/MC_rg-se-vt-s7-group7_rancher-aks_westeurope/providers/Microsoft.ManagedIdentity/userAssignedIdentities/rancher-aks-agentpool"
+              }
+            ],
+            "kubernetes_version": "1.32",
+            "linux_profile": [],
+            "local_account_disabled": false,
+            "location": "westeurope",
+            "maintenance_window": [],
+            "maintenance_window_auto_upgrade": [],
+            "maintenance_window_node_os": [],
+            "microsoft_defender": [],
+            "monitor_metrics": [],
+            "name": "rancher-aks",
+            "network_profile": [
+              {
+                "advanced_networking": [],
+                "dns_service_ip": "10.0.0.10",
+                "ip_versions": [
+                  "IPv4"
+                ],
+                "load_balancer_profile": [
+                  {
+                    "backend_pool_type": "NodeIPConfiguration",
+                    "effective_outbound_ips": [
+                      "/subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/MC_rg-se-vt-s7-group7_rancher-aks_westeurope/providers/Microsoft.Network/publicIPAddresses/466764f7-7249-48ad-a07f-ca82b69a7449"
+                    ],
+                    "idle_timeout_in_minutes": 0,
+                    "managed_outbound_ip_count": 1,
+                    "managed_outbound_ipv6_count": 0,
+                    "outbound_ip_address_ids": [],
+                    "outbound_ip_prefix_ids": [],
+                    "outbound_ports_allocated": 0
+                  }
+                ],
+                "load_balancer_sku": "standard",
+                "nat_gateway_profile": [],
+                "network_data_plane": "azure",
+                "network_mode": "",
+                "network_plugin": "azure",
+                "network_plugin_mode": "overlay",
+                "network_policy": "",
+                "outbound_type": "loadBalancer",
+                "pod_cidr": "10.244.0.0/16",
+                "pod_cidrs": [
+                  "10.244.0.0/16"
+                ],
+                "service_cidr": "10.0.0.0/16",
+                "service_cidrs": [
+                  "10.0.0.0/16"
+                ]
+              }
+            ],
+            "node_os_upgrade_channel": "NodeImage",
+            "node_resource_group": "MC_rg-se-vt-s7-group7_rancher-aks_westeurope",
+            "node_resource_group_id": "/subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/MC_rg-se-vt-s7-group7_rancher-aks_westeurope",
+            "oidc_issuer_enabled": false,
+            "oidc_issuer_url": "",
+            "oms_agent": [],
+            "open_service_mesh_enabled": null,
+            "portal_fqdn": "rancher-aks-w7zme18w.portal.hcp.westeurope.azmk8s.io",
+            "private_cluster_enabled": false,
+            "private_cluster_public_fqdn_enabled": false,
+            "private_dns_zone_id": "",
+            "private_fqdn": "",
+            "resource_group_name": "rg-se-vt-s7-group7",
+            "role_based_access_control_enabled": true,
+            "run_command_enabled": true,
+            "service_mesh_profile": [],
+            "service_principal": [],
+            "sku_tier": "Free",
+            "storage_profile": [],
+            "support_plan": "KubernetesOfficial",
+            "tags": {},
+            "timeouts": null,
+            "upgrade_override": [],
+            "web_app_routing": [],
+            "windows_profile": [],
+            "workload_autoscaler_profile": [],
+            "workload_identity_enabled": false
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "kube_config_raw"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "kube_config"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "kube_admin_config"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "kube_admin_config_raw"
+              }
+            ]
+          ],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo1NDAwMDAwMDAwMDAwLCJkZWxldGUiOjU0MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjo1NDAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIyIn0=",
+          "dependencies": [
+            "module.cluster.data.azurerm_resource_group.rg"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "grafana_notification_policy",
+      "name": "sla_discord_policy",
+      "provider": "module.kubernetes.provider[\"registry.terraform.io/grafana/grafana\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "contact_point": "Discord Alerts",
+            "disable_provenance": false,
+            "group_by": [
+              "alertname"
+            ],
+            "group_interval": "",
+            "group_wait": "",
+            "id": "1:policy",
+            "org_id": "1",
+            "policy": [
+              {
+                "contact_point": "Discord Alerts",
+                "continue": false,
+                "group_by": [],
+                "group_interval": "",
+                "group_wait": "",
+                "matcher": [
+                  {
+                    "label": "severity",
+                    "match": "=",
+                    "value": "critical"
+                  }
+                ],
+                "mute_timings": [],
+                "policy": [],
+                "repeat_interval": ""
+              }
+            ],
+            "repeat_interval": ""
+          },
+          "sensitive_attributes": [],
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.kubernetes.grafana_contact_point.discord"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "kubectl_manifest",
+      "name": "backend_ingressroute",
+      "provider": "provider[\"registry.terraform.io/gavinbunney/kubectl\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "api_version": "traefik.io/v1alpha1",
+            "apply_only": false,
+            "force_conflicts": false,
+            "force_new": false,
+            "id": "/apis/traefik.io/v1alpha1/namespaces/grocerbuddy/ingressroutes/grocerbuddy-backend",
+            "ignore_fields": null,
+            "kind": "IngressRoute",
+            "live_manifest_incluster": "8ba707ab76fb10dd1566e12815b5c87e00c38d5f0db97bc9fba9aad522acfbc7",
+            "live_uid": "567b08a5-92f3-4ad7-8470-e786b0c421fb",
+            "name": "grocerbuddy-backend",
+            "namespace": "grocerbuddy",
+            "override_namespace": null,
+            "sensitive_fields": null,
+            "server_side_apply": false,
+            "timeouts": null,
+            "uid": "567b08a5-92f3-4ad7-8470-e786b0c421fb",
+            "validate_schema": true,
+            "wait": null,
+            "wait_for_rollout": true,
+            "yaml_body": "apiVersion: traefik.io/v1alpha1\r\nkind: IngressRoute\r\nmetadata:\r\n  name: grocerbuddy-backend\r\n  namespace: grocerbuddy\r\nspec:\r\n  entryPoints:\r\n    - websecure\r\n  routes:\r\n    - match: Host(`api.grocerbuddy.eu`)\r\n      kind: Rule\r\n      services:\r\n        - name: backend-service\r\n          port: 4000\r\n  tls:\r\n    secretName: api-grocerbuddy-tls\r\n",
+            "yaml_body_parsed": "apiVersion: traefik.io/v1alpha1\nkind: IngressRoute\nmetadata:\n  name: grocerbuddy-backend\n  namespace: grocerbuddy\nspec:\n  entryPoints:\n  - websecure\n  routes:\n  - kind: Rule\n    match: Host(`api.grocerbuddy.eu`)\n    services:\n    - name: backend-service\n      port: 4000\n  tls:\n    secretName: api-grocerbuddy-tls\n",
+            "yaml_incluster": "8ba707ab76fb10dd1566e12815b5c87e00c38d5f0db97bc9fba9aad522acfbc7"
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "live_manifest_incluster"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "yaml_body"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "yaml_incluster"
+              }
+            ]
+          ],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDB9LCJzY2hlbWFfdmVyc2lvbiI6IjEifQ=="
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "kubectl_manifest",
+      "name": "frontend_ingressroute",
+      "provider": "provider[\"registry.terraform.io/gavinbunney/kubectl\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "api_version": "traefik.io/v1alpha1",
+            "apply_only": false,
+            "force_conflicts": false,
+            "force_new": false,
+            "id": "/apis/traefik.io/v1alpha1/namespaces/grocerbuddy/ingressroutes/grocerbuddy-frontend",
+            "ignore_fields": null,
+            "kind": "IngressRoute",
+            "live_manifest_incluster": "8dc8925b717188a5116b916ab34c8d5290da8b69d9301cdbf630445edb0ae1be",
+            "live_uid": "3a31d355-8758-4a8f-b2d2-3c09addfc1a7",
+            "name": "grocerbuddy-frontend",
+            "namespace": "grocerbuddy",
+            "override_namespace": null,
+            "sensitive_fields": null,
+            "server_side_apply": false,
+            "timeouts": null,
+            "uid": "3a31d355-8758-4a8f-b2d2-3c09addfc1a7",
+            "validate_schema": true,
+            "wait": null,
+            "wait_for_rollout": true,
+            "yaml_body": "apiVersion: traefik.io/v1alpha1\r\nkind: IngressRoute\r\nmetadata:\r\n  name: grocerbuddy-frontend\r\n  namespace: grocerbuddy\r\nspec:\r\n  entryPoints:\r\n    - websecure\r\n  routes:\r\n    - match: Host(`grocerbuddy.eu`)\r\n      kind: Rule\r\n      services:\r\n        - name: grocerbuddy-frontend\r\n          port: 80\r\n  tls:\r\n    secretName: grocerbuddy-tls\r\n",
+            "yaml_body_parsed": "apiVersion: traefik.io/v1alpha1\nkind: IngressRoute\nmetadata:\n  name: grocerbuddy-frontend\n  namespace: grocerbuddy\nspec:\n  entryPoints:\n  - websecure\n  routes:\n  - kind: Rule\n    match: Host(`grocerbuddy.eu`)\n    services:\n    - name: grocerbuddy-frontend\n      port: 80\n  tls:\n    secretName: grocerbuddy-tls\n",
+            "yaml_incluster": "8dc8925b717188a5116b916ab34c8d5290da8b69d9301cdbf630445edb0ae1be"
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "yaml_incluster"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "live_manifest_incluster"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "yaml_body"
+              }
+            ]
+          ],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDB9LCJzY2hlbWFfdmVyc2lvbiI6IjEifQ=="
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "kubernetes_ingress_v1",
+      "name": "frontend",
+      "provider": "module.kubernetes.provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "grocerbuddy/frontend-ingress",
+            "metadata": [
+              {
+                "annotations": {
+                  "kubernetes.io/ingress.class": "traefik",
+                  "traefik.ingress.kubernetes.io/router.entrypoints": "websecure"
+                },
+                "generate_name": "",
+                "generation": 1,
+                "labels": {},
+                "name": "frontend-ingress",
+                "namespace": "grocerbuddy",
+                "resource_version": "4880909",
+                "uid": "f7036655-3aff-4acc-9f83-8a0ba8c29aa3"
+              }
+            ],
+            "spec": [
+              {
+                "default_backend": [],
+                "ingress_class_name": "",
+                "rule": [
+                  {
+                    "host": "grocerbuddy.eu",
+                    "http": [
+                      {
+                        "path": [
+                          {
+                            "backend": [
+                              {
+                                "resource": [],
+                                "service": [
+                                  {
+                                    "name": "grocerbuddy-frontend",
+                                    "port": [
+                                      {
+                                        "name": "",
+                                        "number": 80
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "path": "/",
+                            "path_type": "Prefix"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "tls": [
+                  {
+                    "hosts": [
+                      "grocerbuddy.eu"
+                    ],
+                    "secret_name": "grocerbuddy-tls"
+                  }
+                ]
+              }
+            ],
+            "status": [
+              {
+                "load_balancer": [
+                  {
+                    "ingress": [
+                      {
+                        "hostname": "",
+                        "ip": "98.64.140.165"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "timeouts": null,
+            "wait_for_load_balancer": null
+          },
+          "sensitive_attributes": [],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjEyMDAwMDAwMDAwMDB9fQ==",
+          "dependencies": [
+            "module.cluster.azurerm_kubernetes_cluster.aks",
+            "module.cluster.data.azurerm_resource_group.rg"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "kubernetes_service",
+      "name": "frontend",
+      "provider": "module.kubernetes.provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "id": "grocerbuddy/frontend-service",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {},
+                "name": "frontend-service",
+                "namespace": "grocerbuddy",
+                "resource_version": "4854900",
+                "uid": "563d8e07-2ada-4cdc-88f8-324b9d9bcb42"
+              }
+            ],
+            "spec": [
+              {
+                "allocate_load_balancer_node_ports": true,
+                "cluster_ip": "10.0.200.160",
+                "cluster_ips": [
+                  "10.0.200.160"
+                ],
+                "external_ips": [],
+                "external_name": "",
+                "external_traffic_policy": "",
+                "health_check_node_port": 0,
+                "internal_traffic_policy": "Cluster",
+                "ip_families": [
+                  "IPv4"
+                ],
+                "ip_family_policy": "SingleStack",
+                "load_balancer_class": "",
+                "load_balancer_ip": "",
+                "load_balancer_source_ranges": [],
+                "port": [
+                  {
+                    "app_protocol": "",
+                    "name": "",
+                    "node_port": 0,
+                    "port": 80,
+                    "protocol": "TCP",
+                    "target_port": "80"
+                  }
+                ],
+                "publish_not_ready_addresses": false,
+                "selector": {
+                  "app": "grocerbuddy-frontend"
+                },
+                "session_affinity": "None",
+                "session_affinity_config": [],
+                "type": "ClusterIP"
+              }
+            ],
+            "status": [
+              {
+                "load_balancer": [
+                  {
+                    "ingress": []
+                  }
+                ]
+              }
+            ],
+            "timeouts": null,
+            "wait_for_load_balancer": true
+          },
+          "sensitive_attributes": [],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDB9LCJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "module.cluster.azurerm_kubernetes_cluster.aks",
+            "module.cluster.data.azurerm_resource_group.rg"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.kubernetes",
+      "mode": "managed",
+      "type": "kubernetes_service",
+      "name": "postgres",
+      "provider": "module.kubernetes.provider[\"registry.terraform.io/hashicorp/kubernetes\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "id": "grocerbuddy/postgres-service",
+            "metadata": [
+              {
+                "annotations": {},
+                "generate_name": "",
+                "generation": 0,
+                "labels": {
+                  "app": "postgres-db"
+                },
+                "name": "postgres-service",
+                "namespace": "grocerbuddy",
+                "resource_version": "4854909",
+                "uid": "8757ef24-3b43-4ead-94df-f24adabb3ded"
+              }
+            ],
+            "spec": [
+              {
+                "allocate_load_balancer_node_ports": true,
+                "cluster_ip": "10.0.5.214",
+                "cluster_ips": [
+                  "10.0.5.214"
+                ],
+                "external_ips": [],
+                "external_name": "",
+                "external_traffic_policy": "",
+                "health_check_node_port": 0,
+                "internal_traffic_policy": "Cluster",
+                "ip_families": [
+                  "IPv4"
+                ],
+                "ip_family_policy": "SingleStack",
+                "load_balancer_class": "",
+                "load_balancer_ip": "",
+                "load_balancer_source_ranges": [],
+                "port": [
+                  {
+                    "app_protocol": "",
+                    "name": "postgres",
+                    "node_port": 0,
+                    "port": 5432,
+                    "protocol": "TCP",
+                    "target_port": "5432"
+                  }
+                ],
+                "publish_not_ready_addresses": false,
+                "selector": {
+                  "app": "postgres-db"
+                },
+                "session_affinity": "None",
+                "session_affinity_config": [],
+                "type": "ClusterIP"
+              }
+            ],
+            "status": [
+              {
+                "load_balancer": [
+                  {
+                    "ingress": []
+                  }
+                ]
+              }
+            ],
+            "timeouts": null,
+            "wait_for_load_balancer": true
+          },
+          "sensitive_attributes": [],
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDB9LCJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "module.cluster.azurerm_kubernetes_cluster.aks",
+            "module.cluster.data.azurerm_resource_group.rg"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

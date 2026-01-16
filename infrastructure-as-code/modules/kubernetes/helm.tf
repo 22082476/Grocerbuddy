@@ -1,6 +1,6 @@
 resource "helm_release" "rancher" {
   name       = "rancher"
-  namespace  = kubernetes_namespace.cattle_system.metadata[0].name
+  namespace  = kubernetes_namespace_v1.cattle_system.metadata[0].name
   repository = "https://releases.rancher.com/server-charts/latest"
   chart      = "rancher"
 

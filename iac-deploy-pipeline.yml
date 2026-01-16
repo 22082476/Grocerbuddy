@@ -4,69 +4,84 @@ trigger:
       - main
   paths:
     include:
-      - 'infrastructure-as-code'
+      - infrastructure-as-code
 
 variables:
   azureServiceConnection: 'rg-se-vt-s7-group7'
+  kubernetesServiceConnection: 'aks-rancher-k8s'
   terraformWorkingDirectory: 'infrastructure-as-code'
+  NAMESPACE: default
 
 stages:
 - stage: Terraform
   displayName: 'Terraform Deploy'
   jobs:
   - job: Terraform
-    displayName: 'Terraform Init/Import/Plan/Apply'
+    displayName: 'Terraform Init / Plan / Apply'
     pool:
       vmImage: 'ubuntu-latest'
-    steps:
 
+    steps:
     - checkout: self
 
+    - task: Kubernetes@1
+      displayName: 'Login to AKS'
+      inputs:
+        connectionType: 'Kubernetes Service Connection'
+        kubernetesServiceEndpoint: $(kubernetesServiceConnection)
+        command: 'login'
+
     - task: AzureCLI@2
+      displayName: 'Terraform Apply'
       inputs:
         azureSubscription: $(azureServiceConnection)
         scriptType: bash
         scriptLocation: inlineScript
         inlineScript: |
-          echo "Logged in to Azure"
-          az account show
+          set -e
 
-          echo "Installing Terraform"
-          TERRAFORM_VERSION=1.5.7
-          wget https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
-          unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+          echo "Verify Kubernetes access"
+          kubectl cluster-info
+          kubectl get nodes
+
+          echo "Install Terraform"
+          TERRAFORM_VERSION=1.14.3
+          wget -q https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+          unzip -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip
           sudo mv terraform /usr/local/bin/
           terraform version
 
           cd $(terraformWorkingDirectory)
 
-          echo "Initializing Terraform"
+          echo "Terraform init"
           terraform init
-          
-          terraform import module.cluster.azurerm_kubernetes_cluster.aks[0] /subscriptions/fef0d2c1-7999-4146-924e-93623bc4faab/resourceGroups/rg-se-vt-s7group7/providers/Microsoft.ContainerService/managedClusters/rancher-aks 
-          
-          echo "Import deployments"
-          for dep in $(kubectl get deployments -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
-            if ! terraform state list | grep -q "^kubernetes_deployment\.${dep}$"; then
-              echo "Importing deployment ${dep}"
-              terraform import kubernetes_deployment.${dep} ${NAMESPACE}/${dep}
-            fi
-          done
 
-          echo "Import services"
-          for svc in $(kubectl get svc -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
-            if ! terraform state list | grep -q "^kubernetes_service\.${svc}$"; then
-              echo "Importing service ${svc}"
-              terraform import kubernetes_service.${svc} ${NAMESPACE}/${svc}
-            fi
-          done
+          # NAMESPACE=grocerbuddy
 
+          # for dep in $(kubectl get deploy -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
+          #   terraform import \
+          #     kubernetes_deployment.${dep} \
+          #     ${NAMESPACE}/${dep}
+          # done
 
-          echo "Planning Terraform"
+          # NAMESPACE=grocerbuddy-testing
+
+          # for dep in $(kubectl get deploy -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
+          #   terraform import \
+          #     kubernetes_deployment.${dep} \
+          #     ${NAMESPACE}/${dep}
+          # done 
+
+          # NAMESPACE=grocerbuddy-acceptance
+
+          # for dep in $(kubectl get deploy -n $NAMESPACE -o jsonpath='{.items[*].metadata.name}'); do
+          #   terraform import \
+          #     kubernetes_deployment.${dep} \
+          #     ${NAMESPACE}/${dep}
+          # done 
+
+          echo "Terraform plan"
           terraform plan -out=tfplan
 
-          echo "Applying Terraform"
-          terraform apply -input=false -auto-approve tfplan
-      displayName: 'Terraform import/init/plan/apply'
-
-
+          echo "Terraform apply"
+          terraform apply -auto-approve tfplan

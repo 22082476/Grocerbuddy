@@ -1,13 +1,12 @@
-trigger: none
-pr:
+trigger:
   branches:
     include:
-      - '*'
+      - main
 
 variables:
   BACKEND_IMAGE_NAME: grocerbuddy-backend
   FRONTEND_IMAGE_NAME: grocerbuddy-frontend
-  # SONARQUBE_SERVICE: SonarQube   # Replace with your SonarQube service connection
+  SONARQUBE_SERVICE: SonarQube
 
 stages:
 
@@ -20,7 +19,7 @@ stages:
       vmImage: ubuntu-latest
     steps:
     - checkout: self
-      fetchDepth: 0  # Required for accurate blame information and PR decoration
+      fetchDepth: 0
 
     - task: UseDotNet@2
       displayName: 'Install .NET SDK'
@@ -29,6 +28,8 @@ stages:
         version: '9.x'
 
     - task: SonarQubePrepare@7
+      displayName: "Prepare SonarQube (Backend)"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
       inputs:
         SonarQube: $(SONARQUBE_SERVICE)
         scannerMode: 'MSBuild'
@@ -36,9 +37,7 @@ stages:
         projectName: 'GrocerBuddy Backend'
         extraProperties: |
           sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
-      displayName: "Prepare SonarQube (Backend)"
 
-    # Build & Test on Host for SonarQube
     - task: DotNetCoreCLI@2
       displayName: 'Restore'
       inputs:
@@ -61,13 +60,14 @@ stages:
 
     - task: SonarQubeAnalyze@7
       displayName: "Analyze Backend with SonarQube"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
 
     - task: SonarQubePublish@7
+      displayName: "Publish Backend SonarQube Results"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
       inputs:
         pollingTimeoutSec: '300'
-      displayName: "Publish Backend SonarQube Results"
 
-    # Build backend Docker image (Packaging)
     - task: Docker@2
       inputs:
         command: build
@@ -76,10 +76,6 @@ stages:
         tags: ci-build-backend
       displayName: "Build Backend Docker Image"
 
-
-# ========================
-# Frontend Build + Test + SonarQube on Host
-# ========================
 - stage: Frontend
   displayName: "Frontend Build, Test & SonarQube"
   dependsOn: Backend
@@ -97,20 +93,6 @@ stages:
         versionSpec: '22.x'
       displayName: 'Install Node.js'
 
-    - task: SonarQubePrepare@7
-      inputs:
-        SonarQube: $(SONARQUBE_SERVICE)
-        scannerMode: 'CLI'
-        configMode: 'manual'
-        cliProjectKey: 'grocerbuddy-frontend'
-        cliProjectName: 'GrocerBuddy Frontend'
-        cliSources: 'grocer-buddy-app'
-        extraProperties: |
-          sonar.javascript.lcov.reportPaths=grocer-buddy-app/coverage/lcov.info
-          sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**
-      displayName: "Prepare SonarQube (Frontend)"
-
-    # Build & Test on Host for SonarQube
     - script: |
         npm ci
         npm run build
@@ -122,16 +104,30 @@ stages:
       workingDirectory: grocer-buddy-app
       displayName: "Test Frontend (Host)"
 
-    # SonarQube analysis
+    - task: SonarQubePrepare@7
+      displayName: "Prepare SonarQube (Frontend)"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
+      inputs:
+        SonarQube: $(SONARQUBE_SERVICE)
+        scannerMode: 'CLI'
+        configMode: 'manual'
+        cliProjectKey: 'grocerbuddy-frontend'
+        cliProjectName: 'GrocerBuddy Frontend'
+        cliSources: 'grocer-buddy-app'
+        extraProperties: |
+          sonar.javascript.lcov.reportPaths=grocer-buddy-app/coverage/lcov.info
+          sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**
+
     - task: SonarQubeAnalyze@7
       displayName: "Analyze Frontend with SonarQube"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
 
     - task: SonarQubePublish@7
+      displayName: "Publish Frontend SonarQube Results"
+      condition: eq(variables['Build.SourceBranchName'], 'main')
       inputs:
         pollingTimeoutSec: '300'
-      displayName: "Publish Frontend SonarQube Results"
 
-    # Build frontend Docker image (Packaging)
     - task: Docker@2
       inputs:
         command: build

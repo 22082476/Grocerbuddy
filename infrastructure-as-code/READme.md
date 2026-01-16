@@ -8,7 +8,10 @@
 ```
 
 ```sh
-kubectl create secret tls api-grocerbuddy-tls --namespace=grocerbuddy --cert=C:\Certbot\live\api.grocerbuddy.eu\fullchain.pem --key= C:\Certbot\live\api.grocerbuddy.eu\privkey.pem
+kubectl create secret tls api-grocerbuddy-tls `
+  --namespace grocerbuddy `
+  --cert "C:\Certbot\live\api.grocerbuddy.eu\fullchain.pem" `
+  --key  "C:\Certbot\live\api.grocerbuddy.eu\privkey.pem"
 ```
 ### Frontend
 .eu\fullchain.pem --key= C:\Certbot\live\api.grocerbuddy.eu\privkey.pem

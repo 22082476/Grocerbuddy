@@ -1,4 +1,4 @@
-resource "kubernetes_deployment" "backend" {
+resource "kubernetes_deployment_v1" "backend" {
   metadata {
     name      = "grocerbuddy-backend"
     namespace = var.namespace.prod
@@ -43,7 +43,7 @@ resource "kubernetes_deployment" "backend" {
   }
 }
 
-resource "kubernetes_deployment" "frontend" {
+resource "kubernetes_deployment_v1" "frontend" {
   metadata {
     name      = "grocerbuddy-frontend"
     namespace = var.namespace.prod
@@ -87,7 +87,7 @@ resource "kubernetes_deployment" "frontend" {
   }
 }
 
-resource "kubernetes_deployment" "backend_testing" {
+resource "kubernetes_deployment_v1" "backend_testing" {
   metadata {
     name      = "grocerbuddy-backend-testing"
     namespace = var.namespace.testing
@@ -97,7 +97,7 @@ resource "kubernetes_deployment" "backend_testing" {
   }
 
   spec {
-    replicas = 0
+    replicas = 1
 
     selector {
       match_labels = {
@@ -121,9 +121,9 @@ resource "kubernetes_deployment" "backend_testing" {
           name  = "grocerbuddy-backend-testing"
           image = var.backend.image.testing
           image_pull_policy = "Always"
-          command = ["/bin/sh", "-c", "dotnet watch run --urls http://0.0.0.0:8000"]
+          command = ["/bin/sh", "-c", "dotnet watch run --urls http://0.0.0.0:4000"]
           port {
-            container_port = 8000
+            container_port = 4000
           }
         }
       }
@@ -131,7 +131,7 @@ resource "kubernetes_deployment" "backend_testing" {
   }
 }
 
-resource "kubernetes_deployment" "frontend_testing" {
+resource "kubernetes_deployment_v1" "frontend_testing" {
   metadata {
     name      = "grocerbuddy-frontend-testing"
     namespace = var.namespace.testing
@@ -141,7 +141,7 @@ resource "kubernetes_deployment" "frontend_testing" {
   }
 
   spec {
-    replicas = 0
+    replicas = 1
 
     selector {
       match_labels = {
@@ -167,7 +167,7 @@ resource "kubernetes_deployment" "frontend_testing" {
           image_pull_policy = "Always"
 
           port {
-            container_port = 8080
+            container_port = 80
           }
         }
       }
@@ -175,7 +175,7 @@ resource "kubernetes_deployment" "frontend_testing" {
   }
 }
 
-resource "kubernetes_deployment" "backend_acceptance" {
+resource "kubernetes_deployment_v1" "backend_acceptance" {
   metadata {
     name      = "grocerbuddy-backend-acceptance"
     namespace = var.namespace.acceptance
@@ -185,7 +185,7 @@ resource "kubernetes_deployment" "backend_acceptance" {
   }
 
   spec {
-    replicas = 0
+    replicas = 1
 
     selector {
       match_labels = {
@@ -209,9 +209,9 @@ resource "kubernetes_deployment" "backend_acceptance" {
           name  = "grocerbuddy-backend-acceptance"
           image = var.backend.image.acceptance
           image_pull_policy = "Always"
-          command = ["/bin/sh", "-c", "dotnet watch run --urls http://0.0.0.0:9000"]
+          command = ["/bin/sh", "-c", "dotnet watch run --urls http://0.0.0.0:4000"]
           port {
-            container_port = 9000
+            container_port = 4000
           }
         }
       }
@@ -219,7 +219,7 @@ resource "kubernetes_deployment" "backend_acceptance" {
   }
 }
 
-resource "kubernetes_deployment" "frontend_acceptance" {
+resource "kubernetes_deployment_v1" "frontend_acceptance" {
   metadata {
     name      = "grocerbuddy-frontend-acceptance"
     namespace = var.namespace.acceptance
@@ -229,7 +229,7 @@ resource "kubernetes_deployment" "frontend_acceptance" {
   }
 
   spec {
-    replicas = 0
+    replicas = 1
 
     selector {
       match_labels = {
@@ -255,7 +255,7 @@ resource "kubernetes_deployment" "frontend_acceptance" {
           image_pull_policy = "Always"
 
           port {
-            container_port = 9090
+            container_port = 80
           }
         }
       }

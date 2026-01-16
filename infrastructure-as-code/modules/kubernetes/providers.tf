@@ -29,5 +29,6 @@ provider "helm" {
 
 provider "grafana" {
   url  = "http://${var.grafana.hostname}"
+  # url  = "http://grafana.monitoring.svc.cluster.local:3000"
   auth = "${var.grafana.admin_user}:${var.grafana.admin_password}"
 }
