@@ -1,3 +1,12 @@
+using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
+using GrocerBuddyApi.Controllers;
+using GrocerBuddyApi.Contracts;
+using ControllersUnitTest.Helpers;
+using Xunit;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class UserProfileControllerUnitTest
 {

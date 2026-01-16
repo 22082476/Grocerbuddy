@@ -1,9 +1,15 @@
+using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
 using GrocerBuddyApi.Controllers;
+using ControllersUnitTest.Helpers;
 using Xunit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Linq;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class ProductControllerUnitTest
 {
@@ -56,7 +62,7 @@ public class ProductControllerUnitTest
             Quantity = 3
         };
 
-        var result = await controller.CreateProduct(product);
+        var result = await controller.CreateProduct(product, CancellationToken.None);
 
         var createdResult = Assert.IsType<CreatedAtActionResult>(result);
         Assert.Equal(nameof(ProductController.GetProductById), createdResult.ActionName);
@@ -83,7 +89,7 @@ public class ProductControllerUnitTest
             Quantity = 1
         };
 
-        var result = await controller.CreateProduct(product);
+        var result = await controller.CreateProduct(product, CancellationToken.None);
 
         Assert.IsType<BadRequestObjectResult>(result);
         Assert.Empty(context.Products);
@@ -192,7 +198,7 @@ public class ProductControllerUnitTest
 
         product.Name = "Updated Product";
         product.Quantity = 5;
-        var result = await controller.UpdateProduct(product.Id, product);
+        var result = await controller.UpdateProduct(product.Id, product, CancellationToken.None);
 
         Assert.IsType<NoContentResult>(result);
         var updated = context.Products.Find(product.Id);
@@ -214,7 +220,7 @@ public class ProductControllerUnitTest
             Category = ProductCategory.Small
         };
 
-        var result = await controller.UpdateProduct(999, product);
+        var result = await controller.UpdateProduct(999, product, CancellationToken.None);
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Contains("komen niet overeen", badRequest.Value!.ToString()!);
@@ -234,7 +240,7 @@ public class ProductControllerUnitTest
             Category = ProductCategory.Large
         };
 
-        var result = await controller.UpdateProduct(999, product);
+        var result = await controller.UpdateProduct(999, product, CancellationToken.None);
 
         Assert.IsType<NotFoundResult>(result);
     }

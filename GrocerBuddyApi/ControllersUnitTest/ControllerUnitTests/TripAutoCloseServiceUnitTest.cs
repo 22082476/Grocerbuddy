@@ -1,7 +1,16 @@
 using GrocerBuddyApi.Services;
+using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System.Threading;
+using System.Threading.Tasks;
+using System;
+using System.Linq;
+using Xunit;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class TripAutoCloseServiceUnitTest
 {

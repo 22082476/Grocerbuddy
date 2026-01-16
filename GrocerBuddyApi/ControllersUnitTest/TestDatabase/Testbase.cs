@@ -1,3 +1,4 @@
+using GrocerBuddyApi;
 using Microsoft.EntityFrameworkCore;
 
 namespace ControllersUnitTest.Helpers

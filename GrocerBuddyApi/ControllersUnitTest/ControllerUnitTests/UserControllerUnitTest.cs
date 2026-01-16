@@ -1,4 +1,13 @@
+using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
+using GrocerBuddyApi.Controllers;
+using GrocerBuddyApi.Contracts;
+using ControllersUnitTest.Helpers;
+using Xunit;
+using Microsoft.AspNetCore.Mvc;
 using BCryptNet = BCrypt.Net.BCrypt;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class UserControllerUnitTest
 {

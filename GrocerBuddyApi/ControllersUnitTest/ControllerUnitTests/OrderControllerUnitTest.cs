@@ -1,11 +1,17 @@
+using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
 using GrocerBuddyApi.Controllers;
+using ControllersUnitTest.Helpers;
 using Xunit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using System;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class OrderControllerUnitTest
 {
@@ -55,7 +61,7 @@ public class OrderControllerUnitTest
             }
         };
 
-        var result = await controller.CreateOrder(dto);
+        var result = await controller.CreateOrder(dto, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(result);
         Assert.NotNull(okResult.Value);
@@ -84,7 +90,7 @@ public class OrderControllerUnitTest
             }
         };
 
-        var result = await controller.CreateOrder(dto);
+        var result = await controller.CreateOrder(dto, CancellationToken.None);
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Equal("Invalid town.", badRequest.Value);
@@ -125,7 +131,7 @@ public class OrderControllerUnitTest
             }
         };
 
-        var result = await controller.CreateOrder(dto);
+        var result = await controller.CreateOrder(dto, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(result);
         var order = context.Orders.Single();
@@ -386,7 +392,7 @@ public class OrderControllerUnitTest
         context.Orders.Add(order);
         context.SaveChanges();
 
-        var result = await controller.PostPendingOrdersDecline(order.OrderId);
+        var result = await controller.PostPendingOrdersDecline(order.OrderId, CancellationToken.None);
 
         var okResult = Assert.IsType<OkResult>(result);
         var updatedOrder = context.Orders.Find(order.OrderId);
@@ -426,7 +432,7 @@ public class OrderControllerUnitTest
         context.SaveChanges();
 
         order.Status = OrderStatus.Accepted;
-        var result = await controller.UpdateOrder(order.OrderId, order);
+        var result = await controller.UpdateOrder(order.OrderId, order, CancellationToken.None);
 
         Assert.IsType<NoContentResult>(result);
         var updated = context.Orders.Find(order.OrderId);
@@ -441,7 +447,7 @@ public class OrderControllerUnitTest
 
         var order = new OrderModel { OrderId = 1, RequesterId = 1, TownModelId = 1 };
 
-        var result = await controller.UpdateOrder(999, order);
+        var result = await controller.UpdateOrder(999, order, CancellationToken.None);
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result);
         Assert.Contains("komen niet overeen", badRequest.Value!.ToString()!);

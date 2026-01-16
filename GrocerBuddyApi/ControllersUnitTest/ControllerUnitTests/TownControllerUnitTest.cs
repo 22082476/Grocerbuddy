@@ -1,6 +1,16 @@
-﻿namespace ControllersUnitTest
-{
-public class TownModelControllerTests {
+﻿using GrocerBuddyApi;
+using GrocerBuddyApi.Models;
+using GrocerBuddyApi.Controllers;
+using ControllersUnitTest.Helpers;
+using Xunit;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+using System.Linq;
+using System.Collections.Generic;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
+
+public class TownModelControllerUnitTests {
     
     [Fact]
    public async Task GetAllTownModels_ShouldReturnSeededTowns()
@@ -40,7 +50,7 @@ public class TownModelControllerTests {
             };
 
         // Act
-        var result = await controller.Create(newTown) as CreatedAtActionResult;
+        var result = await controller.Create(newTown, CancellationToken.None) as CreatedAtActionResult;
 
         // Assert
         Assert.NotNull(result);
@@ -53,6 +63,5 @@ public class TownModelControllerTests {
         var townInDb = await context.TownModel.FindAsync(newTown.Id);
         Assert.NotNull(townInDb);
         Assert.Equal("Teststad", townInDb.TownName);
-        }
     }
 }
