@@ -59,6 +59,7 @@ builder.Services.AddCors(options =>
         }
     });
 });
+builder.Services.AddHttpMetrics();
 
 var app = builder.Build();
 
@@ -83,6 +84,8 @@ app.UseCors(reactAppPolicy);
 
 app.MapEmailEndpoints();
 app.MapControllers();
+app.UseHttpMetrics();
+app.MapMetrics("/metrics");
 
 app.Run();
 
