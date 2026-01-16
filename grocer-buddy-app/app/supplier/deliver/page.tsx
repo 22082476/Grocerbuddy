@@ -20,6 +20,33 @@ const DeliverPage: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [offsetTouched, setOffsetTouched] = useState(false);
+  const [capacityInputs, setCapacityInputs] = useState({
+    SmallCapacity: String(supplierFormData?.Capacity?.SmallCapacity ?? 0),
+    MediumCapacity: String(supplierFormData?.Capacity?.MediumCapacity ?? 0),
+    LargeCapacity: String(supplierFormData?.Capacity?.LargeCapacity ?? 0),
+  });
+  const handleCapacityKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedKeys = [
+      "Backspace",
+      "Delete",
+      "Tab",
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+    ];
+
+    if (allowedKeys.includes(event.key)) return;
+    if (/^\d$/.test(event.key)) return;
+    event.preventDefault();
+  };
+
+  const handleCapacityPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    if (!/^\d*$/.test(pasted)) {
+      event.preventDefault();
+    }
+  };
 
   useEffect(() => {
     // Pre-fill town based on session data.
@@ -33,6 +60,18 @@ const DeliverPage: React.FC = () => {
       }
     }
   }, [session]);
+
+  useEffect(() => {
+    if (!allTowns.length || !supplierFormData) return;
+    if (supplierFormData.TownModelId && supplierFormData.TownModelId !== 0) return;
+    const madridTown = allTowns.find((town) => town.name?.trim().toLowerCase() === "madrid");
+    const fallbackTownId = madridTown?.id ?? allTowns[0]?.id;
+    if (!fallbackTownId) return;
+    updateSupplierFormData((prev) => ({
+      ...prev,
+      TownModelId: fallbackTownId,
+    }));
+  }, [allTowns, supplierFormData, updateSupplierFormData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -76,11 +115,35 @@ const DeliverPage: React.FC = () => {
   };
 
   const handleTripCapacityChange = (e: React.ChangeEvent<HTMLInputElement>, type: "small" | "medium" | "large") => {
-    const { name, value } = e.target;
+    const { value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
+    const capacityKey =
+      type === "small"
+        ? "SmallCapacity"
+        : type === "medium"
+          ? "MediumCapacity"
+          : "LargeCapacity";
 
-    const numericValue = parseInt(value, 10);
-    if (Number.isNaN(numericValue) || numericValue < 0) return;
+    if (!/^\d*$/.test(value)) return;
+
+    setCapacityInputs((prev) => ({
+      ...prev,
+      [capacityKey]: value,
+    }));
+
+    if (value === "") {
+      updateSupplierFormData({
+        ...currentData,
+        Capacity: {
+          ...currentData.Capacity,
+          [capacityKey]: 0,
+        },
+      });
+      return;
+    }
+
+    const numericValue = Number(value);
+    if (!Number.isFinite(numericValue) || !Number.isInteger(numericValue) || numericValue < 0) return;
 
     const updatedCapacity = { ...currentData.Capacity };
     if (type === "small") {
@@ -233,9 +296,14 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.SmallCapacity || 0}
+                  value={capacityInputs.SmallCapacity}
                   name="SmallCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "small")}
                 />
               </div>
@@ -244,9 +312,14 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.MediumCapacity || 0}
+                  value={capacityInputs.MediumCapacity}
                   name="MediumCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
                 />
               </div>
@@ -255,9 +328,14 @@ const DeliverPage: React.FC = () => {
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.LargeCapacity || 0}
+                  value={capacityInputs.LargeCapacity}
                   name="LargeCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "large")}
                 />
               </div>
