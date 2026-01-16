@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from 'next/navigation';
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import DatePicker from "react-datepicker";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { SupplierFormData } from "@/contexts/SupplierContext/SupplierTypes";
 import { ArrowLeft } from "lucide-react";
@@ -12,10 +14,39 @@ import style from "./deliver.module.css";
 
 const DeliverPage: React.FC = () => {
   const session = useSession();
+  const { t } = useTranslation();
   const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
   const router = useRouter();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offsetTouched, setOffsetTouched] = useState(false);
+  const [capacityInputs, setCapacityInputs] = useState({
+    SmallCapacity: String(supplierFormData?.Capacity?.SmallCapacity ?? 0),
+    MediumCapacity: String(supplierFormData?.Capacity?.MediumCapacity ?? 0),
+    LargeCapacity: String(supplierFormData?.Capacity?.LargeCapacity ?? 0),
+  });
+  const handleCapacityKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const allowedKeys = [
+      "Backspace",
+      "Delete",
+      "Tab",
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+    ];
+
+    if (allowedKeys.includes(event.key)) return;
+    if (/^\d$/.test(event.key)) return;
+    event.preventDefault();
+  };
+
+  const handleCapacityPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    if (!/^\d*$/.test(pasted)) {
+      event.preventDefault();
+    }
+  };
 
   useEffect(() => {
     // Pre-fill town based on session data.
@@ -30,25 +61,47 @@ const DeliverPage: React.FC = () => {
     }
   }, [session]);
 
+  useEffect(() => {
+    if (!allTowns.length || !supplierFormData) return;
+    if (supplierFormData.TownModelId && supplierFormData.TownModelId !== 0) return;
+    const madridTown = allTowns.find((town) => town.name?.trim().toLowerCase() === "madrid");
+    const fallbackTownId = madridTown?.id ?? allTowns[0]?.id;
+    if (!fallbackTownId) return;
+    updateSupplierFormData((prev) => ({
+      ...prev,
+      TownModelId: fallbackTownId,
+    }));
+  }, [allTowns, supplierFormData, updateSupplierFormData]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
     updateSupplierFormData({ ...currentData, [name]: value });
   };
 
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+  const handleDateSelect = (field: "TripOffsetDate" | "TripStartDate") => (date: Date | null) => {
+    if (!date) return;
     const currentData = supplierFormData as SupplierFormData;
 
-    const selectedDate = new Date(value);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    if (selectedDate >= today) {
-      updateSupplierFormData({ ...currentData, [name]: selectedDate });
-    } else {
-      alert("Please select a valid date that is today or in the future.");
+    if (field === "TripOffsetDate") {
+      setOffsetTouched(true);
+      updateSupplierFormData({ ...currentData, TripOffsetDate: date });
+      return;
     }
+
+    if (!offsetTouched) {
+      const derivedOffset = new Date(date.getTime() - 60 * 60 * 1000);
+      const now = new Date();
+      const safeOffset = derivedOffset < now ? now : derivedOffset;
+      updateSupplierFormData({
+        ...currentData,
+        TripStartDate: date,
+        TripOffsetDate: safeOffset,
+      });
+      return;
+    }
+
+    updateSupplierFormData({ ...currentData, TripStartDate: date });
   };
 
   const handleTownChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -62,11 +115,35 @@ const DeliverPage: React.FC = () => {
   };
 
   const handleTripCapacityChange = (e: React.ChangeEvent<HTMLInputElement>, type: "small" | "medium" | "large") => {
-    const { name, value } = e.target;
+    const { value } = e.target;
     const currentData = supplierFormData as SupplierFormData;
+    const capacityKey =
+      type === "small"
+        ? "SmallCapacity"
+        : type === "medium"
+          ? "MediumCapacity"
+          : "LargeCapacity";
 
-    const numericValue = parseInt(value, 10);
-    if (Number.isNaN(numericValue) || numericValue < 0) return;
+    if (!/^\d*$/.test(value)) return;
+
+    setCapacityInputs((prev) => ({
+      ...prev,
+      [capacityKey]: value,
+    }));
+
+    if (value === "") {
+      updateSupplierFormData({
+        ...currentData,
+        Capacity: {
+          ...currentData.Capacity,
+          [capacityKey]: 0,
+        },
+      });
+      return;
+    }
+
+    const numericValue = Number(value);
+    if (!Number.isFinite(numericValue) || !Number.isInteger(numericValue) || numericValue < 0) return;
 
     const updatedCapacity = { ...currentData.Capacity };
     if (type === "small") {
@@ -88,15 +165,15 @@ const DeliverPage: React.FC = () => {
     const shoppingDate = supplierFormData.TripStartDate;
 
     if (offsetDate < today) {
-      alert("Offset date cannot be in the past.");
+      alert(t("Offset date cannot be in the past."));
       return false;
     }
     if (shoppingDate < today) {
-      alert("Shopping date cannot be in the past.");
+      alert(t("Shopping date cannot be in the past."));
       return false;
     }
     if (offsetDate > shoppingDate) {
-      alert("Offset date must be before or equal to the shopping date.");
+      alert(t("Offset date must be before or equal to the shopping date."));
       return false;
     }
 
@@ -112,7 +189,7 @@ const DeliverPage: React.FC = () => {
     if (session && session.id) {
       supplierForm.SupplierId = session.id;
     } else {
-      setError("User session not found. Please log in again.");
+      setError(t("User session not found. Please log in again."));
       return;
     }
 
@@ -121,7 +198,7 @@ const DeliverPage: React.FC = () => {
       (supplierForm?.Capacity.LargeCapacity || 0);
 
     if (capacitySum === 0) {
-      setError("Please specify at least one item in trip capacity.");
+      setError(t("Please specify at least one item in trip capacity."));
       return;
     }
     if (!checkDateValidity()) {
@@ -136,7 +213,7 @@ const DeliverPage: React.FC = () => {
         }, 1200);
       }
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("Something went wrong. Please try again."));
     }
   };
 
@@ -148,9 +225,9 @@ const DeliverPage: React.FC = () => {
       transition={{ duration: 0.22 }}
     >
 
-      <nav className={homeButtonStyles.accent_button_wrapper} aria-label="Back to dashboard">
-        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label="Back to dashboard">
-          Back to dashboard
+      <nav className={homeButtonStyles.accent_button_wrapper} aria-label={t("Back to dashboard")}>
+        <AccentButton href="/supplier" icon={<ArrowLeft />} aria-label={t("Back to dashboard")}>
+          {t("Back to dashboard")}
         </AccentButton>
       </nav>
 
@@ -161,16 +238,18 @@ const DeliverPage: React.FC = () => {
         transition={{ duration: 0.28, delay: 0.05 }}
       >
         <div className={style.form_card__header}>
-          <h1 className={style.form_card__title}>Offer a delivery</h1>
+          <h1 className={style.form_card__title}>{t("Offer a delivery")}</h1>
           <span className={style.form_card__subtitle}>
-            Thanks {session.firstName || "there"}! Share your trip details so neighbors can send requests.
+            {t("Thanks {{name}}! Share your trip details so neighbors can send requests.", {
+              name: session.firstName || t("there"),
+            })}
           </span>
         </div>
 
         {!formSubmitted && supplierFormData !== null && (
           <form className={style.form_grid} onSubmit={submitForm}>
             <div className={style.form_field}>
-              <label className={style.form_label}>Display name</label>
+              <label className={style.form_label}>{t("Display name")}</label>
               <input
                 className={style.form_input}
                 type="text"
@@ -181,7 +260,7 @@ const DeliverPage: React.FC = () => {
               />
             </div>
             <div className={style.form_field}>
-              <label className={style.form_label}>Town</label>
+              <label className={style.form_label}>{t("Town")}</label>
               <select
                 className={style.form_select}
                 value={supplierFormData?.TownModelId ?? ""}
@@ -198,7 +277,7 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Supermarket</label>
+              <label className={style.form_label}>{t("Supermarket")}</label>
               <input
                 className={style.form_input}
                 type="text"
@@ -210,74 +289,103 @@ const DeliverPage: React.FC = () => {
               />
             </div>
 
-            <div className={style.form_field_capacity}>
-              <label className={style.form_label}>Trip capacity</label>
+            <div className={`${style.form_field_capacity} ${style.form_field__full}`}>
+              <label className={style.form_label}>{t("Trip Capacity")}</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Small items:</label>
+                <label className={style.form_label_small}>{t("Small items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.SmallCapacity || 0}
+                  value={capacityInputs.SmallCapacity}
                   name="SmallCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "small")}
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Medium items:</label>
+                <label className={style.form_label_small}>{t("Medium items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.MediumCapacity || 0}
+                  value={capacityInputs.MediumCapacity}
                   name="MediumCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>Large items:</label>
+                <label className={style.form_label_small}>{t("Large items")}:</label>
                 <input
                   className={style.form_input}
                   type="number"
-                  value={supplierFormData?.Capacity?.LargeCapacity || 0}
+                  value={capacityInputs.LargeCapacity}
                   name="LargeCapacity"
-                  required
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  pattern="\d*"
+                  onKeyDown={handleCapacityKeyDown}
+                  onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "large")}
                 />
               </div>
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Trip date closing offset</label>
-              <input
-                className={style.form_input}
-                type="datetime-local"
-                value={
-                  supplierFormData?.TripOffsetDate ? supplierFormData.TripOffsetDate.toISOString().slice(0, 16) : ""
-                }
-                onChange={handleDateChange}
-                name="TripOffsetDate"
-                required
-              />
+              <label className={style.form_label}>{t("Order cutoff time")}</label>
+              <p className={style.form_hint}>
+                {t("Set the latest time neighbors can add items to your trip.")}
+              </p>
+              <div className={style.datepicker_field}>
+                <DatePicker
+                  selected={supplierFormData?.TripOffsetDate ?? null}
+                  onChange={handleDateSelect("TripOffsetDate")}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="Pp"
+                  minDate={new Date()}
+                  className={style.form_input}
+                  wrapperClassName={style.datepicker_wrapper}
+                  calendarClassName={style.datepicker_calendar}
+                  popperClassName={style.datepicker_popper}
+                  required
+                />
+              </div>
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>Trip date</label>
-              <input
-                className={style.form_input}
-                type="datetime-local"
-                value={
-                  supplierFormData?.TripStartDate ? supplierFormData.TripStartDate.toISOString().slice(0, 16) : ""
-                }
-                onChange={handleDateChange}
-                name="TripStartDate"
-                required
-              />
+              <label className={style.form_label}>{t("Trip date")}</label>
+              <p className={style.form_hint}>{t("Choose when you plan to go shopping.")}</p>
+              <div className={style.datepicker_field}>
+                <DatePicker
+                  selected={supplierFormData?.TripStartDate ?? null}
+                  onChange={handleDateSelect("TripStartDate")}
+                  showTimeSelect
+                  timeIntervals={15}
+                  dateFormat="Pp"
+                  minDate={supplierFormData?.TripOffsetDate ?? new Date()}
+                  className={style.form_input}
+                  wrapperClassName={style.datepicker_wrapper}
+                  calendarClassName={style.datepicker_calendar}
+                  popperClassName={style.datepicker_popper}
+                  required
+                />
+              </div>
             </div>
 
             <div className={style.form_actions}>
               <button className={style.form_submit_button} type="submit">
-                Submit trip
+                {t("Submit trip")}
               </button>
               <div className={style.form_status}>
                 {error && <span className={style["form_status--error"]}>{error}</span>}
@@ -289,10 +397,10 @@ const DeliverPage: React.FC = () => {
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
             <span className={`${style.form_status} ${style["form_status--success"]}`}>
-              Trip registered! We'll notify nearby requests.
+              {t("Trip registered! We'll notify nearby requests.")}
             </span>
             <div style={{ marginTop: 12 }}>
-              <AccentButton href="/supplier">Back to supplier</AccentButton>
+              <AccentButton href="/supplier">{t("Back to supplier")}</AccentButton>
             </div>
           </div>
         )}

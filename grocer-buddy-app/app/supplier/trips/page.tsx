@@ -28,6 +28,7 @@ export type TripCard = {
 const allStatuses = ["Open", "Pending", "InProgress", "Closed", "Cancelled"];
 
 export const StatusBadge = ({ status }: { status: string }) => {
+  const { t } = useTranslation();
   const getStatusStyle = (s: string) => {
     switch (s) {
       case "Open": return style.badge_green;
@@ -38,7 +39,7 @@ export const StatusBadge = ({ status }: { status: string }) => {
       default: return style.badge_gray;
     }
   };
-  return <span className={`${style.badge} ${getStatusStyle(status)}`}>{status}</span>;
+  return <span className={`${style.badge} ${getStatusStyle(status)}`}>{t(status)}</span>;
 };
 
 export const CapacityBar = ({ label, total, remaining }: { label: string, total: number, remaining: number }) => {
@@ -93,7 +94,7 @@ const SupplierTripsPage = () => {
     return activeTrips.map((trip: any): TripCard => {
       const currentTrip: TripCard = {
         id: trip.tripId,
-        town: allTowns.find((town) => town.id === trip.townModelId)?.name || "Unknown Town",
+        town: allTowns.find((town) => town.id === trip.townModelId)?.name || t("Unknown Town"),
         supermarket: trip.supermarket,
         status: trip.status,
         departureOffset: `${t("Closing time")}: ${new Date(trip.tripOffsetDate).toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
@@ -203,7 +204,7 @@ const SupplierTripsPage = () => {
                     <span className={style.town_name}> - {trip.supermarket}</span>
                   </div>
                   <div>
-                    <StatusBadge status={t(trip.status)} />
+                    <StatusBadge status={trip.status} />
                     {trip.status === "Pending" && (
                       <span
                         style={{
@@ -289,7 +290,7 @@ const SupplierTripsPage = () => {
                 return (<div key={trip.id}>
                   <div className={style.modal_trip_header}>
                     <h3 className={style.modal_trip_title}>
-                      {t("Trip to")} {trip.town} - {trip.supermarket} <StatusBadge status={t(trip.status)} />
+                      {t("Trip to")} {trip.town} - {trip.supermarket} <StatusBadge status={trip.status} />
                     </h3>
                     <h4 className={style.modal_trip_title}>
                       {trip.departureOffset}

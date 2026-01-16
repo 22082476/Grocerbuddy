@@ -2,6 +2,7 @@
 import { User } from "lucide-react";
 import { AccentButton } from "@/components/accentButton";
 import { Order } from "@/contexts/SupplierContext/SupplierTypes";
+import { useTranslation } from "react-i18next";
 import style from "./trips.module.css";
 
 type OrderCardProps = {
@@ -12,20 +13,21 @@ type OrderCardProps = {
 };
 
 export const OrderCard = ({ order, isPending, onAccept, onDecline }: OrderCardProps) => {
+  const { t } = useTranslation();
   return (
     <div className={style.pending_order_card}>
       <div className={style.pending_order_header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <User size={16} />
             <span>
-            Requester: <strong>{order.requester.fullName}</strong> - {order.requester.city}
+            {t("Requester")}: <strong>{order.requester.fullName}</strong> - {order.requester.city}
             </span>
         </div>
         
         {isPending && onAccept && onDecline && (
           <div className={style.pending_order_header_buttons}>
-            <AccentButton onClick={() => onAccept(order.orderId)}>Accept</AccentButton>
-            <AccentButton onClick={() => onDecline(order.orderId)}>Decline</AccentButton>
+            <AccentButton onClick={() => onAccept(order.orderId)}>{t("Accept")}</AccentButton>
+            <AccentButton onClick={() => onDecline(order.orderId)}>{t("Decline")}</AccentButton>
           </div>
         )}
       </div>
@@ -33,19 +35,19 @@ export const OrderCard = ({ order, isPending, onAccept, onDecline }: OrderCardPr
       <table className={style.pending_order_table}>
         <thead>
           <tr>
-            <th style={{ width: '25%' }}>Product</th>
-            <th style={{ width: '40%' }}>Description</th>
-            <th style={{ width: '15%' }}>Quantity</th>
-            <th style={{ width: '20%' }}>Category</th>
+            <th style={{ width: '25%' }}>{t("Product")}</th>
+            <th style={{ width: '40%' }}>{t("Description")}</th>
+            <th style={{ width: '15%' }}>{t("Quantity")}</th>
+            <th style={{ width: '20%' }}>{t("Category")}</th>
           </tr>
         </thead>
         <tbody>
           {order.products.map((product) => (
             <tr key={product.id}>
-              <td>{product?.name || "N/A"}</td>
-              <td title={product?.description || ""}>{product?.description || "N/A"}</td>
+              <td>{product?.name || t("N/A")}</td>
+              <td title={product?.description || ""}>{product?.description || t("N/A")}</td>
               <td>{product?.quantity || "0"}</td>
-              <td>{product?.category || "N/A"}</td>
+              <td>{product?.category ? t(product.category) : t("N/A")}</td>
             </tr>
           ))}
         </tbody>
