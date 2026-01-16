@@ -2,6 +2,8 @@ using GrocerBuddyApi.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+namespace GrocerBuddyApi.Controllers;
+
 [Route("api/[controller]")]
 [ApiController]
 public class UserProfileController(ApplicationDbContext context) : ControllerBase

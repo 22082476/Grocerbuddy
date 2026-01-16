@@ -1,3 +1,4 @@
+using GrocerBuddyApi.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace GrocerBuddyApi.Services;

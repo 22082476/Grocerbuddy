@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+namespace GrocerBuddyApi.Controllers;
+
 [Route("api/[controller]")]
 [ApiController]
 public class TownModelController : ControllerBase
@@ -20,7 +22,7 @@ public class TownModelController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] TownModel townModel)
+    public async Task<IActionResult> Create([FromBody] TownModel townModel, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -29,7 +31,7 @@ public class TownModelController : ControllerBase
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex)
         {

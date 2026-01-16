@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using BCryptNet = BCrypt.Net.BCrypt;
 
+namespace GrocerBuddyApi.Controllers;
+
 [Route("api/[controller]")]
 [ApiController]
 public class UserController(ApplicationDbContext context, IEmailService? emailService = null, IConfiguration? configuration = null) : ControllerBase

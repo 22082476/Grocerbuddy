@@ -1,6 +1,7 @@
 using DotNetEnv;
 using GrocerBuddyApi.Endpoints;
 using GrocerBuddyApi.Notifications.BuddyTrips;
+using GrocerBuddyApi;
 using GrocerBuddyApi.Services;
 using GrocerBuddyApi.Services.Email;
 using Microsoft.EntityFrameworkCore;

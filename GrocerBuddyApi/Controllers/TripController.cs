@@ -1,4 +1,5 @@
 using GrocerBuddyApi.Contracts;
+using GrocerBuddyApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,8 +16,8 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             .AsNoTracking()
             .Include(t => t.Town)
             .Include(t => t.Supplier)
-                .ThenInclude(u => u.Profile)
-                    .ThenInclude(p => p.Town)
+                .ThenInclude(u => u!.Profile)
+                    .ThenInclude(p => p!.Town)
             .Include(t => t.Orders)
                 .ThenInclude(o => o.Products)
             .Where(t => t.Status == TripStatus.Open || t.Status == TripStatus.Pending)
@@ -26,11 +27,19 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         var responses = trips.Select(t =>
         {
             var supplier = t.Supplier;
-            var displayName = !string.IsNullOrWhiteSpace(supplier?.Profile?.DisplayName)
-                ? supplier!.Profile!.DisplayName
-                : supplier is null
-                    ? "Buddy"
-                    : $"{supplier.FirstName} {supplier.LastName}".Trim();
+            string displayName;
+            if (!string.IsNullOrWhiteSpace(supplier?.Profile?.DisplayName))
+            {
+                displayName = supplier!.Profile!.DisplayName;
+            }
+            else if (supplier is null)
+            {
+                displayName = "Buddy";
+            }
+            else
+            {
+                displayName = $"{supplier.FirstName} {supplier.LastName}".Trim();
+            }
 
             string location;
             if (!string.IsNullOrWhiteSpace(t.Town?.TownName))
@@ -84,104 +93,33 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest("At least one product is required.");
         }
 
-        var trip = await context.Trips
-            .Include(t => t.Orders)
-                .ThenInclude(o => o.Products)
-            .FirstOrDefaultAsync(t => t.TripId == id, cancellationToken);
-
-        if (trip is null)
+        var (trip, requester, errorResult) = await GetTripAndRequesterAsync(id, request.RequesterId, cancellationToken);
+        if (errorResult != null)
         {
-            return NotFound();
+            return errorResult;
         }
 
-        var requester = await context.Users.FirstOrDefaultAsync(u => u.Id == request.RequesterId, cancellationToken);
-        if (requester is null)
+        var existingPending = RemoveDuplicatePendingOrders(trip!, requester!.Id);
+
+        var (incomingSmall, incomingMedium, incomingLarge, error) = CalculateIncomingVolume(request.Products);
+        if (error != null)
         {
-            return BadRequest("Requester not found.");
+            return BadRequest(error);
         }
 
-        var requesterOrders = trip.Orders.Where(o => o.RequesterId == requester.Id).ToList();
-        var existingPending = requesterOrders.FirstOrDefault(o => o.Status == OrderStatus.Pending);
-        var duplicatePendings = requesterOrders.Where(o => o.Status == OrderStatus.Pending && existingPending != null && o.OrderId != existingPending.OrderId).ToList();
-        if (duplicatePendings.Count > 0)
-        {
-            foreach (var dup in duplicatePendings)
-            {
-                context.Products.RemoveRange(dup.Products);
-            }
-            context.Orders.RemoveRange(duplicatePendings);
-        }
-
-        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
-
-        var capSmall = trip.Capacity?.SmallCapacity ?? 0;
-        var capMedium = trip.Capacity?.MediumCapacity ?? 0;
-        var capLarge = trip.Capacity?.LargeCapacity ?? 0;
-
-        var remainingSmall = Math.Max(0, capSmall - usedSmall);
-        var remainingMedium = Math.Max(0, capMedium - usedMedium);
-        var remainingLarge = Math.Max(0, capLarge - usedLarge);
-
-        int incomingSmall = 0, incomingMedium = 0, incomingLarge = 0;
-
-        foreach (var product in request.Products)
-        {
-            if (string.IsNullOrWhiteSpace(product.Name))
-            {
-                return BadRequest("Product name is required.");
-            }
-
-            if (product.Quantity <= 0)
-            {
-                return BadRequest("Quantity must be at least 1.");
-            }
-
-            switch (product.Category)
-            {
-                case ProductCategory.Small:
-                    incomingSmall += product.Quantity;
-                    break;
-                case ProductCategory.Medium:
-                    incomingMedium += product.Quantity;
-                    break;
-                case ProductCategory.Large:
-                    incomingLarge += product.Quantity;
-                    break;
-                default:
-                    return BadRequest("Invalid product category.");
-            }
-        }
-
-        if (incomingSmall > remainingSmall || incomingMedium > remainingMedium || incomingLarge > remainingLarge)
+        if (!CheckCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
         {
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var order = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, TownModelId = trip.TownModelId, Status = OrderStatus.Pending };
-
-        if (existingPending is not null)
-        {
-            context.Products.RemoveRange(existingPending.Products);
-            existingPending.Products.Clear();
-        }
-
-        order.Trip = trip;
-        order.TownModelId = trip.TownModelId;
-        order.Status = OrderStatus.Pending;
-        order.Products = request.Products.Select(p => new ProductModel
-        {
-            Name = p.Name.Trim(),
-            Description = string.IsNullOrWhiteSpace(p.Description) ? null : p.Description.Trim(),
-            Category = p.Category,
-            Quantity = p.Quantity
-        }).ToList();
+        var order = PreparePendingOrder(existingPending, requester, trip!, request.Products);
 
         if (existingPending is null)
         {
             context.Orders.Add(order);
         }
 
-        trip.Status = TripStatus.Pending;
+        trip!.Status = TripStatus.Pending;
         context.Trips.Update(trip);
 
         await context.SaveChangesAsync(cancellationToken);
@@ -239,33 +177,15 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return BadRequest(ModelState);
         }
 
-        var trip = await context.Trips
-            .Include(t => t.Orders)
-                .ThenInclude(o => o.Products)
-            .FirstOrDefaultAsync(t => t.TripId == id, cancellationToken);
-
-        if (trip is null)
+        var (trip, requester, errorResult) = await GetTripAndRequesterAsync(id, request.RequesterId, cancellationToken);
+        if (errorResult != null)
         {
-            return NotFound();
+            return errorResult;
         }
 
-        var requester = await context.Users.FirstOrDefaultAsync(u => u.Id == request.RequesterId, cancellationToken);
-        if (requester is null)
-        {
-            return BadRequest("Requester not found.");
-        }
-
-        var requesterOrders = trip.Orders.Where(o => o.RequesterId == requester.Id).ToList();
-        var existingPending = requesterOrders.FirstOrDefault(o => o.Status == OrderStatus.Pending);
-        var duplicatePendings = requesterOrders.Where(o => o.Status == OrderStatus.Pending && existingPending != null && o.OrderId != existingPending.OrderId).ToList();
-        if (duplicatePendings.Count > 0)
-        {
-            foreach (var dup in duplicatePendings)
-            {
-                context.Products.RemoveRange(dup.Products);
-            }
-            context.Orders.RemoveRange(duplicatePendings);
-        }
+        // trip and requester are not null here due to errorResult check
+        
+        var existingPending = RemoveDuplicatePendingOrders(trip!, requester!.Id);
 
         if (request.Products is null || request.Products.Count == 0)
         {
@@ -278,69 +198,18 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return NoContent();
         }
 
-        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
-
-        var capSmall = trip.Capacity?.SmallCapacity ?? 0;
-        var capMedium = trip.Capacity?.MediumCapacity ?? 0;
-        var capLarge = trip.Capacity?.LargeCapacity ?? 0;
-
-        var remainingSmall = Math.Max(0, capSmall - usedSmall);
-        var remainingMedium = Math.Max(0, capMedium - usedMedium);
-        var remainingLarge = Math.Max(0, capLarge - usedLarge);
-
-        int incomingSmall = 0, incomingMedium = 0, incomingLarge = 0;
-
-        foreach (var product in request.Products)
+        var (incomingSmall, incomingMedium, incomingLarge, volError) = CalculateIncomingVolume(request.Products);
+        if (volError != null)
         {
-            if (string.IsNullOrWhiteSpace(product.Name))
-            {
-                return BadRequest("Product name is required.");
-            }
-
-            if (product.Quantity <= 0)
-            {
-                return BadRequest("Quantity must be at least 1.");
-            }
-
-            switch (product.Category)
-            {
-                case ProductCategory.Small:
-                    incomingSmall += product.Quantity;
-                    break;
-                case ProductCategory.Medium:
-                    incomingMedium += product.Quantity;
-                    break;
-                case ProductCategory.Large:
-                    incomingLarge += product.Quantity;
-                    break;
-                default:
-                    return BadRequest("Invalid product category.");
-            }
+            return BadRequest(volError);
         }
 
-        if (incomingSmall > remainingSmall || incomingMedium > remainingMedium || incomingLarge > remainingLarge)
+        if (!CheckCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
         {
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
 
-        var targetOrder = existingPending ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, TownModelId = trip.TownModelId, Status = OrderStatus.Pending };
-
-        if (existingPending is not null)
-        {
-            context.Products.RemoveRange(existingPending.Products);
-            existingPending.Products.Clear();
-        }
-
-        targetOrder.Trip = trip;
-        targetOrder.TownModelId = trip.TownModelId;
-        targetOrder.Status = OrderStatus.Pending;
-        targetOrder.Products = request.Products.Select(p => new ProductModel
-        {
-            Name = p.Name.Trim(),
-            Description = string.IsNullOrWhiteSpace(p.Description) ? null : p.Description.Trim(),
-            Category = p.Category,
-            Quantity = p.Quantity
-        }).ToList();
+        var targetOrder = PreparePendingOrder(existingPending, requester, trip!, request.Products);
 
         if (existingPending is null)
         {
@@ -352,7 +221,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         return Ok(new
         {
             orderId = targetOrder.OrderId,
-            tripId = trip.TripId,
+            tripId = trip!.TripId,
             status = targetOrder.Status.ToString()
         });
     }
@@ -411,7 +280,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
 
         context.Trips.Add(trip);
 
-        await context.SaveChangesAsync();
+        await context.SaveChangesAsync(cancellationToken);
 
         return StatusCode(201, new 
         {
@@ -476,5 +345,116 @@ public class TripController(ApplicationDbContext context) : ControllerBase
         }).ToListAsync(cancellationToken);
 
         return Ok(trips);
+    }
+    private static bool CheckCapacity(TripModel trip, int incomingSmall, int incomingMedium, int incomingLarge)
+    {
+        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
+
+        var capSmall = trip.Capacity?.SmallCapacity ?? 0;
+        var capMedium = trip.Capacity?.MediumCapacity ?? 0;
+        var capLarge = trip.Capacity?.LargeCapacity ?? 0;
+
+        var remainingSmall = Math.Max(0, capSmall - usedSmall);
+        var remainingMedium = Math.Max(0, capMedium - usedMedium);
+        var remainingLarge = Math.Max(0, capLarge - usedLarge);
+
+        return incomingSmall <= remainingSmall && incomingMedium <= remainingMedium && incomingLarge <= remainingLarge;
+    }
+
+    private static (int small, int medium, int large, string? error) CalculateIncomingVolume(List<AcceptTripProduct> products)
+    {
+        int incomingSmall = 0, incomingMedium = 0, incomingLarge = 0;
+
+        foreach (var product in products)
+        {
+            if (string.IsNullOrWhiteSpace(product.Name))
+            {
+                return (0, 0, 0, "Product name is required.");
+            }
+
+            if (product.Quantity <= 0)
+            {
+                return (0, 0, 0, "Quantity must be at least 1.");
+            }
+
+            switch (product.Category)
+            {
+                case ProductCategory.Small:
+                    incomingSmall += product.Quantity;
+                    break;
+                case ProductCategory.Medium:
+                    incomingMedium += product.Quantity;
+                    break;
+                case ProductCategory.Large:
+                    incomingLarge += product.Quantity;
+                    break;
+                default:
+                    return (0, 0, 0, "Invalid product category.");
+            }
+        }
+
+        return (incomingSmall, incomingMedium, incomingLarge, null);
+    }
+
+    private OrderModel? RemoveDuplicatePendingOrders(TripModel trip, int requesterId)
+    {
+        var requesterOrders = trip.Orders.Where(o => o.RequesterId == requesterId).ToList();
+        var existingPending = requesterOrders.Find(o => o.Status == OrderStatus.Pending);
+        var duplicatePendings = requesterOrders.Where(o => o.Status == OrderStatus.Pending && existingPending != null && o.OrderId != existingPending.OrderId).ToList();
+
+        if (duplicatePendings.Count > 0)
+        {
+            foreach (var dup in duplicatePendings)
+            {
+                context.Products.RemoveRange(dup.Products);
+            }
+            context.Orders.RemoveRange(duplicatePendings);
+        }
+        return existingPending;
+    }
+
+    private OrderModel PreparePendingOrder(OrderModel? existing, User requester, TripModel trip, List<AcceptTripProduct> products)
+    {
+        var order = existing ?? new OrderModel { RequesterId = requester.Id, Requester = requester, Trip = trip, TownModelId = trip.TownModelId, Status = OrderStatus.Pending };
+
+        if (existing is not null)
+        {
+            context.Products.RemoveRange(existing.Products);
+            existing.Products.Clear();
+        }
+
+        order.Trip = trip;
+        order.TownModelId = trip.TownModelId;
+        order.Status = OrderStatus.Pending;
+        order.Products = products.Select(p => new ProductModel
+        {
+            Name = p.Name.Trim(),
+            Description = string.IsNullOrWhiteSpace(p.Description) ? null : p.Description.Trim(),
+            Category = p.Category,
+            Quantity = p.Quantity
+        }).ToList();
+
+        return order;
+    }
+
+    private async Task<(TripModel? Trip, User? Requester, IActionResult? Error)> GetTripAndRequesterAsync(int tripId, int requesterId, CancellationToken cancellationToken)
+    {
+        var trip = await context.Trips
+            .Include(t => t.Orders)
+                .ThenInclude(o => o.Products)
+            .FirstOrDefaultAsync(t => t.TripId == tripId, cancellationToken);
+
+        if (trip is null)
+        {
+            return (null, null, NotFound());
+        }
+
+        var requester = await context.Users.FirstOrDefaultAsync(u => u.Id == requesterId, cancellationToken);
+        if (requester is null)
+        {
+            return (trip, null, BadRequest("Requester not found."));
+        }
+
+        return (trip, requester, null);
     }
 }

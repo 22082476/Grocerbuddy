@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+
+namespace GrocerBuddyApi.Models;
+
 public enum TripStatus
 {
     Open,

@@ -1,4 +1,5 @@
 using GrocerBuddyApi.Contracts;
+using GrocerBuddyApi.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -90,7 +91,7 @@ public class BuddyTripController : ControllerBase
 
         _context.Trips.Add(trip);
 
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
 
         return StatusCode(201, new 
         { 

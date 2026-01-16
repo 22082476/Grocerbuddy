@@ -6,6 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using GrocerBuddyApi.Notifications.BuddyTrips;
 
+namespace GrocerBuddyApi.Controllers;
+
 [Route("api/[controller]")]
 [ApiController]
 public class SupplierController : ControllerBase

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
+using GrocerBuddyApi.Models;
 using GrocerBuddyApi.Notifications;
 
 namespace GrocerBuddyApi.Notifications.Orders;

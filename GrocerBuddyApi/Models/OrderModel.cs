@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using System.ComponentModel.DataAnnotations;
+using GrocerBuddyApi.Models;
 
 public class OrderModel
 {
