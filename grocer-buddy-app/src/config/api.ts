@@ -11,7 +11,12 @@ const resolveBaseUrl = (): string => {
     );
   }
 
-  return configuredBaseUrl.replace(/\/+$/, "");
+  let sanitizedBaseUrl = configuredBaseUrl;
+  while (sanitizedBaseUrl.endsWith("/")) {
+    sanitizedBaseUrl = sanitizedBaseUrl.slice(0, -1);
+  }
+
+  return sanitizedBaseUrl;
 };
 
 const loadApiConfig = (): ApiConfig => ({
