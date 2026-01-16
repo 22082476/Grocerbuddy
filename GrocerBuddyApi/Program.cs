@@ -60,7 +60,6 @@ builder.Services.AddCors(options =>
         }
     });
 });
-builder.Services.AddHttpMetrics();
 
 var app = builder.Build();
 
