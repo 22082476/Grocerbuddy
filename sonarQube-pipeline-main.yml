@@ -51,6 +51,12 @@ stages:
         projects: GrocerBuddyApi/*.csproj
 
     - task: DotNetCoreCLI@2
+      displayName: "Restore Backend"
+      inputs:
+        command: restore
+        projects: GrocerBuddyApi/ControllersUnitTest/ControllersUnitTest.csproj
+
+    - task: DotNetCoreCLI@2
       displayName: "Build Backend"
       inputs:
         command: build
@@ -64,7 +70,6 @@ stages:
         projects: GrocerBuddyApi/ControllersUnitTest/ControllersUnitTest.csproj
         arguments: >
           --configuration Release
-          --no-build
           --logger "trx;LogFileName=TestResults.trx"
           --collect:"XPlat Code Coverage"
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover  
