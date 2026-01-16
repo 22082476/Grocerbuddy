@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, createContext, useContext } from 'react';
 import { Town, SupplierFormData, EmptySupplierFormData, Order, SupplierTrip } from './SupplierTypes';
-import { fetchTowns, postSupplierTrip, fetchUserTrips, fetchPendingTripOrders, handlePendingTripOrder } from './SupplierController';
+import { fetchTowns, postSupplierTrip, fetchUserTrips, fetchPendingTripOrders, handlePendingTripOrder, cancelAcceptedOrder } from './SupplierController';
 import { useSession } from "@/contexts/SessionContext";
 
 interface SupplierContextProps {
@@ -10,6 +10,7 @@ interface SupplierContextProps {
     updateSupplierFormData: React.Dispatch<React.SetStateAction<SupplierFormData>>;
     submitSupplierForm: (filledInForm: SupplierFormData) => Promise<boolean>;
     handlePendingOrder: (tripId: number, orderId: number, action: 'accept' | 'decline') => Promise<void>;
+    handleCancelOrder: (orderId: number) => Promise<boolean>;
 
     anyTripsPending: boolean;
     activeTrips: any[];
@@ -50,6 +51,17 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         } else {
             console.log(`Failed to ${action} order ID: ${orderId}`);
         }
+    };
+
+    const handleCancelOrder = async (orderId: number) => {
+        if (!session?.id) return false;
+        const result = await cancelAcceptedOrder(orderId, session.id);
+        if (result) {
+            await fetchSupplierTrips(session.id);
+        } else {
+            console.log(`Failed to cancel order ID: ${orderId}`);
+        }
+        return result;
     };
 
     const fetchPendingOrders = async (trips: any[]) => {
@@ -123,6 +135,7 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             updateSupplierFormData: setSupplierFormData,
             submitSupplierForm: submitSupplierForm,
             handlePendingOrder: handlePendingOrder,
+            handleCancelOrder: handleCancelOrder,
             anyTripsPending: anyPendingTrips,
             activeTrips: activeTrips,
             pendingOrders: pendingOrders

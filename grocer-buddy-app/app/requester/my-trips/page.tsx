@@ -15,7 +15,7 @@ type OrderProduct = {
   id: number;
   name: string;
   description?: string | null;
-  category: string;
+  category: "Small" | "Medium" | "Large";
   quantity: number;
 };
 
@@ -213,7 +213,7 @@ const MyTripsPage = () => {
             const trip = order.trip;
             const title =
               selectedFilter === "accepted" && trip
-                ? `${trip.supermarket} • ${trip.townName ?? t("Town")}`
+                ? `${trip.supermarket} - ${trip.townName ?? t("Town")}`
                 : `${t("Order")} #${order.orderId}`;
             const meta = trip ? `${t("Departs")} ${formatDate(trip.tripStartDate)}` : t("No trip linked.");
 
@@ -237,7 +237,7 @@ const MyTripsPage = () => {
                 <div className={style.products_preview}>
                   {order.products.slice(0, 2).map((p) => (
                     <span key={p.id} className={style.pill}>
-                      {p.name} · {p.quantity}x
+                      {p.name} ({t("Qty")} {p.quantity})
                     </span>
                   ))}
                   {order.products.length > 2 && (
@@ -294,7 +294,7 @@ const MyTripsPage = () => {
                             <div key={p.id} className={style.product_item}>
                               <div className={style.product_name}>{p.name}</div>
                               <div className={style.product_meta}>
-                                <span>{p.category}</span>
+                                <span>{t(p.category)}</span>
                                 <span>{t("Qty")} {p.quantity}</span>
                               </div>
                               {p.description && <div className={style.product_desc}>{p.description}</div>}

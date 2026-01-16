@@ -13,6 +13,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
     {
         var trips = await context.Trips
             .AsNoTracking()
+            .Include(t => t.Town)
             .Include(t => t.Supplier)
                 .ThenInclude(u => u.Profile)
                     .ThenInclude(p => p.Town)
@@ -32,19 +33,21 @@ public class TripController(ApplicationDbContext context) : ControllerBase
                     : $"{supplier.FirstName} {supplier.LastName}".Trim();
 
             string location;
-            if (!string.IsNullOrWhiteSpace(supplier?.Profile?.Town?.TownName))
+            if (!string.IsNullOrWhiteSpace(t.Town?.TownName))
+            {
+                location = t.Town!.TownName;
+            }
+            else if (!string.IsNullOrWhiteSpace(supplier?.Profile?.Town?.TownName))
             {
                 location = supplier!.Profile!.Town!.TownName;
             }
+            else if (!string.IsNullOrWhiteSpace(supplier?.City))
+            {
+                location = supplier!.City!.Trim();
+            }
             else
             {
-                var parts = new List<string>();
-                if (!string.IsNullOrWhiteSpace(supplier?.City))
-                {
-                    parts.Add(supplier!.City!.Trim());
-                }
-
-                location = parts.Count > 0 ? string.Join(", ", parts) : "Unknown";
+                location = "Unknown";
             }
 
             var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(t.Orders);

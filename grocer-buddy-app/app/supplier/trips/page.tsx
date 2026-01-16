@@ -8,7 +8,6 @@ import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { Order } from "@/contexts/SupplierContext/SupplierTypes";
 import { AccentButton } from "@/components/accentButton";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
-import { TripModal } from "./TripModal";
 import { OrderCard } from "./OrderCard";
 import style from "./trips.module.css";
 
@@ -19,6 +18,7 @@ export type TripCard = {
   status: string;
   departureOffset: string;
   departure: string;
+  offsetDate: string;
   capacity: Record<"small" | "medium" | "large", number>;
   remaining: Record<"small" | "medium" | "large", number>;
   orders: Order[];
@@ -65,9 +65,11 @@ export const CapacityBar = ({ label, total, remaining }: { label: string, total:
 
 const SupplierTripsPage = () => {
   const { t } = useTranslation();
-  const { allTowns, activeTrips, pendingOrders, handlePendingOrder } = useSupplierContext();
+  const { allTowns, activeTrips, pendingOrders, handlePendingOrder, handleCancelOrder } = useSupplierContext();
   const [activeFilters, setActiveFilters] = useState<string[]>([...allStatuses]);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<{ trip: TripCard; order: Order } | null>(null);
+  const [cancelingOrderId, setCancelingOrderId] = useState<number | null>(null);
 
   const dashboardHref = "/supplier";
   const dashboardLabel = t("Back to dashboard");
@@ -99,6 +101,7 @@ const SupplierTripsPage = () => {
         status: trip.status,
         departureOffset: `${t("Closing time")}: ${new Date(trip.tripOffsetDate).toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`,
         departure: new Date(trip.tripStartDate).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }),
+        offsetDate: trip.tripOffsetDate,
         capacity: {
           small: trip.capacity.smallCapacity || 0,
           medium: trip.capacity.mediumCapacity || 0,
@@ -134,6 +137,20 @@ const SupplierTripsPage = () => {
     await handlePendingOrder(tripId, orderId, action);
     // Idk of we automatisch willen sluiten na actie
     // setSelectedTripId(null); 
+  };
+
+  const openCancelModal = (trip: TripCard, order: Order) => {
+    setCancelTarget({ trip, order });
+  };
+
+  const handleCancelConfirmedOrder = async () => {
+    if (!cancelTarget) return;
+    setCancelingOrderId(cancelTarget.order.orderId);
+    const success = await handleCancelOrder(cancelTarget.order.orderId);
+    setCancelingOrderId(null);
+    if (success) {
+      setCancelTarget(null);
+    }
   };
 
   const toggleFilter = (status: string) => {
@@ -319,13 +336,59 @@ const SupplierTripsPage = () => {
 
                     <h4>{t("Confirmed Orders")} ({trip.orders.length})</h4>
                     {trip.orders.length > 0 ? (
-                      trip.orders.map((order) => (
-                        <OrderCard key={order.orderId} order={order} />
-                      ))
+                      trip.orders.map((order) => {
+                        const canCancel = new Date(trip.offsetDate).getTime() > Date.now();
+                        return (
+                          <OrderCard
+                            key={order.orderId}
+                            order={order}
+                            onCancel={canCancel ? () => openCancelModal(trip, order) : undefined}
+                            cancelDisabled={!canCancel}
+                          />
+                        );
+                      })
                     ) : <p className={style.empty_text}>{t("No confirmed orders yet.")}</p>}
                   </div>
                 </div>);
               })}
+            </div>
+          </motion.div>
+        </div>
+      )}
+      {cancelTarget && (
+        <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={() => setCancelTarget(null)}>
+          <motion.div
+            className={style.modal}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={style.modal_header}>
+              <div>
+                <h2>{t("Cancel order")}</h2>
+                <p className={style.modal_subtitle}>
+                  {t("Cancel this order for {{name}}?", { name: cancelTarget.order.requester.fullName })}
+                </p>
+              </div>
+              <button className={style.modal_close} onClick={() => setCancelTarget(null)} aria-label={t("Close")}>
+                X
+              </button>
+            </div>
+            <div className={style.modal_content}>
+              <p>{t("This will remove the order from the trip.")}</p>
+              <p>{t("Cancellations are only allowed before the cutoff time.")}</p>
+            </div>
+            <div className={style.modal_footer}>
+              <AccentButton
+                onClick={handleCancelConfirmedOrder}
+                disabled={cancelingOrderId === cancelTarget.order.orderId}
+              >
+                {cancelingOrderId === cancelTarget.order.orderId ? t("Removing...") : t("Cancel order")}
+              </AccentButton>
+              <button className={style.modal_cancel} onClick={() => setCancelTarget(null)}>
+                {t("Keep order")}
+              </button>
             </div>
           </motion.div>
         </div>

@@ -10,9 +10,11 @@ type OrderCardProps = {
   isPending?: boolean;
   onAccept?: (orderId: number) => void;
   onDecline?: (orderId: number) => void;
+  onCancel?: () => void;
+  cancelDisabled?: boolean;
 };
 
-export const OrderCard = ({ order, isPending, onAccept, onDecline }: OrderCardProps) => {
+export const OrderCard = ({ order, isPending, onAccept, onDecline, onCancel, cancelDisabled }: OrderCardProps) => {
   const { t } = useTranslation();
   return (
     <div className={style.pending_order_card}>
@@ -28,6 +30,19 @@ export const OrderCard = ({ order, isPending, onAccept, onDecline }: OrderCardPr
           <div className={style.pending_order_header_buttons}>
             <AccentButton onClick={() => onAccept(order.orderId)}>{t("Accept")}</AccentButton>
             <AccentButton onClick={() => onDecline(order.orderId)}>{t("Decline")}</AccentButton>
+          </div>
+        )}
+
+        {!isPending && onCancel && (
+          <div className={style.pending_order_header_buttons}>
+            <button
+              type="button"
+              className={style.cancel_button}
+              onClick={onCancel}
+              disabled={cancelDisabled}
+            >
+              {t("Cancel order")}
+            </button>
           </div>
         )}
       </div>

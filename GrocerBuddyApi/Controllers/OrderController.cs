@@ -1,3 +1,6 @@
+using GrocerBuddyApi.Contracts;
+using GrocerBuddyApi.Notifications.Orders;
+using GrocerBuddyApi.Services.Email;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,10 +9,12 @@ using Microsoft.EntityFrameworkCore;
 public class OrderController : ControllerBase
 {
     private readonly ApplicationDbContext _context;
+    private readonly IEmailService? _emailService;
 
-    public OrderController(ApplicationDbContext context)
+    public OrderController(ApplicationDbContext context, IEmailService? emailService = null)
     {
         _context = context;
+        _emailService = emailService;
     }
 
     public class CreateOrderDto
@@ -120,16 +125,29 @@ public class OrderController : ControllerBase
 
     // Accept an order for a specific trip
     [HttpPost("accept/{orderId:int}")]
-    public async Task<IActionResult> PostPendingOrdersAccept(int orderId)
+    public async Task<IActionResult> PostPendingOrdersAccept(int orderId, CancellationToken cancellationToken = default)
     {
-        var order = await _context.Orders.FindAsync(orderId);
+        var order = await _context.Orders
+            .Include(o => o.Products)
+            .Include(o => o.Requester)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Supplier)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Town)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Orders)
+                    .ThenInclude(o => o.Products)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Orders)
+                    .ThenInclude(o => o.Requester)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
         if (order == null || order.Status != OrderStatus.Pending)
         {
             return NotFound();
         }
 
         var tripId = order.TripId;
-        var trip  = await _context.Trips.FindAsync(order.TripId);
+        var trip = order.Trip;
         if (trip == null)
         {
             return NotFound();
@@ -140,7 +158,7 @@ public class OrderController : ControllerBase
         // Check if there are other orders pending for the same trip
         var otherPendingOrders = await _context.Orders
             .Where(o => o.TripId == tripId && o.Status == OrderStatus.Pending && o.OrderId != orderId)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         if (!otherPendingOrders.Any())
         {
@@ -160,7 +178,34 @@ public class OrderController : ControllerBase
         _context.Trips.Update(trip);
         _context.Orders.Update(order);
 
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            var supplier = trip.Supplier;
+            var supplierName = supplier == null
+                ? "your buddy"
+                : $"{supplier.FirstName} {supplier.LastName}".Trim();
+
+            var acceptedOrders = trip.Orders
+                .Where(o => o.Status == OrderStatus.Accepted)
+                .ToList();
+
+            if (_emailService != null)
+            {
+                var (requesterSubject, requesterHtml) = OrderAcceptedEmailTemplates.ForRequester(order, trip, supplierName);
+                await _emailService.SendAsync(new SendEmailRequest(order.Requester.Email, requesterSubject, requesterHtml), cancellationToken);
+
+                if (supplier != null)
+                {
+                    var (supplierSubject, supplierHtml) = OrderAcceptedEmailTemplates.ForSupplier(trip, supplier, acceptedOrders);
+                    await _emailService.SendAsync(new SendEmailRequest(supplier.Email, supplierSubject, supplierHtml), cancellationToken);
+                }
+            }
+        }
+        catch
+        {
+        }
 
         return Ok(new { Message = "Order accepted" });
     }
@@ -198,6 +243,97 @@ public class OrderController : ControllerBase
         await _context.SaveChangesAsync();
 
         return Ok();
+    }
+
+    [HttpPost("cancel/{orderId:int}")]
+    public async Task<IActionResult> CancelOrderBySupplier(int orderId, [FromQuery] int supplierId, CancellationToken cancellationToken = default)
+    {
+        if (supplierId <= 0)
+        {
+            return BadRequest("SupplierId is required.");
+        }
+
+        var order = await _context.Orders
+            .Include(o => o.Products)
+            .Include(o => o.Requester)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Supplier)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Town)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
+
+        if (order == null)
+        {
+            return NotFound();
+        }
+
+        if (order.Trip == null)
+        {
+            return BadRequest("Order is not linked to a trip.");
+        }
+
+        if (order.Trip.SupplierId != supplierId)
+        {
+            return Forbid();
+        }
+
+        if (order.Status != OrderStatus.Accepted)
+        {
+            return BadRequest("Only accepted orders can be canceled.");
+        }
+
+        if (order.Trip.TripOffsetDate <= DateTime.UtcNow)
+        {
+            return BadRequest("Order can no longer be canceled.");
+        }
+
+        var outboundEmails = new List<SendEmailRequest>();
+        if (_emailService != null)
+        {
+            var supplier = order.Trip.Supplier;
+            var supplierName = supplier == null
+                ? "your buddy"
+                : $"{supplier.FirstName} {supplier.LastName}".Trim();
+
+            var (requesterSubject, requesterHtml) = OrderCanceledEmailTemplates.ForRequester(
+                order,
+                order.Trip,
+                supplierName,
+                canceledByRequester: false);
+
+            outboundEmails.Add(new SendEmailRequest(order.Requester.Email, requesterSubject, requesterHtml));
+
+            if (supplier != null)
+            {
+                var (supplierSubject, supplierHtml) = OrderCanceledEmailTemplates.ForSupplier(
+                    order,
+                    order.Trip,
+                    supplier,
+                    canceledBySupplier: true);
+
+                outboundEmails.Add(new SendEmailRequest(supplier.Email, supplierSubject, supplierHtml));
+            }
+        }
+
+        _context.Products.RemoveRange(order.Products);
+        _context.Orders.Remove(order);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        if (_emailService != null && outboundEmails.Count > 0)
+        {
+            try
+            {
+                foreach (var request in outboundEmails)
+                {
+                    await _emailService.SendAsync(request, cancellationToken);
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        return Ok(new { Message = "Order canceled" });
     }
     
 
@@ -243,7 +379,7 @@ public class OrderController : ControllerBase
     }
 
     [HttpDelete("{orderId:int}")]
-    public async Task<IActionResult> DeleteOrder(int orderId, [FromQuery] int requesterId)
+    public async Task<IActionResult> DeleteOrder(int orderId, [FromQuery] int requesterId, CancellationToken cancellationToken = default)
     {
         if (requesterId <= 0)
         {
@@ -252,8 +388,12 @@ public class OrderController : ControllerBase
 
         var order = await _context.Orders
             .Include(o => o.Products)
+            .Include(o => o.Requester)
             .Include(o => o.Trip)
-            .FirstOrDefaultAsync(o => o.OrderId == orderId);
+                .ThenInclude(t => t.Supplier)
+            .Include(o => o.Trip)
+                .ThenInclude(t => t.Town)
+            .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
 
         if (order == null)
         {
@@ -294,10 +434,52 @@ public class OrderController : ControllerBase
             }
         }
 
+        var cancelEmails = new List<SendEmailRequest>();
+        if (_emailService != null && order.Trip != null)
+        {
+            var supplier = order.Trip.Supplier;
+            var supplierName = supplier == null
+                ? "your buddy"
+                : $"{supplier.FirstName} {supplier.LastName}".Trim();
+
+            var (requesterSubject, requesterHtml) = OrderCanceledEmailTemplates.ForRequester(
+                order,
+                order.Trip,
+                supplierName,
+                canceledByRequester: true);
+
+            cancelEmails.Add(new SendEmailRequest(order.Requester.Email, requesterSubject, requesterHtml));
+
+            if (supplier != null)
+            {
+                var (supplierSubject, supplierHtml) = OrderCanceledEmailTemplates.ForSupplier(
+                    order,
+                    order.Trip,
+                    supplier,
+                    canceledBySupplier: false);
+
+                cancelEmails.Add(new SendEmailRequest(supplier.Email, supplierSubject, supplierHtml));
+            }
+        }
+
         _context.Products.RemoveRange(order.Products);
         _context.Orders.Remove(order);
 
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
+
+        if (_emailService != null && cancelEmails.Count > 0)
+        {
+            try
+            {
+                foreach (var request in cancelEmails)
+                {
+                    await _emailService.SendAsync(request, cancellationToken);
+                }
+            }
+            catch
+            {
+            }
+        }
 
         return NoContent();
     }

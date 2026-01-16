@@ -22,19 +22,8 @@ type TripCard = {
   };
 };
 
-const dateFormatter = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hour12: false,
-  timeZone: "UTC",
-});
-
-const formatDate = (iso: string) => dateFormatter.format(new Date(iso));
-
 const TripsPage = () => {
+  const { t, i18n } = useTranslation();
   const session = useSession();
   const [townFilter, setTownFilter] = useState<string>("");
   const [successTripId, setSuccessTripId] = useState<number | null>(null);
@@ -75,7 +64,7 @@ const TripsPage = () => {
       try {
         const response = await fetch(buildApiUrl("/api/Trip"));
         if (!response.ok) {
-          throw new Error("Failed to load trips.");
+          throw new Error(t("Failed to load trips."));
         }
         const data = await response.json();
         const mapped: TripCard[] = (data as any[]).map((trip) => ({
@@ -91,14 +80,30 @@ const TripsPage = () => {
         }));
         setTrips(mapped);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Unable to load trips.");
+        setError(err instanceof Error ? err.message : t("Unable to load trips."));
         setTrips([]);
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, []);
+  }, [t]);
+
+  const dateFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(i18n.language || "en-GB", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+      }),
+    [i18n.language]
+  );
+
+  const formatDate = (iso: string) => dateFormatter.format(new Date(iso));
 
   const uniqueTowns = useMemo(() => Array.from(new Set(trips.map((t) => t.town))), [trips]);
 
@@ -109,7 +114,7 @@ const TripsPage = () => {
   }, [townFilter, trips]);
 
   const dashboardHref = session.role === "Supplier" ? "/supplier" : "/requester";
-  const dashboardLabel = "Back to dashboard";
+  const dashboardLabel = t("Back to dashboard");
 
   const selectedTrip = selectedTripId ? trips.find((t) => t.id === selectedTripId) ?? null : null;
 
@@ -197,7 +202,7 @@ const TripsPage = () => {
       totals.medium > selectedTrip.remaining.medium ||
       totals.large > selectedTrip.remaining.large
     ) {
-      return "Requested quantities exceed this Buddy's capacity.";
+      return t("Requested quantities exceed this Buddy's capacity.");
     }
     return null;
   };
@@ -268,7 +273,7 @@ const TripsPage = () => {
       const data = await response.json();
       setPendingOrderId(data.orderId ?? data.OrderId ?? pendingOrderId);
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Unable to save changes.");
+      setFormError(err instanceof Error ? err.message : t("Unable to save changes."));
     }
   };
 
@@ -283,7 +288,7 @@ const TripsPage = () => {
   const submitOrder = async () => {
     if (!selectedTrip) return;
     if (products.length === 0) {
-      setFormError("Add at least one product.");
+      setFormError(t("Add at least one product."));
       return;
     }
 
@@ -312,13 +317,13 @@ const TripsPage = () => {
 
       if (!response.ok) {
         const message = await response.text();
-        throw new Error(message || "Failed to send request.");
+        throw new Error(message || t("Failed to send request."));
       }
 
       setSuccessTripId(selectedTrip.id);
       closeModal();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Unable to send request.");
+      setFormError(err instanceof Error ? err.message : t("Unable to send request."));
     } finally {
       setSaving(false);
     }
@@ -336,26 +341,26 @@ const TripsPage = () => {
       {successTripId && (
         <div className={style.success_banner} role="status" aria-live="polite">
           <div>
-            <strong>Request sent.</strong> You asked this Buddy to bring your order.
+            <strong>{t("Request sent.")}</strong> {t("You asked this Buddy to bring your order.")}
           </div>
           <a className={style.success_link} href="/requester/my-trips">
-            Keep an eye on the status in My Trips
+            {t("Keep an eye on the status in My Trips")}
           </a>
         </div>
       )}
 
       <div className={style.header}>
         <div>
-          <h1 className={style.title}>Available trips</h1>
-          <p className={style.subtitle}>Pick an open Buddy trip that matches your schedule.</p>
+          <h1 className={style.title}>{t("Available trips")}</h1>
+          <p className={style.subtitle}>{t("Pick an open Buddy trip that matches your schedule.")}</p>
         </div>
       </div>
 
       <div className={style.filters}>
         <div className={style.filter_field}>
-          <label>Municipality</label>
+          <label>{t("Municipality")}</label>
           <select value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
-            <option value="">All</option>
+            <option value="">{t("All")}</option>
             {uniqueTowns.map((town) => (
               <option key={town} value={town}>
                 {town}
@@ -367,7 +372,7 @@ const TripsPage = () => {
       </div>
 
       <div className={style.list}>
-        {loading && <div className={style.empty}>Loading trips...</div>}
+        {loading && <div className={style.empty}>{t("Loading trips...")}</div>}
         {!loading && error && <div className={style.empty}>{error}</div>}
         {filteredTrips.map((trip) => (
           <div key={trip.id} className={style.card}>
@@ -385,27 +390,27 @@ const TripsPage = () => {
                   </span>
                   <span className={style.meta_item}>
                     <Users size={16} />
-                    <span className={style.remaining_label}>Remaining</span>
+                    <span className={style.remaining_label}>{t("Remaining")}</span>
                     <span
                       className={`${style.pill} ${style.pill_small}`}
-                      data-tooltip="Small bag capacity remaining"
-                      aria-label="Small bag capacity remaining"
+                      data-tooltip={t("Small capacity remaining")}
+                      aria-label={t("Small capacity remaining")}
                     >
-                      S {trip.remaining.small}
+                      {t("S")} {trip.remaining.small}
                     </span>
                     <span
                       className={`${style.pill} ${style.pill_medium}`}
-                      data-tooltip="Medium bag capacity remaining"
-                      aria-label="Medium bag capacity remaining"
+                      data-tooltip={t("Medium capacity remaining")}
+                      aria-label={t("Medium capacity remaining")}
                     >
-                      M {trip.remaining.medium}
+                      {t("M")} {trip.remaining.medium}
                     </span>
                     <span
                       className={`${style.pill} ${style.pill_large}`}
-                      data-tooltip="Large bag capacity remaining"
-                      aria-label="Large bag capacity remaining"
+                      data-tooltip={t("Large capacity remaining")}
+                      aria-label={t("Large capacity remaining")}
                     >
-                      L {trip.remaining.large}
+                      {t("L")} {trip.remaining.large}
                     </span>
                   </span>
                 </div>
@@ -414,16 +419,16 @@ const TripsPage = () => {
                 <AccentButton
                   className={style.accept_action}
                   onClick={() => openModal(trip.id)}
-                  aria-label={`Accept trip from ${trip.buddy}`}
+                  aria-label={t("Accept trip from {{buddy}}", { buddy: trip.buddy })}
                 >
-                  Accept
+                  {t("Accept")}
                 </AccentButton>
               </div>
             </div>
           </div>
         ))}
 
-        {filteredTrips.length === 0 && <div className={style.empty}>No trips match your filters.</div>}
+        {filteredTrips.length === 0 && <div className={style.empty}>{t("No trips match your filters.")}</div>}
       </div>
 
       {selectedTrip && (
@@ -437,42 +442,42 @@ const TripsPage = () => {
           >
             <div className={style.modal_header}>
               <div>
-                <h2>Add your products</h2>
+                <h2>{t("Add your products")}</h2>
                 <p className={style.modal_subtitle}>
-                  Tell {selectedTrip.buddy} what you need. Be specific about brand, size, or substitutions.
+                  {t("Tell {{buddy}} what you need. Be specific about brand, size, or substitutions.", { buddy: selectedTrip.buddy })}
                 </p>
               </div>
-              <button className={style.modal_close} onClick={closeModal} aria-label="Close">
+              <button className={style.modal_close} onClick={closeModal} aria-label={t("Close")}>
                 X
               </button>
             </div>
 
             <div className={style.modal_capacity}>
               <div className={style.modal_capacity_info}>
-                <span className={style.remaining_label}>Remaining capacity</span>
+                <span className={style.remaining_label}>{t("Remaining capacity")}</span>
                 <span
                   className={`${style.pill} ${style.pill_small}`}
-                  data-tooltip="Small capacity remaining"
-                  aria-label="Small capacity remaining"
+                  data-tooltip={t("Small capacity remaining")}
+                  aria-label={t("Small capacity remaining")}
                 >
-                  S {selectedTrip.remaining.small}
+                  {t("S")} {selectedTrip.remaining.small}
                 </span>
                 <span
                   className={`${style.pill} ${style.pill_medium}`}
-                  data-tooltip="Medium capacity remaining"
-                  aria-label="Medium capacity remaining"
+                  data-tooltip={t("Medium capacity remaining")}
+                  aria-label={t("Medium capacity remaining")}
                 >
-                  M {selectedTrip.remaining.medium}
+                  {t("M")} {selectedTrip.remaining.medium}
                 </span>
                 <span
                   className={`${style.pill} ${style.pill_large}`}
-                  data-tooltip="Large capacity remaining"
-                  aria-label="Large capacity remaining"
+                  data-tooltip={t("Large capacity remaining")}
+                  aria-label={t("Large capacity remaining")}
                 >
-                  L {selectedTrip.remaining.large}
+                  {t("L")} {selectedTrip.remaining.large}
                 </span>
               </div>
-              <AccentButton onClick={addProduct}>Add product</AccentButton>
+              <AccentButton onClick={addProduct}>{t("Add product")}</AccentButton>
             </div>
 
             <div className={style.modal_list}>
@@ -485,22 +490,27 @@ const TripsPage = () => {
                   <div key={p.id} className={style.modal_product}>
                     <div className={style.product_header}>
                       <div className={style.product_header_left}>
-                        <strong>{p.name || "New item"}</strong>
+                        <strong>{p.name || t("New item")}</strong>
                         <span className={style.product_meta}>
-                          {p.category} | Qty {p.quantity} | Remaining {Math.max(0, remainingForItem)}
+                          {t(p.category)} | {t("Qty")} {p.quantity} | {t("Remaining")} {Math.max(0, remainingForItem)}
                         </span>
                       </div>
                       <div className={style.product_header_actions}>
                         <button
                           className={style.collapse_button}
                           onClick={() => updateProduct(p.id, "expanded", !p.expanded)}
-                          aria-label="Toggle details"
+                          aria-label={t("Toggle details")}
                           type="button"
                         >
-                          {p.expanded ? "Hide" : "Show"}
+                          {p.expanded ? t("Hide") : t("Show")}
                         </button>
-                        <button className={style.remove_button} onClick={() => removeProduct(p.id)} aria-label="Remove" type="button">
-                          Remove
+                        <button
+                          className={style.remove_button}
+                          onClick={() => removeProduct(p.id)}
+                          aria-label={t("Remove")}
+                          type="button"
+                        >
+                          {t("Remove")}
                         </button>
                       </div>
                     </div>
@@ -514,35 +524,35 @@ const TripsPage = () => {
                           transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                           <div className={style.modal_row}>
-                            <label>Name</label>
+                            <label>{t("Name")}</label>
                             <input
                               value={p.name}
                               onChange={(e) => updateProduct(p.id, "name", e.target.value)}
-                              placeholder="e.g., Whole wheat bread"
+                              placeholder={t("e.g., Whole wheat bread")}
                             />
                           </div>
                           <div className={style.modal_row}>
-                            <label>Description</label>
+                            <label>{t("Description")}</label>
                             <textarea
                               value={p.description}
                               onChange={(e) => updateProduct(p.id, "description", e.target.value)}
-                              placeholder="Brand, size, flavor, substitutes, etc."
+                              placeholder={t("Brand, size, flavor, substitutes, etc.")}
                             />
                           </div>
                           <div className={style.modal_row_inline}>
                             <div>
-                              <label>Category</label>
+                              <label>{t("Category")}</label>
                               <select
                                 value={p.category}
                                 onChange={(e) => updateProduct(p.id, "category", e.target.value)}
                               >
-                                <option value="Small">Small</option>
-                                <option value="Medium">Medium</option>
-                                <option value="Large">Large</option>
+                                <option value="Small">{t("Small")}</option>
+                                <option value="Medium">{t("Medium")}</option>
+                                <option value="Large">{t("Large")}</option>
                               </select>
                             </div>
                             <div>
-                              <label>Quantity</label>
+                              <label>{t("Quantity")}</label>
                               <input
                                 type="number"
                                 inputMode="numeric"
@@ -559,17 +569,17 @@ const TripsPage = () => {
                   </div>
                 );
               })}
-              {products.length === 0 && <div className={style.empty}>No products yet. Add a small/medium/large item.</div>}
+              {products.length === 0 && <div className={style.empty}>{t("No products yet. Add a small/medium/large item.")}</div>}
             </div>
 
             {formError && <div className={style.modal_error}>{formError}</div>}
 
             <div className={style.modal_footer}>
               <AccentButton onClick={submitOrder} disabled={saving}>
-                {saving ? "Sending..." : "Send request"}
+                {saving ? t("Sending...") : t("Send request")}
               </AccentButton>
               <button className={style.modal_cancel} onClick={closeModal}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </motion.div>

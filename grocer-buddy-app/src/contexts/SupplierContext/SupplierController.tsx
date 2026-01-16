@@ -104,3 +104,17 @@ export const handlePendingTripOrder = async (orderId: number, action: 'accept' |
         return false;
     }
 };
+
+export const cancelAcceptedOrder = async (orderId: number, supplierId: number): Promise<boolean> => {
+    try {
+        const endpoint = `${BASE_ORDER_ENDPOINT}/cancel/${orderId}?supplierId=${supplierId}`;
+        const response = await fetch(buildApiUrl(endpoint), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        return response.ok;
+    } catch {
+        console.log(`Error canceling order ID: ${orderId}`);
+        return false;
+    }
+};

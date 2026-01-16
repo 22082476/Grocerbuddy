@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { useGrocerBuddyContext } from "@/contexts/GrocerBuddyContext/GrocerBuddyContext";
 import { useSession } from "@/contexts/SessionContext";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
@@ -17,6 +18,7 @@ export interface SelectedProduct {
 }
 
 const OrderPage: React.FC = () => {
+  const { t } = useTranslation();
   const session = useSession();
   const { allTowns } = useGrocerBuddyContext();
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -54,17 +56,17 @@ const OrderPage: React.FC = () => {
     setError(null);
 
     if (!session?.id) {
-      setError("User is not logged in.");
+      setError(t("User is not logged in."));
       return;
     }
 
     if (!selectedProducts.length) {
-      setError("Please add at least one product.");
+      setError(t("Please add at least one product."));
       return;
     }
 
     if (!selectedTownId) {
-      setError("Please select a town.");
+      setError(t("Please select a town."));
       return;
     }
 
@@ -94,7 +96,7 @@ const OrderPage: React.FC = () => {
       setFormSubmitted(true);
     } catch (err: any) {
       console.error("Submit error:", err);
-      setError(err.message || "Failed to submit order.");
+      setError(err.message || t("Failed to submit order."));
     }
   };
 
@@ -105,7 +107,7 @@ const OrderPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <HeaderHomeButton href="/requester" label="Back to dashboard" />
+      <HeaderHomeButton href="/requester" label={t("Back to dashboard")} />
 
       <motion.div
         className={style.form_card}
@@ -114,16 +116,16 @@ const OrderPage: React.FC = () => {
         transition={{ duration: 0.28, delay: 0.05 }}
       >
         <div className={style.form_card__header}>
-          <h1 className={style.form_card__title}>Request groceries</h1>
+          <h1 className={style.form_card__title}>{t("Request Groceries")}</h1>
           <span className={style.form_card__subtitle}>
-            Add the products you want and submit your request.
+            {t("Add the products you want and submit your request.")}
           </span>
         </div>
 
         {!formSubmitted && (
           <form onSubmit={submitForm} className={style.form_grid}>
             <div className={style.form_field}>
-              <label>Select Town:</label>
+              <label>{t("Select a town")}:</label>
               <select
                 value={selectedTownId ?? ""}
                 onChange={(e) => setSelectedTownId(Number(e.target.value))}
@@ -140,7 +142,7 @@ const OrderPage: React.FC = () => {
 
             <div className={style.form_field}>
               <button type="button" className={style.form_submit_button} onClick={addProduct}>
-                + Add Product
+                + {t("Add product")}
               </button>
             </div>
 
@@ -152,7 +154,7 @@ const OrderPage: React.FC = () => {
                       <div className={style.product_card_fields}>
                         <input
                           type="text"
-                          placeholder="Product Name"
+                          placeholder={t("Product name")}
                           value={p.name}
                           onChange={(e) => updateProduct(p.id, "name", e.target.value)}
                           className={style.form_input}
@@ -172,12 +174,12 @@ const OrderPage: React.FC = () => {
                           className={style.form_select}
                           style={{ maxWidth: 120 }}
                         >
-                          <option value="Small">Small</option>
-                          <option value="Medium">Medium</option>
-                          <option value="Large">Large</option>
+                          <option value="Small">{t("Small")}</option>
+                          <option value="Medium">{t("Medium")}</option>
+                          <option value="Large">{t("Large")}</option>
                         </select>
                         <button type="button" className={style.form_submit_button} onClick={() => removeProduct(p.id)}>
-                          Remove
+                          {t("Remove")}
                         </button>
                       </div>
                     </div>
@@ -188,7 +190,7 @@ const OrderPage: React.FC = () => {
 
             <div className={style.form_actions}>
               <button className={style.form_submit_button} type="submit">
-                Submit order
+                {t("Submit order")}
               </button>
               {error && <div className={style["form_status--error"]}>{error}</div>}
             </div>
@@ -198,7 +200,7 @@ const OrderPage: React.FC = () => {
         {formSubmitted && (
           <div className={`${style.form_field} ${style.form_field__full}`}>
             <span className={`${style.form_status} ${style["form_status--success"]}`}>
-              Order submitted successfully! We'll be in touch soon.
+              {t("Order submitted successfully! We'll be in touch soon.")}
             </span>
           </div>
         )}

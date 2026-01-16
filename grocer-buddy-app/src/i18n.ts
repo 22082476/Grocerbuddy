@@ -189,6 +189,12 @@ export const resources = {
       "N/A": "N/A",
       "Manage Trip": "Manage Trip",
       "Remove order": "Remove order",
+      "Remove": "Remove",
+      "Cancel order": "Cancel order",
+      "Cancel this order for {{name}}?": "Cancel this order for {{name}}?",
+      "This will remove the order from the trip.": "This will remove the order from the trip.",
+      "Cancellations are only allowed before the cutoff time.": "Cancellations are only allowed before the cutoff time.",
+      "Keep order": "Keep order",
       "Removal closed on {{date}}": "Removal closed on {{date}}",
       "Removing...": "Removing...",
       "Remove this order?": "Remove this order?",
@@ -203,12 +209,17 @@ export const resources = {
       "Loading trips...": "Loading trips...",
       "No trips match your filters.": "No trips match your filters.",
       "Accept trip from": "Accept trip from",
+      "Accept trip from {{buddy}}": "Accept trip from {{buddy}}",
       "Accept": "Accept",
       "Add your products": "Add your products",
       "Tell": "Tell",
       "what you need. Be specific about brand, size, or substitutions.": "what you need. Be specific about brand, size, or substitutions.",
+      "Tell {{buddy}} what you need. Be specific about brand, size, or substitutions.": "Tell {{buddy}} what you need. Be specific about brand, size, or substitutions.",
       "Close": "Close",
       "Remaining capacity": "Remaining capacity",
+      "Small capacity remaining": "Small capacity remaining",
+      "Medium capacity remaining": "Medium capacity remaining",
+      "Large capacity remaining": "Large capacity remaining",
       "Add product": "Add product",
       "New item": "New item",
       "Qty": "Qty",
@@ -229,6 +240,15 @@ export const resources = {
       "Sending...": "Sending...",
       "Send request": "Send request",
       "Cancel": "Cancel",
+      // Requester Order
+      "Add the products you want and submit your request.": "Add the products you want and submit your request.",
+      "Product name": "Product name",
+      "Submit order": "Submit order",
+      "Order submitted successfully! We'll be in touch soon.": "Order submitted successfully! We'll be in touch soon.",
+      "User is not logged in.": "User is not logged in.",
+      "Please add at least one product.": "Please add at least one product.",
+      "Please select a town.": "Please select a town.",
+      "Failed to submit order.": "Failed to submit order.",
       "Account": "Account",
       "Edit your GrocerBuddy profile": "Edit your GrocerBuddy profile",
       "Update your details so we can match you with the right neighbors.": "Update your details so we can match you with the right neighbors.",
@@ -283,6 +303,7 @@ export const resources = {
       "Plan your next grocery run and keep your account details up to date.": "Plan your next grocery run and keep your account details up to date.",
       "Share your list and match with a nearby Buddy.": "Share your list and match with a nearby Buddy.",
       "Browse open Buddy trips and join one that fits.": "Browse open Buddy trips and join one that fits.",
+      "Check active and pending requests in one place.": "Check active and pending requests in one place.",
       "Update your address, contact info, and preferences.": "Update your address, contact info, and preferences.",
       "Manage notifications, language, and privacy.": "Manage notifications, language, and privacy.",
 
@@ -604,6 +625,12 @@ export const resources = {
       "N/A": "N/A",
       "Manage Trip": "Gestionar viaje",
       "Remove order": "Eliminar pedido",
+      "Remove": "Eliminar",
+      "Cancel order": "Cancelar pedido",
+      "Cancel this order for {{name}}?": "¿Cancelar este pedido de {{name}}?",
+      "This will remove the order from the trip.": "Esto eliminará el pedido del viaje.",
+      "Cancellations are only allowed before the cutoff time.": "Las cancelaciones solo se permiten antes de la hora límite.",
+      "Keep order": "Conservar pedido",
       "Removal closed on {{date}}": "Eliminacion cerrada el {{date}}",
       "Removing...": "Eliminando...",
       "Remove this order?": "Eliminar este pedido?",
@@ -618,12 +645,17 @@ export const resources = {
       "Loading trips...": "Cargando viajes...",
       "No trips match your filters.": "Ningún viaje coincide con tus filtros.",
       "Accept trip from": "Aceptar viaje de",
+      "Accept trip from {{buddy}}": "Aceptar viaje de {{buddy}}",
       "Accept": "Aceptar",
       "Add your products": "Añade tus productos",
       "Tell": "Dile a",
       "what you need. Be specific about brand, size, or substitutions.": "lo que necesitas. Sé específico sobre marca, tamaño o sustituciones.",
+      "Tell {{buddy}} what you need. Be specific about brand, size, or substitutions.": "Dile a {{buddy}} lo que necesitas. Sé específico sobre marca, tamaño o sustituciones.",
       "Close": "Cerrar",
       "Remaining capacity": "Capacidad restante",
+      "Small capacity remaining": "Capacidad pequeña restante",
+      "Medium capacity remaining": "Capacidad mediana restante",
+      "Large capacity remaining": "Capacidad grande restante",
       "Add product": "Añadir producto",
       "New item": "Nuevo artículo",
       "Qty": "Cant",
@@ -644,6 +676,15 @@ export const resources = {
       "Sending...": "Enviando...",
       "Send request": "Enviar solicitud",
       "Cancel": "Cancelar",
+      // Requester Order
+      "Add the products you want and submit your request.": "Añade los productos que quieres y envía tu solicitud.",
+      "Product name": "Nombre del producto",
+      "Submit order": "Enviar pedido",
+      "Order submitted successfully! We'll be in touch soon.": "¡Pedido enviado correctamente! Nos pondremos en contacto pronto.",
+      "User is not logged in.": "El usuario no ha iniciado sesión.",
+      "Please add at least one product.": "Por favor añade al menos un producto.",
+      "Please select a town.": "Por favor selecciona una ciudad.",
+      "Failed to submit order.": "No se pudo enviar el pedido.",
       "Account": "Cuenta",
       "Edit your GrocerBuddy profile": "Edita tu perfil de GrocerBuddy",
       "Update your details so we can match you with the right neighbors.": "Actualiza tus datos para que podamos emparejarte con los vecinos adecuados.",
@@ -697,6 +738,7 @@ export const resources = {
       "Plan your next grocery run and keep your account details up to date.": "Planifica tu próxima compra y mantén tus datos actualizados.",
       "Share your list and match with a nearby Buddy.": "Comparte tu lista y conéctate con un Buddy cercano.",
       "Browse open Buddy trips and join one that fits.": "Explora viajes de Buddy abiertos y únete al que te convenga.",
+      "Check active and pending requests in one place.": "Revisa solicitudes activas y pendientes en un solo lugar.",
       "Update your address, contact info, and preferences.": "Actualiza tu dirección, información de contacto y preferencias.",
       "Manage notifications, language, and privacy.": "Administra notificaciones, idioma y privacidad.",
 
@@ -834,6 +876,40 @@ export const resources = {
   }
 } as const;
 
+const mojibakePattern = /(\u00c3|\u00c2|\u00e2)/;
+
+const fixMojibake = (value: string) => {
+  if (!mojibakePattern.test(value)) {
+    return value;
+  }
+  try {
+    return decodeURIComponent(escape(value));
+  } catch {
+    return value;
+  }
+};
+
+const normalizeTranslations = (translations: Record<string, unknown>) => {
+  const normalized: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(translations)) {
+    if (typeof value === "string") {
+      normalized[key] = fixMojibake(value);
+    } else if (value && typeof value === "object") {
+      normalized[key] = normalizeTranslations(value as Record<string, unknown>);
+    } else {
+      normalized[key] = value;
+    }
+  }
+  return normalized;
+};
+
+const normalizedResources = Object.fromEntries(
+  Object.entries(resources).map(([lang, data]) => [
+    lang,
+    { ...data, translation: normalizeTranslations(data.translation) },
+  ])
+) as typeof resources;
+
 if (!i18n.isInitialized) {
   i18n
     .use(LanguageDetector)
@@ -842,7 +918,7 @@ if (!i18n.isInitialized) {
       debug: process.env.NODE_ENV === 'development',
       fallbackLng: 'en',
       interpolation: { escapeValue: false },
-      resources,
+      resources: normalizedResources,
       detection: {
         order: ['localStorage', 'navigator'],
         caches: ['localStorage'],

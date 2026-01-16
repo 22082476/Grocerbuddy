@@ -1,11 +1,14 @@
 using GrocerBuddyApi.Contracts;
+using GrocerBuddyApi.Notifications.Users;
+using GrocerBuddyApi.Services.Email;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using BCryptNet = BCrypt.Net.BCrypt;
 
 [Route("api/[controller]")]
 [ApiController]
-public class UserController(ApplicationDbContext context) : ControllerBase
+public class UserController(ApplicationDbContext context, IEmailService? emailService = null, IConfiguration? configuration = null) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateUserRequest request, CancellationToken cancellationToken)
@@ -73,6 +76,23 @@ public class UserController(ApplicationDbContext context) : ControllerBase
 
         context.Users.Add(user);
         await context.SaveChangesAsync(cancellationToken);
+
+        if (emailService != null)
+        {
+            try
+            {
+                var appBaseUrl = configuration?["APP_BASE_URL"] ??
+                                 Environment.GetEnvironmentVariable("APP_BASE_URL") ??
+                                 "https://grocerbuddy.eu";
+                var loginUrl = $"{appBaseUrl.TrimEnd('/')}/login";
+
+                var (subject, html) = RegistrationEmailTemplates.ForUser(user, loginUrl);
+                await emailService.SendAsync(new SendEmailRequest(user.Email, subject, html), cancellationToken);
+            }
+            catch
+            {
+            }
+        }
 
         return CreatedAtAction(nameof(GetById), new { id = user.Id }, new
         {
