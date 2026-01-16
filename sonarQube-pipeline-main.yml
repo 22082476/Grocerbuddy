@@ -58,15 +58,16 @@ stages:
         arguments: --configuration Release --no-restore
 
     - task: DotNetCoreCLI@2
-      displayName: "Test Backend"
+      displayName: "Test Backend (ControllersUnitTest)"
       inputs:
         command: test
-        projects: GrocerBuddyApi/*.csproj
+        projects: GrocerBuddyApi/ControllersUnitTest/ControllersUnitTest.csproj
         arguments: >
           --configuration Release
           --no-build
           --collect:"XPlat Code Coverage"
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
 
     - task: SonarQubeAnalyze@7
       displayName: "Analyze Backend"
