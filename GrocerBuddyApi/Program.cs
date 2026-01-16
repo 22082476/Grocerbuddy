@@ -5,6 +5,7 @@ using GrocerBuddyApi.Services;
 using GrocerBuddyApi.Services.Email;
 using Microsoft.EntityFrameworkCore;
 using Resend;
+using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
