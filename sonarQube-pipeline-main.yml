@@ -65,9 +65,9 @@ stages:
         arguments: >
           --configuration Release
           --no-build
-          --logger "trx;LogFileName=test-results.trx"
+          --logger "trx;LogFileName=TestResults.trx"
           --collect:"XPlat Code Coverage"
-          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover  
         publishTestResults: true
 
     - task: SonarQubeAnalyze@7
