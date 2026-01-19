@@ -1,3 +1,5 @@
+namespace GrocerBuddyApi.ControllersUnitTest.TestData;
+
 public static class TownModelData
 {
     public static List<TownModel> GetAll()

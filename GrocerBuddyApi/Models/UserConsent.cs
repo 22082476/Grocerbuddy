@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+namespace GrocerBuddyApi.Models;
+
 public class UserConsent
 {
     public int Id { get; set; }

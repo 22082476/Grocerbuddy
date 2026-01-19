@@ -1,12 +1,16 @@
 using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
-using GrocerBuddyApi.Models;
+
+namespace GrocerBuddyApi.Models;
 
 public class OrderModel
 {
+    [Required]
     public int OrderId { get; set; }
+    [Required]
     public int RequesterId { get; set; }
     public int? TripId { get; set; }
+    [Required]
     public int TownModelId { get; set; }
 
     public User Requester { get; set; } = null!;

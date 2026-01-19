@@ -293,16 +293,6 @@ public class TripController(ApplicationDbContext context) : ControllerBase
     [HttpGet("supplier/{supplierId:int}")]
     public async Task<IActionResult> GetTripsBySupplier(int supplierId, CancellationToken cancellationToken)
     {
-        // var trips = await context.Trips
-        //     .AsNoTracking()
-        //     .Where(t => t.SupplierId == supplierId)
-        //     .Include(t => t.Orders.Where(o => o.Status == OrderStatus.Accepted)) 
-        //         // 2. Also include the products inside those orders
-        //         .ThenInclude(o => o.Products)
-        //     .OrderBy(t => t.TripStartDate)
-        //     .ToListAsync(cancellationToken);
-
-        // return Ok(trips);
         var trips = await context.Trips
         .AsNoTracking()
         .Where(t => t.SupplierId == supplierId)

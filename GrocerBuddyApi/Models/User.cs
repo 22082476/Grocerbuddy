@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+namespace GrocerBuddyApi.Models;
+
 public enum UserRole
 {
     Receiver,

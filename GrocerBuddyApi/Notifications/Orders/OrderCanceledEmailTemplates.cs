@@ -88,7 +88,7 @@ internal static class OrderCanceledEmailTemplates
         return ("A GrocerBuddy order was canceled", html);
     }
 
-    private static string BuildProductsTable(IReadOnlyCollection<ProductModel> products)
+    private static string BuildProductsTable(List<ProductModel> products)
     {
         if (products.Count == 0)
         {

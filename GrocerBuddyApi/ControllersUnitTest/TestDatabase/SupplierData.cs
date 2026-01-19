@@ -1,3 +1,4 @@
+namespace GrocerBuddyApi.ControllersUnitTest.TestData;
 
 public static class SupplierInputsData
 {

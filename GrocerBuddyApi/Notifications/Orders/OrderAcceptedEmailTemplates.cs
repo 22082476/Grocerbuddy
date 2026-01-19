@@ -56,7 +56,7 @@ internal static class OrderAcceptedEmailTemplates
         return ("GrocerBuddy trip confirmed", html);
     }
 
-    private static string BuildProductsTable(IReadOnlyCollection<ProductModel> products)
+    private static string BuildProductsTable(List<ProductModel> products)
     {
         if (products.Count == 0)
         {

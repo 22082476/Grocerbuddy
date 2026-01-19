@@ -67,7 +67,8 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
+    
+    await db.Database.MigrateAsync();
 }
 
 if (app.Environment.IsDevelopment())
@@ -88,7 +89,7 @@ app.MapControllers();
 app.UseHttpMetrics();
 app.MapMetrics("/metrics");
 
-app.Run();
+await app.RunAsync();
 
 string[] ResolveAllowedOrigins()
 {
@@ -151,4 +152,7 @@ void LoadEnvFile(IHostEnvironment environment)
     }
 }
 
-public partial class Program { }
+public partial class Program
+{
+    protected Program() { }
+}

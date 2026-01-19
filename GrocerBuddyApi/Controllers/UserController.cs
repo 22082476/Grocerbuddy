@@ -30,16 +30,10 @@ public class UserController(ApplicationDbContext context, IEmailService? emailSe
             return BadRequest("Consent timestamp is required.");
         }
 
-        var isReceiver = request.Role == UserRole.Receiver;
-        if (isReceiver)
+        var addressValidationError = ValidateReceiverAddress(request);
+        if (addressValidationError != null)
         {
-            if (string.IsNullOrWhiteSpace(request.AddressLine1) ||
-                string.IsNullOrWhiteSpace(request.City) ||
-                string.IsNullOrWhiteSpace(request.Province) ||
-                string.IsNullOrWhiteSpace(request.PostalCode))
-            {
-                return BadRequest("Receivers must include address details.");
-            }
+            return addressValidationError;
         }
 
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
@@ -54,13 +48,47 @@ public class UserController(ApplicationDbContext context, IEmailService? emailSe
         {
             return BadRequest("Password is required.");
         }
-        var passwordHash = BCryptNet.HashPassword(password);
 
+        var user = MapToUser(request, BCryptNet.HashPassword(password));
+
+        context.Users.Add(user);
+        await context.SaveChangesAsync(cancellationToken);
+
+        await SendRegistrationEmailAsync(user, cancellationToken);
+
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, new
+        {
+            user.Id,
+            user.FirstName,
+            user.LastName,
+            user.Email,
+            user.Role
+        });
+    }
+
+    private IActionResult? ValidateReceiverAddress(CreateUserRequest request)
+    {
+        if (request.Role == UserRole.Receiver)
+        {
+            if (string.IsNullOrWhiteSpace(request.AddressLine1) ||
+                string.IsNullOrWhiteSpace(request.City) ||
+                string.IsNullOrWhiteSpace(request.Province) ||
+                string.IsNullOrWhiteSpace(request.PostalCode))
+            {
+                return BadRequest("Receivers must include address details.");
+            }
+        }
+        return null;
+    }
+
+    private User MapToUser(CreateUserRequest request, string passwordHash)
+    {
+        var isReceiver = request.Role == UserRole.Receiver;
         var user = new User
         {
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
-            Email = normalizedEmail,
+            Email = request.Email.Trim().ToLowerInvariant(),
             Password = passwordHash,
             AddressLine1 = isReceiver ? request.AddressLine1?.Trim() : null,
             AddressLine2 = isReceiver ? request.AddressLine2?.Trim() : null,
@@ -76,9 +104,11 @@ public class UserController(ApplicationDbContext context, IEmailService? emailSe
             ConsentAt = request.ConsentAt.ToUniversalTime()
         });
 
-        context.Users.Add(user);
-        await context.SaveChangesAsync(cancellationToken);
+        return user;
+    }
 
+    private async Task SendRegistrationEmailAsync(User user, CancellationToken cancellationToken)
+    {
         if (emailService != null)
         {
             try
@@ -93,17 +123,9 @@ public class UserController(ApplicationDbContext context, IEmailService? emailSe
             }
             catch
             {
+                // Ignore email errors to not block user creation
             }
         }
-
-        return CreatedAtAction(nameof(GetById), new { id = user.Id }, new
-        {
-            user.Id,
-            user.FirstName,
-            user.LastName,
-            user.Email,
-            user.Role
-        });
     }
 
     [HttpPost("login")]

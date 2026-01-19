@@ -1,4 +1,8 @@
-public class FakeBuddyTripNotificationService : GrocerBuddyApi.Notifications.BuddyTrips.IBuddyTripNotificationService
+using GrocerBuddyApi.Notifications.BuddyTrips;
+
+namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
+
+public class FakeBuddyTripNotificationService : IBuddyTripNotificationService
 {
     public List<int> NotifiedTrips { get; } = new();
 

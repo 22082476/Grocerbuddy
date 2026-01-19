@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 
+namespace GrocerBuddyApi.Models;
+
 public class SupplierInputs
 {
     public int Id { get; set; }
