@@ -1,4 +1,3 @@
-using GrocerBuddyApi;
 using GrocerBuddyApi.Models;
 using GrocerBuddyApi.Controllers;
 using GrocerBuddyApi.Contracts;
@@ -6,11 +5,17 @@ using ControllersUnitTest.Helpers;
 using Xunit;
 using Microsoft.AspNetCore.Mvc;
 using BCryptNet = BCrypt.Net.BCrypt;
+using Microsoft.Extensions.Configuration;
+using GrocerBuddyApi.Services.Email;
+using Moq;
 
 namespace GrocerBuddyApi.ControllersUnitTest.ControllerUnitTests;
 
 public class UserControllerUnitTest
 {
+    private readonly Mock<IEmailService> _emailServiceMock = new();
+    private readonly Mock<IConfiguration> _configurationMock = new();
+
     private static ApplicationDbContext CreateContext()
     {
         var context = TestDatabase.Create();
@@ -23,7 +28,7 @@ public class UserControllerUnitTest
     public async Task CreateSupplier_StoresHashedPasswordAndMinimalFields()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new CreateUserRequest
         {
             FirstName = "Test",
@@ -50,7 +55,7 @@ public class UserControllerUnitTest
     public async Task CreateReceiverWithoutAddress_ReturnsBadRequest()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new CreateUserRequest
         {
             FirstName = "Test",
@@ -72,7 +77,7 @@ public class UserControllerUnitTest
     public async Task CreateReceiver_WithAddress_SavesAllFields()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new CreateUserRequest
         {
             FirstName = "Jane",
@@ -103,7 +108,7 @@ public class UserControllerUnitTest
     public async Task CreateUser_DuplicateEmail_ReturnsConflict()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new CreateUserRequest
         {
             FirstName = "Original",
@@ -126,7 +131,7 @@ public class UserControllerUnitTest
     public async Task CreateUser_BlankPassword_ReturnsBadRequest()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new CreateUserRequest
         {
             FirstName = "No",
@@ -160,7 +165,7 @@ public class UserControllerUnitTest
         context.Users.Add(user);
         context.SaveChanges();
 
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new LoginRequest { Email = "Valid@Test.com", Password = password }; // casing check
 
         var result = await controller.Login(request, CancellationToken.None);
@@ -189,7 +194,7 @@ public class UserControllerUnitTest
         context.Users.Add(user);
         context.SaveChanges();
 
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new LoginRequest { Email = "invalid@test.com", Password = "WrongPass" };
 
         var result = await controller.Login(request, CancellationToken.None);
@@ -201,7 +206,7 @@ public class UserControllerUnitTest
     public async Task Login_WithMissingEmail_ReturnsBadRequest()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new LoginRequest { Email = "   ", Password = "AnyPass123" };
 
         var result = await controller.Login(request, CancellationToken.None);
@@ -213,7 +218,7 @@ public class UserControllerUnitTest
     public async Task Login_WithUnknownUser_ReturnsUnauthorized()
     {
         using var context = CreateContext();
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new LoginRequest { Email = "nouser@test.com", Password = "Whatever123" };
 
         var result = await controller.Login(request, CancellationToken.None);
@@ -240,7 +245,7 @@ public class UserControllerUnitTest
         context.Users.Add(user);
         context.SaveChanges();
 
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new UpdateUserRequest
         {
             AddressLine1 = "New street 5",
@@ -278,7 +283,7 @@ public class UserControllerUnitTest
         context.Users.Add(user);
         context.SaveChanges();
 
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new UpdateUserRequest
         {
             AddressLine1 = " ",
@@ -312,7 +317,7 @@ public class UserControllerUnitTest
         context.Users.Add(user);
         context.SaveChanges();
 
-        var controller = new UserController(context);
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
         var request = new UpdateUserRequest
         {
             AddressLine1 = "New Street 9",
@@ -329,5 +334,68 @@ public class UserControllerUnitTest
         Assert.Equal("Madrid", payload.City);
         Assert.Equal("Madrid", payload.Province);
         Assert.Equal("28001", payload.PostalCode);
+    }
+
+    [Fact]
+    public async Task GetById_WithExistingUser_ReturnsUser()
+    {
+        using var context = CreateContext();
+        var user = new User { FirstName = "G", LastName = "B", Email = "g@b.com", Password = "h", Role = UserRole.Supplier };
+        context.UserConsents.Add(new UserConsent { ConsentVersion = "v1", ConsentAt = DateTime.UtcNow });
+        context.Users.Add(user);
+        context.SaveChanges();
+
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
+        var result = await controller.GetById(user.Id, CancellationToken.None);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<UserResponse>(okResult.Value);
+        Assert.Equal(user.Id, response.Id);
+    }
+
+    [Fact]
+    public async Task GetById_WithNonExistentUser_ReturnsNotFound()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
+        var result = await controller.GetById(999, CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task Update_WithNonExistentUser_ReturnsNotFound()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
+        var result = await controller.Update(999, new UpdateUserRequest(), CancellationToken.None);
+
+        Assert.IsType<NotFoundObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task Create_WithNullConsentVersion_ReturnsBadRequest()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
+        var request = new CreateUserRequest { Email = "e@t.com", Password = "p", Role = UserRole.Supplier, ConsentAt = DateTimeOffset.UtcNow, FirstName = "F", LastName = "L" };
+
+        var result = await controller.Create(request, CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("Consent version is required.", badRequest.Value);
+    }
+
+    [Fact]
+    public async Task Create_WithDefaultConsentAt_ReturnsBadRequest()
+    {
+        using var context = CreateContext();
+        var controller = new UserController(context, _emailServiceMock.Object, _configurationMock.Object);
+        var request = new CreateUserRequest { Email = "e@t.com", Password = "p", Role = UserRole.Supplier, ConsentVersion = "v1", FirstName = "F", LastName = "L" };
+
+        var result = await controller.Create(request, CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("Consent timestamp is required.", badRequest.Value);
     }
 }

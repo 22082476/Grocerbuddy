@@ -49,9 +49,11 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(reactAppPolicy, policy =>
     {
-        if (allowedOrigins.Length == 0)
+        if (allowedOrigins.Length == 0 && builder.Environment.IsDevelopment())
         {
-            policy.AllowAnyOrigin();
+            policy.AllowAnyOrigin()
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
         }
         else
         {
