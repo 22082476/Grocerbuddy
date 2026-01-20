@@ -64,4 +64,20 @@ public class TownModelControllerUnitTests {
         Assert.NotNull(townInDb);
         Assert.Equal("Teststad", townInDb.TownName);
     }
+
+    [Fact]
+    public async Task Create_WithInvalidModelState_ReturnsBadRequest()
+    {
+        // Arrange
+        var context = TestDatabase.Create();
+        var controller = new TownModelController(context);
+        controller.ModelState.AddModelError("TownName", "TownName is required");
+        var town = new TownModel { Id = 50 };
+
+        // Act
+        var result = await controller.Create(town, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 }

@@ -94,5 +94,41 @@ public class RequesterControllerTests
         Assert.Equal(BuddyTripProgress.Unmatched, buddyTrip?.Progress);
     }
 
+    [Fact]
+    public async Task GetAllRequesters_ReturnsAllRequesters()
+    {
+        // Arrange
+        var controller = new RequestController(_context, _fakeNotifier);
 
+        // Act
+        var result = await controller.GetAllRequesters();
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var requesters = Assert.IsAssignableFrom<IEnumerable<RequesterInputs>>(okResult.Value);
+        Assert.NotEmpty(requesters);
+    }
+
+    [Fact]
+    public async Task Create_WithInvalidModelState_ReturnsBadRequest()
+    {
+        // Arrange
+        var towns = _context.TownModel.ToList();
+        var controller = new RequestController(_context, _fakeNotifier);
+        controller.ModelState.AddModelError("Name", "Name is required");
+        var requester = new RequesterInputs 
+        { 
+            Name = "Test", 
+            Email = "test@test.com", 
+            Needs = "Some needs",
+            TownModelId = towns[0].Id,
+            TownModel = towns[0]
+        };
+
+        // Act
+        var result = await controller.Create(requester, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 }

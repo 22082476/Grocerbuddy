@@ -98,4 +98,64 @@ public class UserProfileControllerUnitTest
 
         Assert.IsType<NotFoundObjectResult>(result);
     }
+
+    [Fact]
+    public async Task Get_WithUserButNoProfile_ReturnsNotFound()
+    {
+        using var context = CreateContext();
+        var user = SeedUser(context);
+
+        var controller = new UserProfileController(context);
+        var result = await controller.Get(user.Id, CancellationToken.None);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Fact]
+    public async Task Upsert_WithInvalidTown_ReturnsBadRequest()
+    {
+        using var context = CreateContext();
+        var user = SeedUser(context);
+        var controller = new UserProfileController(context);
+
+        var request = new UpdateUserProfileRequest
+        {
+            DisplayName = "Test",
+            TownModelId = 999 // Non-existent
+        };
+
+        var result = await controller.Upsert(user.Id, request, CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Contains("Town", badRequest.Value!.ToString()!);
+    }
+
+    [Fact]
+    public async Task Upsert_UpdatesExistingProfile_WhenExists()
+    {
+        using var context = CreateContext();
+        var user = SeedUser(context);
+        var town = context.TownModel.First();
+        var profile = new UserProfile
+        {
+            UserId = user.Id,
+            TownModelId = town.Id,
+            DisplayName = "Old Name"
+        };
+        context.UserProfiles.Add(profile);
+        context.SaveChanges();
+
+        var controller = new UserProfileController(context);
+        var request = new UpdateUserProfileRequest
+        {
+            DisplayName = "New Name",
+            TownModelId = town.Id
+        };
+
+        var result = await controller.Upsert(user.Id, request, CancellationToken.None);
+
+        Assert.IsType<OkObjectResult>(result);
+        var updated = context.UserProfiles.Single(p => p.UserId == user.Id);
+        Assert.Equal("New Name", updated.DisplayName);
+    }
 }

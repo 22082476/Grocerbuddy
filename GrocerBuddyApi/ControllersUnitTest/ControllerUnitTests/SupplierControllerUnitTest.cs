@@ -83,4 +83,41 @@ public async Task CreateSupplier_ShouldAutomaticallyCreateBuddyTrip_DebugContext
         var buddyTrip = _context.BuddyTrips.FirstOrDefault(bt => bt.SupplierInputsId == dbSupplier.Id);
         Assert.Null(buddyTrip);
     }
+
+    [Fact]
+    public async Task GetAllSuppliers_ReturnsAllSuppliers()
+    {
+        // Arrange
+        var context = TestDatabase.Create();
+        var towns = _context.TownModel.ToList();
+        var supplier1 = new SupplierInputs { Name = "S1", Email = "s1@test.com", Supermarket = "Market1", TownModelId = towns[0].Id, RequestedDateTime = DateTime.UtcNow };
+        var supplier2 = new SupplierInputs { Name = "S2", Email = "s2@test.com", Supermarket = "Market2", TownModelId = towns[1].Id, RequestedDateTime = DateTime.UtcNow };
+        _context.SupplierInputs.AddRange(supplier1, supplier2);
+        _context.SaveChanges();
+
+        var controller = new SupplierController(_context, _fakeNotifier);
+
+        // Act
+        var result = await controller.GetAllSuppliers();
+
+        // Assert
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var suppliers = Assert.IsAssignableFrom<IEnumerable<SupplierInputs>>(okResult.Value);
+        Assert.True(suppliers.Count() >= 2);
+    }
+
+    [Fact]
+    public async Task Create_WithInvalidModelState_ReturnsBadRequest()
+    {
+        // Arrange
+        var controller = new SupplierController(_context, _fakeNotifier);
+        controller.ModelState.AddModelError("Name", "Name is required");
+        var supplier = new SupplierInputs { Email = "test@test.com" };
+
+        // Act
+        var result = await controller.Create(supplier, CancellationToken.None);
+
+        // Assert
+        Assert.IsType<BadRequestObjectResult>(result);
+    }
 }
