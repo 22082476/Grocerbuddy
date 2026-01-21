@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import DatePicker from "react-datepicker";
@@ -17,6 +17,9 @@ const DeliverPage: React.FC = () => {
   const { t } = useTranslation();
   const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const townParam = searchParams.get("townId");
+  const returnToParam = searchParams.get("returnTo");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [offsetTouched, setOffsetTouched] = useState(false);
@@ -49,29 +52,35 @@ const DeliverPage: React.FC = () => {
   };
 
   useEffect(() => {
-    // Pre-fill town based on session data.
-    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.TownModelId) {
-      const sessionTownId = session.profile.townModelId;
-      const sessionTown = allTowns.find((town) => town.id === sessionTownId);
+    if (!allTowns.length || !supplierFormData) return;
 
-      const currentData = supplierFormData as SupplierFormData;
+    const currentData = supplierFormData as SupplierFormData;
+    const parsedTownId = townParam ? Number(townParam) : 0;
+    const townExists = parsedTownId > 0 && allTowns.some((town) => town.id === parsedTownId);
+
+    if (townExists && currentData.TownModelId !== parsedTownId) {
+      updateSupplierFormData({ ...currentData, TownModelId: parsedTownId });
+      return;
+    }
+
+    if (session.profile?.townModelId && session.profile?.townModelId !== currentData.TownModelId) {
+      const sessionTown = allTowns.find((town) => town.id === session.profile?.townModelId);
       if (sessionTown) {
-        updateSupplierFormData({ ...currentData, TownModelId: sessionTownId });
+        updateSupplierFormData({ ...currentData, TownModelId: session.profile.townModelId });
+        return;
       }
     }
-  }, [session]);
 
-  useEffect(() => {
-    if (!allTowns.length || !supplierFormData) return;
-    if (supplierFormData.TownModelId && supplierFormData.TownModelId !== 0) return;
+    if (currentData.TownModelId && currentData.TownModelId !== 0) return;
+
     const madridTown = allTowns.find((town) => town.name?.trim().toLowerCase() === "madrid");
     const fallbackTownId = madridTown?.id ?? allTowns[0]?.id;
     if (!fallbackTownId) return;
-    updateSupplierFormData((prev) => ({
-      ...prev,
+    updateSupplierFormData({
+      ...currentData,
       TownModelId: fallbackTownId,
-    }));
-  }, [allTowns, supplierFormData, updateSupplierFormData]);
+    });
+  }, [allTowns, supplierFormData, session.profile?.townModelId, townParam, updateSupplierFormData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -209,7 +218,11 @@ const DeliverPage: React.FC = () => {
       if (success) {
         setFormSubmitted(true);
         setTimeout(() => {
-          router.push('/supplier');
+          const safeReturnTo =
+            returnToParam && returnToParam.startsWith("/") && !returnToParam.startsWith("//")
+              ? returnToParam
+              : "/supplier";
+          router.push(safeReturnTo);
         }, 1200);
       }
     } catch {
@@ -238,7 +251,7 @@ const DeliverPage: React.FC = () => {
         transition={{ duration: 0.28, delay: 0.05 }}
       >
         <div className={style.form_card__header}>
-          <h1 className={style.form_card__title}>{t("Offer a delivery")}</h1>
+          <h1 className={style.form_card__title}>{t("Post a trip")}</h1>
           <span className={style.form_card__subtitle}>
             {t("Thanks {{name}}! Share your trip details so neighbors can send requests.", {
               name: session.firstName || t("there"),
@@ -249,8 +262,9 @@ const DeliverPage: React.FC = () => {
         {!formSubmitted && supplierFormData !== null && (
           <form className={style.form_grid} onSubmit={submitForm}>
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Display name")}</label>
+              <label htmlFor="displayName" className={style.form_label}>{t("Display name")}</label>
               <input
+                id="displayName"
                 className={style.form_input}
                 type="text"
                 value={session.profile?.displayName || session.firstName || ""}
@@ -260,8 +274,9 @@ const DeliverPage: React.FC = () => {
               />
             </div>
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Town")}</label>
+              <label htmlFor="selectedTown" className={style.form_label}>{t("Town")}</label>
               <select
+                id="selectedTown"
                 className={style.form_select}
                 value={supplierFormData?.TownModelId ?? ""}
                 onChange={handleTownChange}
@@ -277,8 +292,9 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Supermarket")}</label>
+              <label htmlFor="supermarket" className={style.form_label}>{t("Supermarket")}</label>
               <input
+                id="supermarket"
                 className={style.form_input}
                 type="text"
                 value={supplierFormData?.Supermarket || ""}
@@ -290,10 +306,11 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={`${style.form_field_capacity} ${style.form_field__full}`}>
-              <label className={style.form_label}>{t("Trip Capacity")}</label>
+              <label id="capacityLabel" className={style.form_label}>{t("Trip Capacity")}</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Small items")}:</label>
+                <label htmlFor="smallCapacity" className={style.form_label_small}>{t("Small items")}:</label>
                 <input
+                  id="smallCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.SmallCapacity}
@@ -305,11 +322,13 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "small")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Medium items")}:</label>
+                <label htmlFor="mediumCapacity" className={style.form_label_small}>{t("Medium items")}:</label>
                 <input
+                  id="mediumCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.MediumCapacity}
@@ -321,11 +340,13 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Large items")}:</label>
+                <label htmlFor="largeCapacity" className={style.form_label_small}>{t("Large items")}:</label>
                 <input
+                  id="largeCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.LargeCapacity}
@@ -337,17 +358,19 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "large")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Order cutoff time")}</label>
+              <label htmlFor="cutoffTime" className={style.form_label}>{t("Order cutoff time")}</label>
               <p className={style.form_hint}>
                 {t("Set the latest time neighbors can add items to your trip.")}
               </p>
               <div className={style.datepicker_field}>
                 <DatePicker
+                  id="cutoffTime"
                   selected={supplierFormData?.TripOffsetDate ?? null}
                   onChange={handleDateSelect("TripOffsetDate")}
                   showTimeSelect
@@ -364,10 +387,11 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Trip date")}</label>
+              <label htmlFor="tripDate" className={style.form_label}>{t("Trip date")}</label>
               <p className={style.form_hint}>{t("Choose when you plan to go shopping.")}</p>
               <div className={style.datepicker_field}>
                 <DatePicker
+                  id="tripDate"
                   selected={supplierFormData?.TripStartDate ?? null}
                   onChange={handleDateSelect("TripStartDate")}
                   showTimeSelect

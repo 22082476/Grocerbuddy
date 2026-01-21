@@ -270,6 +270,80 @@ public class OrderControllerUnitTest
     }
 
     [Fact]
+    public async Task AssignOrderToTrip_WithValidData_AssignsOrderAndSendsEmails()
+    {
+        using var context = CreateContext();
+        var controller = new OrderController(context, _emailServiceMock.Object);
+
+        var town = new TownModel { TownName = "Leiden" };
+        var requester = new User
+        {
+            FirstName = "Open",
+            LastName = "Requester",
+            Email = "open-requester@test.com",
+            Password = "hash",
+            Role = UserRole.Receiver,
+            AddressLine1 = "Street 1",
+            City = "Leiden",
+            Province = "ZH",
+            PostalCode = "2300AA"
+        };
+        var supplier = new User
+        {
+            FirstName = "Open",
+            LastName = "Supplier",
+            Email = "open-supplier@test.com",
+            Password = "hash",
+            Role = UserRole.Supplier
+        };
+        context.TownModel.Add(town);
+        context.Users.AddRange(requester, supplier);
+        context.SaveChanges();
+
+        var trip = new TripModel
+        {
+            SupplierId = supplier.Id,
+            TownModelId = town.Id,
+            TripStartDate = DateTime.UtcNow.AddDays(1),
+            TripOffsetDate = DateTime.UtcNow.AddHours(2),
+            Supermarket = "Open Market",
+            Status = TripStatus.Open,
+            Capacity = new TripCapacity { SmallCapacity = 5, MediumCapacity = 3, LargeCapacity = 2 }
+        };
+        context.Trips.Add(trip);
+        context.SaveChanges();
+
+        var order = new OrderModel
+        {
+            RequesterId = requester.Id,
+            TownModelId = town.Id,
+            Status = OrderStatus.Pending,
+            Products = new List<ProductModel>
+            {
+                new() { Name = "Apples", Category = ProductCategory.Small, Quantity = 2 }
+            }
+        };
+        context.Orders.Add(order);
+        context.SaveChanges();
+
+        var request = new OrderController.AssignOrderRequest
+        {
+            TripId = trip.TripId,
+            SupplierId = supplier.Id
+        };
+
+        var result = await controller.AssignOrderToTrip(order.OrderId, request, CancellationToken.None);
+
+        Assert.IsType<OkObjectResult>(result);
+        var updated = context.Orders.Include(o => o.Trip).Single(o => o.OrderId == order.OrderId);
+        Assert.Equal(OrderStatus.Accepted, updated.Status);
+        Assert.Equal(trip.TripId, updated.TripId);
+        _emailServiceMock.Verify(
+            e => e.SendAsync(It.IsAny<SendEmailRequest>(), It.IsAny<CancellationToken>()),
+            Times.Exactly(2));
+    }
+
+    [Fact]
     public async Task PostPendingOrdersAccept_WithValidOrder_AcceptsOrder()
     {
         using var context = CreateContext();
@@ -527,8 +601,39 @@ public class OrderControllerUnitTest
         var result = await controller.DeleteOrder(order.OrderId, requester.Id, CancellationToken.None);
 
         Assert.IsType<NoContentResult>(result);
-        Assert.Null(context.Orders.Find(order.OrderId));
+        var updatedOrder = context.Orders.Include(o => o.Products).Single(o => o.OrderId == order.OrderId);
+        Assert.Null(updatedOrder.TripId);
+        Assert.Equal(OrderStatus.Pending, updatedOrder.Status);
+        Assert.Single(updatedOrder.Products);
         _emailServiceMock.Verify(e => e.SendAsync(It.IsAny<SendEmailRequest>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task DeleteOrder_OpenPendingOrder_DeletesOrder()
+    {
+        using var context = CreateContext();
+        var controller = new OrderController(context, _emailServiceMock.Object);
+
+        var town = new TownModel { TownName = "Delft" };
+        var requester = new User { Id = 1, FirstName = "R", LastName = "R", Email = "r@t.com", Password = "h" };
+        context.TownModel.Add(town);
+        context.Users.Add(requester);
+        context.SaveChanges();
+
+        var order = new OrderModel
+        {
+            RequesterId = requester.Id,
+            TownModelId = town.Id,
+            Status = OrderStatus.Pending,
+            Products = new List<ProductModel> { new() { Name = "P", Quantity = 1 } }
+        };
+        context.Orders.Add(order);
+        context.SaveChanges();
+
+        var result = await controller.DeleteOrder(order.OrderId, requester.Id, CancellationToken.None);
+
+        Assert.IsType<NoContentResult>(result);
+        Assert.False(context.Orders.Any(o => o.OrderId == order.OrderId));
     }
 
     [Fact]
@@ -592,7 +697,10 @@ public class OrderControllerUnitTest
         var result = await controller.CancelOrderBySupplier(order.OrderId, supplier.Id, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(result);
-        Assert.Null(context.Orders.Find(order.OrderId));
+        var updatedOrder = context.Orders.Find(order.OrderId);
+        Assert.NotNull(updatedOrder);
+        Assert.Null(updatedOrder!.TripId);
+        Assert.Equal(OrderStatus.Pending, updatedOrder.Status);
         _emailServiceMock.Verify(e => e.SendAsync(It.IsAny<SendEmailRequest>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 

@@ -7,7 +7,7 @@ import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import { useSession } from "@/contexts/SessionContext";
 import { buildApiUrl } from "@/config/api";
 import { AccentButton } from "@/components/accentButton";
-import style from "./my-trips.module.css";
+import style from "./my-orders.module.css";
 
 type OrderStatus = "Pending" | "Accepted" | "Declined";
 
@@ -110,7 +110,10 @@ const MyTripsPage = () => {
   };
 
   const canRemoveOrder = (order: OrderItem) => {
-    if (!order.trip || order.status === "Declined") return false;
+    if (order.status === "Declined") return false;
+    if (!order.trip) {
+      return order.status === "Pending";
+    }
     const offsetMs = new Date(order.trip.tripOffsetDate).getTime();
     return Number.isFinite(offsetMs) && offsetMs > Date.now();
   };
@@ -141,7 +144,16 @@ const MyTripsPage = () => {
         throw new Error(text || t("Failed to remove order"));
       }
 
-      setOrders((prev) => prev.filter((o) => o.orderId !== order.orderId));
+      setOrders((prev) => {
+        if (!order.trip) {
+          return prev.filter((o) => o.orderId !== order.orderId);
+        }
+        return prev.map((o) =>
+          o.orderId === order.orderId
+            ? { ...o, status: "Pending", tripId: null, trip: null }
+            : o
+        );
+      });
       setExpandedOrderId((prev) => (prev === order.orderId ? null : prev));
       setRemoveTarget(null);
     } catch (err) {
@@ -173,7 +185,7 @@ const MyTripsPage = () => {
         <HeaderHomeButton href="/requester" label={t("Back to dashboard")} />
         <div className={style.hero}>
           <div>
-            <p className={style.kicker}>{t("My Trips")}</p>
+            <p className={style.kicker}>{t("My Orders")}</p>
             <h1>{t("Track your requests")}</h1>
             <p className={style.subhead}>{t("See accepted trips and pending orders in one place.")}</p>
           </div>
@@ -256,7 +268,11 @@ const MyTripsPage = () => {
                       disabled={removingOrderId === order.orderId}
                       onClick={() => setRemoveTarget(order)}
                     >
-                      {removingOrderId === order.orderId ? t("Removing...") : t("Remove order")}
+                      {removingOrderId === order.orderId
+                        ? t("Removing...")
+                        : order.trip
+                          ? t("Remove order")
+                          : t("Cancel order")}
                     </button>
                   )}
                 </div>
@@ -328,7 +344,7 @@ const MyTripsPage = () => {
                 onClick={(event) => event.stopPropagation()}
               >
                 <div className={style.modal_header}>
-                  <h3>{t("Remove order")}</h3>
+                  <h3>{removeTarget.trip ? t("Remove order") : t("Cancel order")}</h3>
                 <button
                   type="button"
                   className={style.modal_close}
@@ -338,7 +354,11 @@ const MyTripsPage = () => {
                   X
                 </button>
                 </div>
-                <p className={style.modal_body}>{t("This will remove your order from the trip.")}</p>
+                <p className={style.modal_body}>
+                  {removeTarget.trip
+                    ? t("This will remove your order from the trip.")
+                    : t("This will cancel your order.")}
+                </p>
                 {removeTarget.trip && (
                   <p className={style.modal_deadline}>
                     {t("Removal deadline: {{date}}", { date: formatDate(removeTarget.trip.tripOffsetDate) })}
@@ -357,7 +377,11 @@ const MyTripsPage = () => {
                     onClick={() => handleRemoveOrder(removeTarget)}
                     disabled={removingOrderId === removeTarget.orderId}
                   >
-                    {removingOrderId === removeTarget.orderId ? t("Removing...") : t("Remove order")}
+                    {removingOrderId === removeTarget.orderId
+                      ? t("Removing...")
+                      : removeTarget.trip
+                        ? t("Remove order")
+                        : t("Cancel order")}
                   </AccentButton>
                 </div>
               </motion.div>

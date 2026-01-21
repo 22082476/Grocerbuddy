@@ -118,3 +118,17 @@ export const cancelAcceptedOrder = async (orderId: number, supplierId: number): 
         return false;
     }
 };
+
+export const cancelTrip = async (tripId: number, supplierId: number): Promise<boolean> => {
+    try {
+        const endpoint = `${BASE_TRIPS_ENDPOINT}/${tripId}/cancel?supplierId=${supplierId}`;
+        const response = await fetch(buildApiUrl(endpoint), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        return response.ok;
+    } catch {
+        console.log(`Error canceling trip ID: ${tripId}`);
+        return false;
+    }
+};

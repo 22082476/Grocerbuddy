@@ -605,4 +605,63 @@ public class TripControllerUnitTest
 
         Assert.IsType<NotFoundResult>(result);
     }
+
+    [Fact]
+    public async Task CancelTrip_BySupplier_ReopensOrders()
+    {
+        using var context = CreateContext();
+        var controller = new TripController(context);
+
+        var town = new TownModel { TownName = "Utrecht" };
+        var supplier = new User { Id = 1, FirstName = "S", LastName = "S", Email = "s@t.com", Password = "h", Role = UserRole.Supplier };
+        var requester = new User { Id = 2, FirstName = "R", LastName = "R", Email = "r@t.com", Password = "h", Role = UserRole.Requester };
+        context.TownModel.Add(town);
+        context.Users.AddRange(supplier, requester);
+        context.SaveChanges();
+
+        var trip = new TripModel
+        {
+            TownModelId = town.Id,
+            SupplierId = supplier.Id,
+            TripStartDate = DateTime.UtcNow.AddHours(2),
+            TripOffsetDate = DateTime.UtcNow.AddHours(3),
+            Supermarket = "Market",
+            Status = TripStatus.Open,
+            Capacity = new TripCapacity()
+        };
+        context.Trips.Add(trip);
+        context.SaveChanges();
+
+        var order1 = new OrderModel
+        {
+            RequesterId = requester.Id,
+            TownModelId = town.Id,
+            TripId = trip.TripId,
+            Status = OrderStatus.Accepted,
+            Products = new List<ProductModel> { new() { Name = "P", Quantity = 1 } }
+        };
+        var order2 = new OrderModel
+        {
+            RequesterId = requester.Id,
+            TownModelId = town.Id,
+            TripId = trip.TripId,
+            Status = OrderStatus.Pending,
+            Products = new List<ProductModel> { new() { Name = "Q", Quantity = 1 } }
+        };
+        context.Orders.AddRange(order1, order2);
+        context.SaveChanges();
+
+        var result = await controller.CancelTrip(trip.TripId, supplier.Id, CancellationToken.None);
+
+        Assert.IsType<OkObjectResult>(result);
+        var updatedTrip = context.Trips.Find(trip.TripId);
+        Assert.Equal(TripStatus.Cancelled, updatedTrip!.Status);
+
+        var updatedOrders = context.Orders.Where(o => o.RequesterId == requester.Id).ToList();
+        Assert.All(updatedOrders, o =>
+        {
+            Assert.Null(o.TripId);
+            Assert.Equal(OrderStatus.Pending, o.Status);
+        });
+    }
 }

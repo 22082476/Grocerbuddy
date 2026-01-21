@@ -15,7 +15,19 @@ type TripModalProps = {
 export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
   const { t } = useTranslation();
   return (
-    <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={onClose}>
+    <div
+      className={style.modal_backdrop}
+      role="button"
+      tabIndex={0}
+      aria-modal="true"
+      onClick={onClose}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          onClose();
+        }
+      }}
+    >
       <motion.div
         className={style.modal}
         initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -37,7 +49,7 @@ export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
         <div className={style.modal_content}>
           <div className={style.modal_trip_header}>
             <h3 className={style.modal_trip_title}>
-               {t("Details")} <StatusBadge status={trip.status} />
+              {t("Details")} <StatusBadge status={trip.status} />
             </h3>
             <span>{trip.departureOffset}</span>
           </div>
@@ -53,12 +65,12 @@ export const TripModal = ({ trip, onClose, onHandleOrder }: TripModalProps) => {
             <h4>{t("Pending Orders")} ({trip.pendingOrders?.length || 0})</h4>
             {trip.pendingOrders?.length > 0 ? (
               trip.pendingOrders.map((order) => (
-                <OrderCard 
-                    key={order.orderId} 
-                    order={order} 
-                    isPending={true}
-                    onAccept={(id) => onHandleOrder(trip.id, id, 'accept')}
-                    onDecline={(id) => onHandleOrder(trip.id, id, 'decline')}
+                <OrderCard
+                  key={order.orderId}
+                  order={order}
+                  isPending={true}
+                  onAccept={(id) => onHandleOrder(trip.id, id, 'accept')}
+                  onDecline={(id) => onHandleOrder(trip.id, id, 'decline')}
                 />
               ))
             ) : <p className={style.empty_text}>{t("No pending orders.")}</p>}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
@@ -22,12 +22,28 @@ type TripCard = {
   };
 };
 
+type RequesterOrderProduct = {
+  id: number;
+  name: string;
+  description?: string | null;
+  category: "Small" | "Medium" | "Large";
+  quantity: number;
+};
+
+type RequesterOrder = {
+  orderId: number;
+  status: "Pending" | "Accepted" | "Declined";
+  tripId?: number | null;
+  products: RequesterOrderProduct[];
+};
+
 const TripsPage = () => {
   const { t, i18n } = useTranslation();
   const session = useSession();
   const [townFilter, setTownFilter] = useState<string>("");
   const [successTripId, setSuccessTripId] = useState<number | null>(null);
   const [trips, setTrips] = useState<TripCard[]>([]);
+  const [requesterOrders, setRequesterOrders] = useState<RequesterOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
@@ -57,37 +73,55 @@ const TripsPage = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedTripId]);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(buildApiUrl("/api/Trip"));
-        if (!response.ok) {
-          throw new Error(t("Failed to load trips."));
-        }
-        const data = await response.json();
-        const mapped: TripCard[] = (data as any[]).map((trip) => ({
-          id: trip.id ?? trip.Id ?? 0,
-          buddy: trip.buddyName ?? trip.buddy ?? "",
-          town: trip.location ?? trip.town ?? "",
-          departure: trip.departureUtc ?? trip.departure ?? "",
-          remaining: {
-            small: trip.remainingSmall ?? trip.remaining?.small ?? 0,
-            medium: trip.remainingMedium ?? trip.remaining?.medium ?? 0,
-            large: trip.remainingLarge ?? trip.remaining?.large ?? 0,
-          },
-        }));
-        setTrips(mapped);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : t("Unable to load trips."));
-        setTrips([]);
-      } finally {
-        setLoading(false);
+  const loadOrders = useCallback(async () => {
+    if (!session?.id) return;
+    try {
+      const response = await fetch(buildApiUrl(`/api/Order/requester/${session.id}`));
+      if (!response.ok) {
+        throw new Error(t("Failed to load orders."));
       }
-    };
-    load();
+      const data = await response.json();
+      setRequesterOrders(data as RequesterOrder[]);
+    } catch {
+    }
+  }, [session?.id, t]);
+
+  const loadTrips = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(buildApiUrl("/api/Trip"));
+      if (!response.ok) {
+        throw new Error(t("Failed to load trips."));
+      }
+      const data = await response.json();
+      const mapped: TripCard[] = (data as any[]).map((trip) => ({
+        id: trip.id ?? trip.Id ?? 0,
+        buddy: trip.buddyName ?? trip.buddy ?? "",
+        town: trip.location ?? trip.town ?? "",
+        departure: trip.departureUtc ?? trip.departure ?? "",
+        remaining: {
+          small: trip.remainingSmall ?? trip.remaining?.small ?? 0,
+          medium: trip.remainingMedium ?? trip.remaining?.medium ?? 0,
+          large: trip.remainingLarge ?? trip.remaining?.large ?? 0,
+        },
+      }));
+      setTrips(mapped);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("Unable to load trips."));
+      setTrips([]);
+    } finally {
+      setLoading(false);
+    }
   }, [t]);
+
+  useEffect(() => {
+    loadTrips();
+  }, [loadTrips]);
+
+  useEffect(() => {
+    loadOrders();
+  }, [loadOrders]);
 
   const dateFormatter = useMemo(
     () =>
@@ -117,6 +151,13 @@ const TripsPage = () => {
   const dashboardLabel = t("Back to dashboard");
 
   const selectedTrip = selectedTripId ? trips.find((t) => t.id === selectedTripId) ?? null : null;
+  const selectedOrder = useMemo(() => {
+    if (!selectedTripId) return null;
+    const ordersForTrip = requesterOrders.filter((order) => order.tripId === selectedTripId);
+    if (ordersForTrip.length === 0) return null;
+    return ordersForTrip.sort((a, b) => b.orderId - a.orderId)[0];
+  }, [requesterOrders, selectedTripId]);
+  const isOrderLocked = selectedOrder?.status === "Accepted";
 
   const computeTotals = (list: typeof products) =>
     list.reduce(
@@ -143,6 +184,7 @@ const TripsPage = () => {
     setProducts([]);
     setFormError(null);
     setPendingOrderId(null);
+    loadOrders();
 
     const loadPending = async () => {
       try {
@@ -179,6 +221,10 @@ const TripsPage = () => {
   };
 
   const addProduct = () => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     setProducts((prev) => [
       ...prev,
       {
@@ -212,6 +258,10 @@ const TripsPage = () => {
     field: "name" | "description" | "quantity" | "category" | "expanded",
     value: string | number | boolean
   ) => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     let nextProducts: typeof products = products;
 
     setProducts((prev) => {
@@ -278,6 +328,10 @@ const TripsPage = () => {
   };
 
   const removeProduct = async (id: string) => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     const next = products.filter((p) => p.id !== id);
     setProducts(next);
     setFormError(validateTotals(next));
@@ -287,6 +341,10 @@ const TripsPage = () => {
 
   const submitOrder = async () => {
     if (!selectedTrip) return;
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     if (products.length === 0) {
       setFormError(t("Add at least one product."));
       return;
@@ -322,6 +380,7 @@ const TripsPage = () => {
 
       setSuccessTripId(selectedTrip.id);
       closeModal();
+      await loadOrders();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : t("Unable to send request."));
     } finally {
@@ -358,8 +417,8 @@ const TripsPage = () => {
 
       <div className={style.filters}>
         <div className={style.filter_field}>
-          <label>{t("Municipality")}</label>
-          <select value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
+          <label htmlFor="municipalityFilter">{t("Municipality")}</label>
+          <select id="municipalityFilter" value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
             <option value="">{t("All")}</option>
             {uniqueTowns.map((town) => (
               <option key={town} value={town}>
@@ -432,7 +491,19 @@ const TripsPage = () => {
       </div>
 
       {selectedTrip && (
-        <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={closeModal}>
+        <div
+          className={style.modal_backdrop}
+          role="button"
+          tabIndex={0}
+          aria-modal="true"
+          onClick={closeModal}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+              e.preventDefault();
+              closeModal();
+            }
+          }}
+        >
           <motion.div
             className={style.modal}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -451,6 +522,46 @@ const TripsPage = () => {
                 X
               </button>
             </div>
+
+            {selectedOrder && (
+              <div className={style.order_summary}>
+                <div className={style.order_summary_header}>
+                  <div>
+                    <div className={style.order_label}>{t("Your order")}</div>
+                    <div className={style.order_meta}>
+                      {t("Items")}: {selectedOrder.products.length}
+                    </div>
+                  </div>
+                  <span
+                    className={`${style.order_status} ${
+                      selectedOrder.status === "Accepted"
+                        ? style.order_status_accepted
+                        : selectedOrder.status === "Declined"
+                          ? style.order_status_declined
+                          : style.order_status_pending
+                    }`}
+                  >
+                    {t(selectedOrder.status)}
+                  </span>
+                </div>
+                <div className={style.order_items}>
+                  {selectedOrder.products.map((item) => (
+                    <div key={item.id} className={style.order_item}>
+                      <span className={style.order_item_name}>{item.name}</span>
+                      <span className={style.order_item_meta}>
+                        {t(item.category)} · {t("Qty")} {item.quantity}
+                      </span>
+                    </div>
+                  ))}
+                  {selectedOrder.products.length === 0 && (
+                    <div className={style.order_item_empty}>{t("No items yet.")}</div>
+                  )}
+                </div>
+                {isOrderLocked && (
+                  <div className={style.order_hint}>{t("This order is accepted and locked.")}</div>
+                )}
+              </div>
+            )}
 
             <div className={style.modal_capacity}>
               <div className={style.modal_capacity_info}>
@@ -477,10 +588,13 @@ const TripsPage = () => {
                   {t("L")} {selectedTrip.remaining.large}
                 </span>
               </div>
-              <AccentButton onClick={addProduct}>{t("Add product")}</AccentButton>
+              <AccentButton onClick={addProduct} disabled={isOrderLocked}>
+                {t("Add product")}
+              </AccentButton>
             </div>
 
-            <div className={style.modal_list}>
+            {!isOrderLocked && (
+              <div className={style.modal_list}>
               {products.map((p) => {
                 const categoryKey = p.category.toLowerCase() as "small" | "medium" | "large";
                 const remainingForItem =
@@ -524,16 +638,18 @@ const TripsPage = () => {
                           transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                           <div className={style.modal_row}>
-                            <label>{t("Name")}</label>
+                            <label htmlFor={`product-name-${p.id}`}>{t("Name")}</label>
                             <input
+                              id={`product-name-${p.id}`}
                               value={p.name}
                               onChange={(e) => updateProduct(p.id, "name", e.target.value)}
                               placeholder={t("e.g., Whole wheat bread")}
                             />
                           </div>
                           <div className={style.modal_row}>
-                            <label>{t("Description")}</label>
+                            <label htmlFor={`product-desc-${p.id}`}>{t("Description")}</label>
                             <textarea
+                              id={`product-desc-${p.id}`}
                               value={p.description}
                               onChange={(e) => updateProduct(p.id, "description", e.target.value)}
                               placeholder={t("Brand, size, flavor, substitutes, etc.")}
@@ -541,8 +657,9 @@ const TripsPage = () => {
                           </div>
                           <div className={style.modal_row_inline}>
                             <div>
-                              <label>{t("Category")}</label>
+                              <label htmlFor={`product-cat-${p.id}`}>{t("Category")}</label>
                               <select
+                                id={`product-cat-${p.id}`}
                                 value={p.category}
                                 onChange={(e) => updateProduct(p.id, "category", e.target.value)}
                               >
@@ -552,8 +669,9 @@ const TripsPage = () => {
                               </select>
                             </div>
                             <div>
-                              <label>{t("Quantity")}</label>
+                              <label htmlFor={`product-qty-${p.id}`}>{t("Quantity")}</label>
                               <input
+                                id={`product-qty-${p.id}`}
                                 type="number"
                                 inputMode="numeric"
                                 min={1}
@@ -570,18 +688,21 @@ const TripsPage = () => {
                 );
               })}
               {products.length === 0 && <div className={style.empty}>{t("No products yet. Add a small/medium/large item.")}</div>}
-            </div>
+              </div>
+            )}
 
             {formError && <div className={style.modal_error}>{formError}</div>}
 
-            <div className={style.modal_footer}>
-              <AccentButton onClick={submitOrder} disabled={saving}>
-                {saving ? t("Sending...") : t("Send request")}
-              </AccentButton>
-              <button className={style.modal_cancel} onClick={closeModal}>
-                {t("Cancel")}
-              </button>
-            </div>
+            {!isOrderLocked && (
+              <div className={style.modal_footer}>
+                <AccentButton onClick={submitOrder} disabled={saving}>
+                  {saving ? t("Sending...") : t("Send request")}
+                </AccentButton>
+                <button className={style.modal_cancel} onClick={closeModal}>
+                  {t("Cancel")}
+                </button>
+              </div>
+            )}
           </motion.div>
         </div>
       )}

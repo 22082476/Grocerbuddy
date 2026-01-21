@@ -125,8 +125,9 @@ const OrderPage: React.FC = () => {
         {!formSubmitted && (
           <form onSubmit={submitForm} className={style.form_grid}>
             <div className={style.form_field}>
-              <label>{t("Select a town")}:</label>
+              <label htmlFor="selectTown">{t("Select a town")}:</label>
               <select
+                id="selectTown"
                 value={selectedTownId ?? ""}
                 onChange={(e) => setSelectedTownId(Number(e.target.value))}
                 className={style.form_select}
@@ -140,8 +141,12 @@ const OrderPage: React.FC = () => {
               </select>
             </div>
 
-            <div className={style.form_field}>
-              <button type="button" className={style.form_submit_button} onClick={addProduct}>
+            <div className={`${style.form_field} ${style.form_action_row}`}>
+              <button
+                type="button"
+                className={`${style.form_submit_button} ${style.add_product_button}`}
+                onClick={addProduct}
+              >
                 + {t("Add product")}
               </button>
             </div>
@@ -159,6 +164,7 @@ const OrderPage: React.FC = () => {
                           onChange={(e) => updateProduct(p.id, "name", e.target.value)}
                           className={style.form_input}
                           required
+                          aria-label={t("Product name")}
                         />
                         <input
                           type="number"
@@ -167,12 +173,14 @@ const OrderPage: React.FC = () => {
                           onChange={(e) => updateProduct(p.id, "quantity", Number(e.target.value))}
                           className={style.form_input}
                           style={{ maxWidth: 80 }}
+                          aria-label={t("Quantity")}
                         />
                         <select
                           value={p.category}
                           onChange={(e) => updateProduct(p.id, "category", e.target.value as ProductCategory)}
                           className={style.form_select}
                           style={{ maxWidth: 120 }}
+                          aria-label={t("Category")}
                         >
                           <option value="Small">{t("Small")}</option>
                           <option value="Medium">{t("Medium")}</option>

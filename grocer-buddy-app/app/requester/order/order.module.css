@@ -1,6 +1,6 @@
 .form_page {
     min-height: 100vh;
-    background: linear-gradient(180deg, #fbfbf8 0%, #f8fbfb 60%, #fbfbf8 100%);
+    background-color: var(--main-bg-colour);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -11,13 +11,14 @@
 .form_card {
     width: 100%;
     max-width: 760px;
-    background: #ffffff;
+    background: var(--bg-white-colour);
     border-radius: 24px;
-    box-shadow: 0 20px 40px rgba(47, 58, 60, 0.08);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     padding: 28px 24px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
+    border: 1px solid transparent;
 }
 
 .form_card__header {
@@ -30,11 +31,11 @@
 .form_card__title {
     margin: 0;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
-    color: #1e3d33;
+    color: var(--main-text-colour-dark);
 }
 
 .form_card__subtitle {
-    color: #566166;
+    color: var(--main-text-colour-dark-placeholder);
     font-weight: 600;
 }
 
@@ -55,7 +56,16 @@
     border-radius: 14px;
     padding: 10px 12px;
     font-size: 14px;
-    background-color: var(--field-bg-colour);
+    background-color: var(--bg-white-colour);
+    color: var(--main-text-colour-dark);
+}
+
+.form_input:focus,
+.form_select:focus,
+.form_textarea:focus {
+    outline: none;
+    border-color: var(--main-accent-colour);
+    box-shadow: 0 0 0 3px rgba(231, 164, 0, 0.2);
 }
 
 .form_textarea {
@@ -65,7 +75,7 @@
 
 .form_label {
     font-weight: 600;
-    color: #1a1c1d;
+    color: var(--main-text-colour-dark);
 }
 
 .form_actions {
@@ -73,6 +83,14 @@
     display: flex;
     gap: 12px;
     align-items: center;
+}
+
+.form_action_row {
+    justify-content: flex-end;
+}
+
+.add_product_button {
+    width: 100%;
 }
 
 .form_grid {
@@ -84,14 +102,15 @@
     border: none;
     border-radius: 999px;
     background-color: var(--main-accent-colour);
-    color: #1e3d33;
+    color: #000;
     font-weight: 700;
     cursor: pointer;
     transition: transform 0.18s ease, filter 0.18s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .form_submit_button:hover {
-    filter: brightness(1.05);
+    background-color: var(--secondary-accent-colour);
     transform: translateY(-1px);
 }
 
@@ -101,38 +120,41 @@
 }
 
 .form_status--success {
-    color: #2f855a;
+    color: var(--general-green-colour);
 }
 
 .form_status--error {
     color: #c53030;
 }
+
 .products_grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px; /* meer ruimte tussen producten */
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .product_card {
-  background-color: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+    background-color: var(--bg-white-colour);
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    border: 1px solid #eee;
 }
 
 .product_card_fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px; /* ruime spaties tussen inputs */
-  align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    /* ruime spaties tussen inputs */
+    align-items: center;
 }
 
 .product_card_fields input,
 .product_card_fields select {
-  flex: 1 1 auto;
-  min-width: 120px;
+    flex: 1 1 auto;
+    min-width: 120px;
 }
 
 .product_card_fields button {
-  flex: 0 0 auto;
+    flex: 0 0 auto;
 }

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Package, AlertCircle } from "lucide-react";
-import { useSession } from "@/contexts/SessionContext";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { Order } from "@/contexts/SupplierContext/SupplierTypes";
 import { AccentButton } from "@/components/accentButton";
@@ -65,11 +64,21 @@ export const CapacityBar = ({ label, total, remaining }: { label: string, total:
 
 const SupplierTripsPage = () => {
   const { t } = useTranslation();
-  const { allTowns, activeTrips, pendingOrders, handlePendingOrder, handleCancelOrder } = useSupplierContext();
+  const {
+    allTowns,
+    activeTrips,
+    pendingOrders,
+    handlePendingOrder,
+    handleCancelOrder,
+    handleCancelTrip,
+    refreshTrips
+  } = useSupplierContext();
   const [activeFilters, setActiveFilters] = useState<string[]>([...allStatuses]);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [cancelTarget, setCancelTarget] = useState<{ trip: TripCard; order: Order } | null>(null);
   const [cancelingOrderId, setCancelingOrderId] = useState<number | null>(null);
+  const [cancelTripTarget, setCancelTripTarget] = useState<TripCard | null>(null);
+  const [cancelingTripId, setCancelingTripId] = useState<number | null>(null);
 
   const dashboardHref = "/supplier";
   const dashboardLabel = t("Back to dashboard");
@@ -84,6 +93,10 @@ const SupplierTripsPage = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedTripId]);
+
+  useEffect(() => {
+    refreshTrips();
+  }, [refreshTrips]);
 
   const closeModal = () => {
     setSelectedTripId(null);
@@ -153,6 +166,21 @@ const SupplierTripsPage = () => {
     }
   };
 
+  const openCancelTripModal = (trip: TripCard) => {
+    setCancelTripTarget(trip);
+  };
+
+  const handleCancelTripConfirmed = async () => {
+    if (!cancelTripTarget) return;
+    setCancelingTripId(cancelTripTarget.id);
+    const success = await handleCancelTrip(cancelTripTarget.id);
+    setCancelingTripId(null);
+    if (success) {
+      setCancelTripTarget(null);
+      setSelectedTripId(null);
+    }
+  };
+
   const toggleFilter = (status: string) => {
     setActiveFilters(prev =>
       prev.includes(status) ? prev.filter(s => s !== status) : [...prev, status]
@@ -191,7 +219,7 @@ const SupplierTripsPage = () => {
       </div>
 
       <div className={style.grid_container}>
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="sync">
           {filteredTrips.length === 0 ? (
             <motion.div
               initial={{ opacity: 0 }}
@@ -205,12 +233,11 @@ const SupplierTripsPage = () => {
           ) : (
             filteredTrips.map((trip) => (
               <motion.div
-                layout
                 key={trip.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15, ease: "easeOut" }}
                 className={style.card}
               >
                 {/* Card Header */}
@@ -270,11 +297,20 @@ const SupplierTripsPage = () => {
                   <AccentButton
                     onClick={() => setSelectedTripId(trip.id)}
                     icon={<CalendarClock size={16} />}
-                    // Assuming AccentButton accepts className or style, otherwise wrap it
-                    style={{ width: '100%' }}
+                    className={style.manage_button}
                   >
                     {t("Manage Orders")} ({trip.orders.length + (trip.pendingOrders ? trip.pendingOrders.length : 0)})
                   </AccentButton>
+                  {trip.status !== "Closed" && trip.status !== "Cancelled" && (
+                    <button
+                      type="button"
+                      className={style.cancel_trip_button}
+                      onClick={() => openCancelTripModal(trip)}
+                      disabled={cancelingTripId === trip.id}
+                    >
+                      {cancelingTripId === trip.id ? t("Canceling...") : t("Cancel trip")}
+                    </button>
+                  )}
                 </div>
               </motion.div>
             ))
@@ -375,7 +411,7 @@ const SupplierTripsPage = () => {
                 X
               </button>
             </div>
-            <div className={style.modal_content}>
+            <div className={style.modal_body}>
               <p>{t("This will remove the order from the trip.")}</p>
               <p>{t("Cancellations are only allowed before the cutoff time.")}</p>
             </div>
@@ -388,6 +424,41 @@ const SupplierTripsPage = () => {
               </AccentButton>
               <button className={style.modal_cancel} onClick={() => setCancelTarget(null)}>
                 {t("Keep order")}
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+      {cancelTripTarget && (
+        <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={() => setCancelTripTarget(null)}>
+          <motion.div
+            className={style.modal}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={style.modal_header}>
+              <div>
+                <h2>{t("Cancel trip")}</h2>
+                <p className={style.modal_subtitle}>{t("Cancel this trip?")}</p>
+              </div>
+              <button className={style.modal_close} onClick={() => setCancelTripTarget(null)} aria-label={t("Close")}>
+                X
+              </button>
+            </div>
+            <div className={style.modal_body}>
+              <p>{t("This will cancel the trip and reopen any orders.")}</p>
+            </div>
+            <div className={style.modal_footer}>
+              <AccentButton
+                onClick={handleCancelTripConfirmed}
+                disabled={cancelingTripId === cancelTripTarget.id}
+              >
+                {cancelingTripId === cancelTripTarget.id ? t("Canceling...") : t("Cancel trip")}
+              </AccentButton>
+              <button className={style.modal_cancel} onClick={() => setCancelTripTarget(null)}>
+                {t("Keep trip")}
               </button>
             </div>
           </motion.div>

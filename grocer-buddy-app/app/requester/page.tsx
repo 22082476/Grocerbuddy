@@ -47,11 +47,11 @@ const RequesterHome = () => {
 
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>{t("My Trips")}</span>
+            <span className={style.dashboard_card__title}>{t("My Orders")}</span>
             <span className={style.dashboard_card__subtitle}>{t("Check active and pending requests in one place.")}</span>
           </div>
-          <AccentButton href="/requester/my-trips" icon={<MapPin size={16} />}>
-            {t("My Trips")}
+          <AccentButton href="/requester/my-orders" icon={<MapPin size={16} />}>
+            {t("My Orders")}
           </AccentButton>
         </div>
 
@@ -62,16 +62,6 @@ const RequesterHome = () => {
           </div>
           <AccentButton href="/profile" icon={<User size={16} />}>
             {t("Profile")}
-          </AccentButton>
-        </div>
-
-        <div className={style.dashboard_card}>
-          <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>{t("Settings")}</span>
-            <span className={style.dashboard_card__subtitle}>{t("Manage notifications, language, and privacy.")}</span>
-          </div>
-          <AccentButton href="/requester/settings" icon={<Settings size={16} />}>
-            {t("Settings")}
           </AccentButton>
         </div>
 

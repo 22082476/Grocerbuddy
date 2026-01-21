@@ -1,146 +1,153 @@
 .form_page {
     min-height: 100vh;
-    background: linear-gradient(180deg, #fbfbf8 0%, #f8fbfb 60%, #fbfbf8 100%);
+    background-color: var(--main-bg-colour);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 56px 20px 72px;
+    padding: 48px 16px 64px;
     gap: 18px;
 }
 
 .form_card {
     width: 100%;
-    max-width: 900px;
-    background: #ffffff;
+    max-width: 680px;
+    background: var(--bg-white-colour);
     border-radius: 24px;
-    box-shadow: 0 20px 40px rgba(47, 58, 60, 0.08);
-    padding: 32px 28px 36px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    padding: 28px 24px;
     display: flex;
     flex-direction: column;
     gap: 24px;
+    border: 1px solid transparent;
 }
 
 .form_card__header {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    text-align: center;
+    margin-bottom: 8px;
 }
 
 .form_card__title {
     margin: 0;
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    color: #1a1c1d;
+    font-size: clamp(1.6rem, 3.5vw, 2rem);
+    color: var(--main-text-colour-dark);
 }
 
 .form_card__subtitle {
-    color: #566166;
+    color: var(--main-text-colour-dark-placeholder);
+    font-size: 1.05rem;
     font-weight: 500;
     line-height: 1.5;
     max-width: 640px;
 }
 
 .form_grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 18px;
-    row-gap: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.form_field,
-.form_field_capacity {
+.form_field {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
 .form_field_capacity {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background-color: var(--field-bg-colour);
     padding: 16px;
-    border-radius: 18px;
-    border: 1px solid #e5e7eb;
-    background: #fafafa;
+    border-radius: 12px;
+    border: 1px solid #eef0f2;
 }
 
 .form_field_capacity_div {
     display: grid;
-    grid-template-columns: 1fr 120px;
-    gap: 12px;
+    grid-template-columns: 140px 1fr;
     align-items: center;
+    gap: 12px;
 }
 
 .form_field__full {
-    grid-column: span 2;
+    width: 100%;
 }
 
 .form_input,
 .form_select {
-    border: 1px solid #d5d7d8;
-    border-radius: 16px;
-    padding: 10px 12px;
-    font-size: 14px;
-    background-color: var(--field-bg-colour);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    width: 100%;
+    border: 1px solid #dcdcdc;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1rem;
+    background-color: var(--bg-white-colour);
+    color: var(--main-text-colour-dark);
+    transition: all 0.2s ease;
 }
 
 .form_input:focus,
 .form_select:focus {
     outline: none;
-    border-color: #e7a400;
-    box-shadow: 0 0 0 3px rgba(231, 164, 0, 0.18);
+    border-color: var(--main-accent-colour);
+    box-shadow: 0 0 0 3px rgba(231, 164, 0, 0.2);
 }
 
 .form_input:placeholder-shown {
     color: #afaeae;
 }
 
-.form_input:disabled,
-.form_select:disabled {
-    background-color: #f3f4f6;
+.form_input:disabled {
+    background-color: #f7f9fc;
+    color: #9ca3af;
     cursor: not-allowed;
 }
 
 .form_label {
-    font-weight: 600;
-    color: #1a1c1d;
+    font-weight: 700;
+    color: var(--main-text-colour-dark);
+    font-size: 0.95rem;
 }
 
 .form_label_small {
-    font-weight: 600;
-    color: #4b5563;
     font-size: 0.9rem;
+    color: var(--main-text-colour-dark);
+    font-weight: 600;
 }
 
 .form_hint {
-    margin: -2px 0 4px;
-    color: #6b7280;
-    font-size: 0.9rem;
-    line-height: 1.4;
+    color: var(--main-text-colour-dark-placeholder);
+    font-size: 0.85rem;
+    margin: -4px 0 4px 0;
 }
 
 .form_actions {
-    grid-column: span 2;
+    margin-top: 12px;
     display: flex;
+    flex-direction: column;
     gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
 }
 
 .form_submit_button {
-    padding: 10px 18px;
+    width: 100%;
+    padding: 14px;
     border: none;
     border-radius: 999px;
     background-color: var(--main-accent-colour);
-    color: #1a1c1d;
+    color: #000;
     font-weight: 700;
+    font-size: 1rem;
     cursor: pointer;
-    box-shadow: 0 10px 20px rgba(231, 164, 0, 0.2);
-    transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .form_submit_button:hover {
-    filter: brightness(1.05);
+    background-color: var(--secondary-accent-colour);
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px rgba(231, 164, 0, 0.25);
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
 }
 
 .form_submit_button:disabled {
@@ -150,17 +157,18 @@
 }
 
 .form_status {
-    min-height: 22px;
+    text-align: center;
+    min-height: 24px;
     font-weight: 600;
-    color: #306c59;
+    font-size: 0.95rem;
 }
 
 .form_status--success {
-    color: #2f855a;
+    color: var(--general-green-colour);
 }
 
 .form_status--error {
-    color: #c53030;
+    color: #e53e3e;
 }
 
 .datepicker_field {
@@ -169,6 +177,7 @@
 
 .datepicker_wrapper {
     width: 100%;
+    display: block;
 }
 
 .datepicker_popper {

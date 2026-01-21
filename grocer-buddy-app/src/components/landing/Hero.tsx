@@ -107,8 +107,13 @@ const Hero: React.FC = () => {
                                 className="absolute -bottom-8 -left-4 p-4 bg-white rounded-2xl shadow-xl border border-gray-100"
                             >
                                 <div className="flex items-center gap-2 text-amber-500 font-bold">
-                                    <span className="text-2xl">🌱</span>
-                                    <span>{t("Saving CO2 daily")}</span>
+                                    <img 
+                                        src="grocer-bag.png" 
+                                        alt="Grocerybag icon" 
+                                        aria-hidden="true" 
+                                        className="w-11 h-11" 
+                                    />
+                                    <span>{t("Helping neighbors daily")}</span>
                                 </div>
                             </motion.div>
                         </div>

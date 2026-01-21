@@ -20,12 +20,12 @@ export const OrderCard = ({ order, isPending, onAccept, onDecline, onCancel, can
     <div className={style.pending_order_card}>
       <div className={style.pending_order_header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <User size={16} />
-            <span>
+          <User size={16} />
+          <span>
             {t("Requester")}: <strong>{order.requester.fullName}</strong> - {order.requester.city}
-            </span>
+          </span>
         </div>
-        
+
         {isPending && onAccept && onDecline && (
           <div className={style.pending_order_header_buttons}>
             <AccentButton onClick={() => onAccept(order.orderId)}>{t("Accept")}</AccentButton>
@@ -50,10 +50,10 @@ export const OrderCard = ({ order, isPending, onAccept, onDecline, onCancel, can
       <table className={style.pending_order_table}>
         <thead>
           <tr>
-            <th style={{ width: '25%' }}>{t("Product")}</th>
-            <th style={{ width: '40%' }}>{t("Description")}</th>
-            <th style={{ width: '15%' }}>{t("Quantity")}</th>
-            <th style={{ width: '20%' }}>{t("Category")}</th>
+            <th className={style.col_product}>{t("Product")}</th>
+            <th className={style.col_desc}>{t("Description")}</th>
+            <th className={style.col_qty}>{t("Quantity")}</th>
+            <th className={style.col_cat}>{t("Category")}</th>
           </tr>
         </thead>
         <tbody>
