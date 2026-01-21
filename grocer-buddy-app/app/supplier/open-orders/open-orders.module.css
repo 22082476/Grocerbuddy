@@ -16,6 +16,14 @@
     margin-bottom: 8px;
 }
 
+.titleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
 .title {
     font-size: clamp(1.75rem, 4vw, 2.25rem);
     font-weight: 800;
@@ -201,6 +209,40 @@
     border: 1px solid #feb2b2;
 }
 
+.noticeSuccess,
+.noticeError,
+.noticeInfo {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.noticeSuccess {
+    background: #ecfdf3;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.noticeError {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.noticeInfo {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+}
+
+.noticeStack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+}
+
 /* Modal same style as trips */
 .modalOverlay {
     position: fixed;
@@ -224,6 +266,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    overflow-x: hidden;
 }
 
 .modal h3 {
@@ -245,6 +288,7 @@
     gap: 10px;
     max-height: 300px;
     overflow-y: auto;
+    overflow-x: hidden;
     margin-top: 8px;
 }
 
@@ -261,13 +305,75 @@
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    gap: 16px;
+    width: 100%;
 }
 
 .tripBtn:hover {
     border-color: var(--main-accent-colour);
     background: #fff9e6;
     /* light variation of accent */
-    transform: translateX(4px);
+}
+
+.tripBtnDisabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+.tripBtnDisabled:hover {
+    border-color: #e5e7eb;
+    background: var(--bg-white-colour);
+}
+
+.tripInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tripName {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.tripMeta {
+    font-size: 0.8rem;
+    color: var(--main-text-colour-dark-placeholder);
+}
+
+.tripCapacity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 0.75rem;
+    color: var(--main-text-colour-dark-placeholder);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.capacityLabel {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 0.65rem;
+}
+
+.capacityValues {
+    color: var(--main-text-colour-dark);
+    font-weight: 600;
+}
+
+.capacityWarning {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.capacityHint {
+    font-size: 0.85rem;
+    color: var(--main-text-colour-dark-placeholder);
+    margin-top: 4px;
 }
 
 .closeBtn {

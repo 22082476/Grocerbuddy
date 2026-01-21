@@ -1,5 +1,6 @@
 using GrocerBuddyApi.Contracts;
 using GrocerBuddyApi.Models;
+using GrocerBuddyApi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,7 +60,7 @@ public class TripController(ApplicationDbContext context) : ControllerBase
                 location = "Unknown";
             }
 
-            var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(t.Orders);
+            var (usedSmall, usedMedium, usedLarge) = OrderCapacityCalculator.TallyAcceptedOrders(t.Orders);
             var capacity = t.Capacity ?? new TripCapacity();
             var remainingSmall = Math.Max(0, capacity.SmallCapacity - usedSmall);
             var remainingMedium = Math.Max(0, capacity.MediumCapacity - usedMedium);
@@ -101,13 +102,13 @@ public class TripController(ApplicationDbContext context) : ControllerBase
 
         var existingPending = RemoveDuplicatePendingOrders(trip!, requester!.Id);
 
-        var (incomingSmall, incomingMedium, incomingLarge, error) = CalculateIncomingVolume(request.Products);
+        var (incomingSmall, incomingMedium, incomingLarge, error) = OrderCapacityCalculator.CalculateIncomingVolume(request.Products);
         if (error != null)
         {
             return BadRequest(error);
         }
 
-        if (!CheckCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
+        if (!OrderCapacityCalculator.HasCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
         {
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
@@ -198,13 +199,13 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             return NoContent();
         }
 
-        var (incomingSmall, incomingMedium, incomingLarge, volError) = CalculateIncomingVolume(request.Products);
+        var (incomingSmall, incomingMedium, incomingLarge, volError) = OrderCapacityCalculator.CalculateIncomingVolume(request.Products);
         if (volError != null)
         {
             return BadRequest(volError);
         }
 
-        if (!CheckCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
+        if (!OrderCapacityCalculator.HasCapacity(trip!, incomingSmall, incomingMedium, incomingLarge))
         {
             return BadRequest("Requested quantities exceed the Buddy's available capacity.");
         }
@@ -224,38 +225,6 @@ public class TripController(ApplicationDbContext context) : ControllerBase
             tripId = trip!.TripId,
             status = targetOrder.Status.ToString()
         });
-    }
-
-    private static (int small, int medium, int large) TallyAcceptedOrders(IEnumerable<OrderModel> orders)
-    {
-        var small = 0;
-        var medium = 0;
-        var large = 0;
-
-        foreach (var order in orders)
-        {
-            if (order.Status != OrderStatus.Accepted)
-            {
-                continue;
-            }
-
-            foreach (var product in order.Products)
-            {
-                switch (product.Category)
-                {
-                    case ProductCategory.Small:
-                        small += product.Quantity;
-                        break;
-                    case ProductCategory.Medium:
-                        medium += product.Quantity;
-                        break;
-                    case ProductCategory.Large:
-                        large += product.Quantity;
-                        break;
-                }
-            }
-        }
-        return (small, medium, large);
     }
 
     [HttpPost("create")]
@@ -336,56 +305,6 @@ public class TripController(ApplicationDbContext context) : ControllerBase
 
         return Ok(trips);
     }
-    private static bool CheckCapacity(TripModel trip, int incomingSmall, int incomingMedium, int incomingLarge)
-    {
-        var (usedSmall, usedMedium, usedLarge) = TallyAcceptedOrders(trip.Orders);
-
-        var capSmall = trip.Capacity?.SmallCapacity ?? 0;
-        var capMedium = trip.Capacity?.MediumCapacity ?? 0;
-        var capLarge = trip.Capacity?.LargeCapacity ?? 0;
-
-        var remainingSmall = Math.Max(0, capSmall - usedSmall);
-        var remainingMedium = Math.Max(0, capMedium - usedMedium);
-        var remainingLarge = Math.Max(0, capLarge - usedLarge);
-
-        return incomingSmall <= remainingSmall && incomingMedium <= remainingMedium && incomingLarge <= remainingLarge;
-    }
-
-    private static (int small, int medium, int large, string? error) CalculateIncomingVolume(List<AcceptTripProduct> products)
-    {
-        int incomingSmall = 0, incomingMedium = 0, incomingLarge = 0;
-
-        foreach (var product in products)
-        {
-            if (string.IsNullOrWhiteSpace(product.Name))
-            {
-                return (0, 0, 0, "Product name is required.");
-            }
-
-            if (product.Quantity <= 0)
-            {
-                return (0, 0, 0, "Quantity must be at least 1.");
-            }
-
-            switch (product.Category)
-            {
-                case ProductCategory.Small:
-                    incomingSmall += product.Quantity;
-                    break;
-                case ProductCategory.Medium:
-                    incomingMedium += product.Quantity;
-                    break;
-                case ProductCategory.Large:
-                    incomingLarge += product.Quantity;
-                    break;
-                default:
-                    return (0, 0, 0, "Invalid product category.");
-            }
-        }
-
-        return (incomingSmall, incomingMedium, incomingLarge, null);
-    }
-
     private OrderModel? RemoveDuplicatePendingOrders(TripModel trip, int requesterId)
     {
         var requesterOrders = trip.Orders.Where(o => o.RequesterId == requesterId).ToList();

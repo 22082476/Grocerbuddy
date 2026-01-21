@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from "react";
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import DatePicker from "react-datepicker";
@@ -17,6 +17,9 @@ const DeliverPage: React.FC = () => {
   const { t } = useTranslation();
   const { allTowns, supplierFormData, updateSupplierFormData, submitSupplierForm } = useSupplierContext();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const townParam = searchParams.get("townId");
+  const returnToParam = searchParams.get("returnTo");
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [offsetTouched, setOffsetTouched] = useState(false);
@@ -49,29 +52,35 @@ const DeliverPage: React.FC = () => {
   };
 
   useEffect(() => {
-    // Pre-fill town based on session data.
-    if (session.profile?.townModelId && session.profile?.townModelId !== supplierFormData?.TownModelId) {
-      const sessionTownId = session.profile.townModelId;
-      const sessionTown = allTowns.find((town) => town.id === sessionTownId);
+    if (!allTowns.length || !supplierFormData) return;
 
-      const currentData = supplierFormData as SupplierFormData;
+    const currentData = supplierFormData as SupplierFormData;
+    const parsedTownId = townParam ? Number(townParam) : 0;
+    const townExists = parsedTownId > 0 && allTowns.some((town) => town.id === parsedTownId);
+
+    if (townExists && currentData.TownModelId !== parsedTownId) {
+      updateSupplierFormData({ ...currentData, TownModelId: parsedTownId });
+      return;
+    }
+
+    if (session.profile?.townModelId && session.profile?.townModelId !== currentData.TownModelId) {
+      const sessionTown = allTowns.find((town) => town.id === session.profile?.townModelId);
       if (sessionTown) {
-        updateSupplierFormData({ ...currentData, TownModelId: sessionTownId });
+        updateSupplierFormData({ ...currentData, TownModelId: session.profile.townModelId });
+        return;
       }
     }
-  }, [session]);
 
-  useEffect(() => {
-    if (!allTowns.length || !supplierFormData) return;
-    if (supplierFormData.TownModelId && supplierFormData.TownModelId !== 0) return;
+    if (currentData.TownModelId && currentData.TownModelId !== 0) return;
+
     const madridTown = allTowns.find((town) => town.name?.trim().toLowerCase() === "madrid");
     const fallbackTownId = madridTown?.id ?? allTowns[0]?.id;
     if (!fallbackTownId) return;
-    updateSupplierFormData((prev) => ({
-      ...prev,
+    updateSupplierFormData({
+      ...currentData,
       TownModelId: fallbackTownId,
-    }));
-  }, [allTowns, supplierFormData, updateSupplierFormData]);
+    });
+  }, [allTowns, supplierFormData, session.profile?.townModelId, townParam, updateSupplierFormData]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -209,7 +218,11 @@ const DeliverPage: React.FC = () => {
       if (success) {
         setFormSubmitted(true);
         setTimeout(() => {
-          router.push('/supplier');
+          const safeReturnTo =
+            returnToParam && returnToParam.startsWith("/") && !returnToParam.startsWith("//")
+              ? returnToParam
+              : "/supplier";
+          router.push(safeReturnTo);
         }, 1200);
       }
     } catch {

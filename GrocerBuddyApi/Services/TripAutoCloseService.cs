@@ -46,7 +46,7 @@ public class TripAutoCloseService : BackgroundService
         var now = DateTime.UtcNow;
 
         var expiredTrips = await context.Trips
-            .Where(t => t.Status == TripStatus.Open && t.TripOffsetDate <= now)
+            .Where(t => (t.Status == TripStatus.Open || t.Status == TripStatus.Pending) && t.TripOffsetDate <= now)
             .ToListAsync(cancellationToken);
 
         if (expiredTrips.Count == 0)

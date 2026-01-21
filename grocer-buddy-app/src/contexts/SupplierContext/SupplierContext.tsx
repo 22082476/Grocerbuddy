@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, createContext, useContext } from 'react';
+import React, { useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { Town, SupplierFormData, EmptySupplierFormData, Order, SupplierTrip } from './SupplierTypes';
 import { fetchTowns, postSupplierTrip, fetchUserTrips, fetchPendingTripOrders, handlePendingTripOrder, cancelAcceptedOrder } from './SupplierController';
 import { useSession } from "@/contexts/SessionContext";
@@ -11,6 +11,7 @@ interface SupplierContextProps {
     submitSupplierForm: (filledInForm: SupplierFormData) => Promise<boolean>;
     handlePendingOrder: (tripId: number, orderId: number, action: 'accept' | 'decline') => Promise<void>;
     handleCancelOrder: (orderId: number) => Promise<boolean>;
+    refreshTrips: () => Promise<void>;
 
     anyTripsPending: boolean;
     activeTrips: any[];
@@ -86,7 +87,7 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
     }, [activeTrips, anyPendingTrips]);
 
-    const fetchSupplierTrips = async (supplierId: number) => {
+    const fetchSupplierTrips = useCallback(async (supplierId: number) => {
         if (!supplierId || supplierId === 0) return;
 
         const trips = await fetchUserTrips(supplierId);
@@ -98,17 +99,21 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         
         const pending = trips.some((trip: any) => trip.status === 'Pending');
         setAnyPendingTrips(pending);
-    }
+    }, []);
+
+    const refreshTrips = useCallback(async () => {
+        if (!session?.id || session.id === 0) return;
+        await fetchSupplierTrips(session.id);
+    }, [fetchSupplierTrips, session?.id]);
 
     useEffect(() => {
         if (session && session.role === 'Supplier' && session.id !== 0) {
-            const userId = session.id;
-            fetchSupplierTrips(userId);
+            refreshTrips();
         } else {
             console.log("No valid supplier session found for fetching trips.");
             setUserTrips([]);
         }
-    }, [session]);
+    }, [session, refreshTrips]);
 
     const submitSupplierForm = async (filledInForm: SupplierFormData) => {
         if (!filledInForm || filledInForm.SupplierId === 0) return false;
@@ -136,6 +141,7 @@ export const SupplierProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             submitSupplierForm: submitSupplierForm,
             handlePendingOrder: handlePendingOrder,
             handleCancelOrder: handleCancelOrder,
+            refreshTrips: refreshTrips,
             anyTripsPending: anyPendingTrips,
             activeTrips: activeTrips,
             pendingOrders: pendingOrders

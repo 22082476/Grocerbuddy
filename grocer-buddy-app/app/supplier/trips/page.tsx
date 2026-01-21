@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Package, AlertCircle } from "lucide-react";
-import { useSession } from "@/contexts/SessionContext";
 import { useSupplierContext } from "@/contexts/SupplierContext/SupplierContext";
 import { Order } from "@/contexts/SupplierContext/SupplierTypes";
 import { AccentButton } from "@/components/accentButton";
@@ -65,7 +64,14 @@ export const CapacityBar = ({ label, total, remaining }: { label: string, total:
 
 const SupplierTripsPage = () => {
   const { t } = useTranslation();
-  const { allTowns, activeTrips, pendingOrders, handlePendingOrder, handleCancelOrder } = useSupplierContext();
+  const {
+    allTowns,
+    activeTrips,
+    pendingOrders,
+    handlePendingOrder,
+    handleCancelOrder,
+    refreshTrips
+  } = useSupplierContext();
   const [activeFilters, setActiveFilters] = useState<string[]>([...allStatuses]);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
   const [cancelTarget, setCancelTarget] = useState<{ trip: TripCard; order: Order } | null>(null);
@@ -84,6 +90,10 @@ const SupplierTripsPage = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedTripId]);
+
+  useEffect(() => {
+    refreshTrips();
+  }, [refreshTrips]);
 
   const closeModal = () => {
     setSelectedTripId(null);
@@ -375,7 +385,7 @@ const SupplierTripsPage = () => {
                 X
               </button>
             </div>
-            <div className={style.modal_content}>
+            <div className={style.modal_body}>
               <p>{t("This will remove the order from the trip.")}</p>
               <p>{t("Cancellations are only allowed before the cutoff time.")}</p>
             </div>

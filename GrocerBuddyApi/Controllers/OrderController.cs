@@ -1,6 +1,7 @@
 using GrocerBuddyApi.Contracts;
 using GrocerBuddyApi.Models;
 using GrocerBuddyApi.Notifications.Orders;
+using GrocerBuddyApi.Services;
 using GrocerBuddyApi.Services.Email;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -135,6 +136,7 @@ namespace GrocerBuddyApi.Controllers
         {
             var openOrders = await _context.Orders
                 .AsNoTracking()
+                .Include(o => o.Requester)
                 .Include(o => o.Town)
                 .Include(o => o.Products)
                 .Where(o => o.Status == OrderStatus.Pending && o.TripId == null)
@@ -161,13 +163,20 @@ namespace GrocerBuddyApi.Controllers
         public class AssignOrderRequest
         {
             public int TripId { get; set; }
+            public int SupplierId { get; set; }
         }
 
         // Assign an open order to a trip
         [HttpPost("assign/{orderId:int}")]
         public async Task<IActionResult> AssignOrderToTrip(int orderId, [FromBody] AssignOrderRequest request, CancellationToken cancellationToken)
         {
+            if (request.SupplierId <= 0)
+            {
+                return BadRequest("SupplierId is required.");
+            }
+
             var order = await _context.Orders
+                .Include(o => o.Products)
                 .Include(o => o.Requester)
                 .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
 
@@ -183,7 +192,11 @@ namespace GrocerBuddyApi.Controllers
 
             var trip = await _context.Trips
                 .Include(t => t.Orders)
-                .Include(t => t.Supplier) // Include Supplier for email template
+                    .ThenInclude(o => o.Products)
+                .Include(t => t.Orders)
+                    .ThenInclude(o => o.Requester)
+                .Include(t => t.Supplier)
+                .Include(t => t.Town)
                 .FirstOrDefaultAsync(t => t.TripId == request.TripId, cancellationToken);
 
             if (trip == null)
@@ -191,31 +204,71 @@ namespace GrocerBuddyApi.Controllers
                 return NotFound("Trip not found.");
             }
 
-            // Optional: Verify that the trip belongs to the authenticated supplier
-            // Assuming we have the supplier's ID from the session/token context (not implemented here, relying on client trust for now/demo)
+            if (trip.SupplierId != request.SupplierId)
+            {
+                return Forbid();
+            }
+
+            if (trip.Status == TripStatus.Cancelled || trip.Status == TripStatus.Closed)
+            {
+                return BadRequest("Trip is not accepting orders.");
+            }
+
+            if (trip.TripOffsetDate <= DateTime.UtcNow)
+            {
+                return BadRequest("Trip cutoff has passed.");
+            }
+
+            if (trip.TownModelId != order.TownModelId)
+            {
+                return BadRequest("Order town does not match trip town.");
+            }
+
+            if (order.Products.Count == 0)
+            {
+                return BadRequest("Order has no products.");
+            }
+
+            var (incomingSmall, incomingMedium, incomingLarge, volumeError) = OrderCapacityCalculator.CalculateOrderVolume(order.Products);
+            if (volumeError != null)
+            {
+                return BadRequest(volumeError);
+            }
+
+            if (!OrderCapacityCalculator.HasCapacity(trip, incomingSmall, incomingMedium, incomingLarge))
+            {
+                return BadRequest("Requested quantities exceed the Buddy's available capacity.");
+            }
 
             order.TripId = request.TripId;
             order.Trip = trip;
             order.Status = OrderStatus.Accepted; // Automatically accept when proactively picking up
 
             if (trip.Orders == null) trip.Orders = new List<OrderModel>();
-            trip.Orders.Add(order);
-
-            // If trip was 'Open', it stays 'Open' or becomes 'Pending' depending on rules. 
-            // If the supplier picks it, it's confirmed, so no 'Pending' state needed for the trip regarding this order.
-
-            _context.Orders.Update(order);
-            await _context.SaveChangesAsync(cancellationToken);
-
-            // Send notification to Requester
-            if (_emailService != null)
+            if (!trip.Orders.Contains(order))
             {
-                var supplierName = trip.Supplier != null ? $"{trip.Supplier.FirstName} {trip.Supplier.LastName}".Trim() : "A buddy";
-                var (subject, html) = OrderAcceptedEmailTemplates.ForRequester(order, trip, supplierName);
-                await _emailService.SendAsync(new SendEmailRequest(order.Requester.Email, subject, html), cancellationToken);
+                trip.Orders.Add(order);
             }
 
-            return Ok(new { Message = "Order assigned to trip successfully." });
+            if (trip.Status == TripStatus.Pending && !trip.Orders.Any(o => o.Status == OrderStatus.Pending))
+            {
+                trip.Status = TripStatus.Open;
+            }
+
+            _context.Orders.Update(order);
+            _context.Trips.Update(trip);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            var outboundEmails = BuildAcceptedEmails(order, trip);
+            await TrySendEmailsAsync(outboundEmails, cancellationToken);
+
+            return Ok(new
+            {
+                Message = "Order assigned to trip successfully.",
+                orderId = order.OrderId,
+                tripId = trip.TripId,
+                status = order.Status.ToString()
+            });
         }
 
         // Accept an order for a specific trip
@@ -275,28 +328,7 @@ namespace GrocerBuddyApi.Controllers
 
             await _context.SaveChangesAsync(cancellationToken);
 
-            var outboundEmails = new List<SendEmailRequest>();
-            if (_emailService != null)
-            {
-                var supplier = trip.Supplier;
-                var supplierName = supplier == null
-                    ? "your buddy"
-                    : $"{supplier.FirstName} {supplier.LastName}".Trim();
-
-                var acceptedOrders = trip.Orders
-                    .Where(o => o.Status == OrderStatus.Accepted)
-                    .ToList();
-
-                var (requesterSubject, requesterHtml) = OrderAcceptedEmailTemplates.ForRequester(order, trip, supplierName);
-                outboundEmails.Add(new SendEmailRequest(order.Requester.Email, requesterSubject, requesterHtml));
-
-                if (supplier != null)
-                {
-                    var (supplierSubject, supplierHtml) = OrderAcceptedEmailTemplates.ForSupplier(trip, supplier, acceptedOrders);
-                    outboundEmails.Add(new SendEmailRequest(supplier.Email, supplierSubject, supplierHtml));
-                }
-            }
-
+            var outboundEmails = BuildAcceptedEmails(order, trip);
             await TrySendEmailsAsync(outboundEmails, cancellationToken);
 
             return Ok(new { Message = "Order accepted" });
@@ -464,17 +496,14 @@ namespace GrocerBuddyApi.Controllers
                 return BadRequest("Order can no longer be removed.");
             }
 
-            if (order.Status == OrderStatus.Pending)
-            {
-                var hasOtherPending = await _context.Orders.AnyAsync(o =>
-                    o.TripId == order.TripId &&
-                    o.Status == OrderStatus.Pending &&
-                    o.OrderId != orderId, cancellationToken);
+            var hasOtherPending = await _context.Orders.AnyAsync(o =>
+                o.TripId == order.TripId &&
+                o.Status == OrderStatus.Pending &&
+                o.OrderId != orderId, cancellationToken);
 
-                if (!hasOtherPending && order.Trip.Status == TripStatus.Pending)
-                {
-                    order.Trip.Status = TripStatus.Open;
-                }
+            if (!hasOtherPending && order.Trip.Status == TripStatus.Pending)
+            {
+                order.Trip.Status = TripStatus.Open;
             }
 
             var cancelEmails = BuildCanceledEmails(
@@ -482,8 +511,13 @@ namespace GrocerBuddyApi.Controllers
                 canceledByRequester: true,
                 canceledBySupplier: false);
 
-            _context.Products.RemoveRange(order.Products);
-            _context.Orders.Remove(order);
+            var trip = order.Trip;
+            order.Trip = null;
+            order.TripId = null;
+            order.Status = OrderStatus.Pending;
+
+            _context.Orders.Update(order);
+            _context.Trips.Update(trip);
 
             await _context.SaveChangesAsync(cancellationToken);
 
@@ -527,6 +561,35 @@ namespace GrocerBuddyApi.Controllers
             }
 
             return null;
+        }
+
+        private List<SendEmailRequest> BuildAcceptedEmails(OrderModel order, TripModel trip)
+        {
+            var emails = new List<SendEmailRequest>();
+            if (_emailService == null)
+            {
+                return emails;
+            }
+
+            var supplier = trip.Supplier;
+            var supplierName = supplier == null
+                ? "your buddy"
+                : $"{supplier.FirstName} {supplier.LastName}".Trim();
+
+            var acceptedOrders = trip.Orders
+                .Where(o => o.Status == OrderStatus.Accepted)
+                .ToList();
+
+            var (requesterSubject, requesterHtml) = OrderAcceptedEmailTemplates.ForRequester(order, trip, supplierName);
+            emails.Add(new SendEmailRequest(order.Requester.Email, requesterSubject, requesterHtml));
+
+            if (supplier != null)
+            {
+                var (supplierSubject, supplierHtml) = OrderAcceptedEmailTemplates.ForSupplier(trip, supplier, acceptedOrders);
+                emails.Add(new SendEmailRequest(supplier.Email, supplierSubject, supplierHtml));
+            }
+
+            return emails;
         }
 
         private List<SendEmailRequest> BuildCanceledEmails(
