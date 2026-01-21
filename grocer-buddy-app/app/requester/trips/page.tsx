@@ -358,8 +358,8 @@ const TripsPage = () => {
 
       <div className={style.filters}>
         <div className={style.filter_field}>
-          <label>{t("Municipality")}</label>
-          <select value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
+          <label htmlFor="municipalityFilter">{t("Municipality")}</label>
+          <select id="municipalityFilter" value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
             <option value="">{t("All")}</option>
             {uniqueTowns.map((town) => (
               <option key={town} value={town}>
@@ -432,7 +432,19 @@ const TripsPage = () => {
       </div>
 
       {selectedTrip && (
-        <div className={style.modal_backdrop} role="dialog" aria-modal="true" onClick={closeModal}>
+        <div
+          className={style.modal_backdrop}
+          role="button"
+          tabIndex={0}
+          aria-modal="true"
+          onClick={closeModal}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+              e.preventDefault();
+              closeModal();
+            }
+          }}
+        >
           <motion.div
             className={style.modal}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
@@ -524,16 +536,18 @@ const TripsPage = () => {
                           transition={{ duration: 0.2, ease: "easeOut" }}
                         >
                           <div className={style.modal_row}>
-                            <label>{t("Name")}</label>
+                            <label htmlFor={`product-name-${p.id}`}>{t("Name")}</label>
                             <input
+                              id={`product-name-${p.id}`}
                               value={p.name}
                               onChange={(e) => updateProduct(p.id, "name", e.target.value)}
                               placeholder={t("e.g., Whole wheat bread")}
                             />
                           </div>
                           <div className={style.modal_row}>
-                            <label>{t("Description")}</label>
+                            <label htmlFor={`product-desc-${p.id}`}>{t("Description")}</label>
                             <textarea
+                              id={`product-desc-${p.id}`}
                               value={p.description}
                               onChange={(e) => updateProduct(p.id, "description", e.target.value)}
                               placeholder={t("Brand, size, flavor, substitutes, etc.")}
@@ -541,8 +555,9 @@ const TripsPage = () => {
                           </div>
                           <div className={style.modal_row_inline}>
                             <div>
-                              <label>{t("Category")}</label>
+                              <label htmlFor={`product-cat-${p.id}`}>{t("Category")}</label>
                               <select
+                                id={`product-cat-${p.id}`}
                                 value={p.category}
                                 onChange={(e) => updateProduct(p.id, "category", e.target.value)}
                               >
@@ -552,8 +567,9 @@ const TripsPage = () => {
                               </select>
                             </div>
                             <div>
-                              <label>{t("Quantity")}</label>
+                              <label htmlFor={`product-qty-${p.id}`}>{t("Quantity")}</label>
                               <input
+                                id={`product-qty-${p.id}`}
                                 type="number"
                                 inputMode="numeric"
                                 min={1}

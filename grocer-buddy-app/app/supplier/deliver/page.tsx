@@ -249,8 +249,9 @@ const DeliverPage: React.FC = () => {
         {!formSubmitted && supplierFormData !== null && (
           <form className={style.form_grid} onSubmit={submitForm}>
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Display name")}</label>
+              <label htmlFor="displayName" className={style.form_label}>{t("Display name")}</label>
               <input
+                id="displayName"
                 className={style.form_input}
                 type="text"
                 value={session.profile?.displayName || session.firstName || ""}
@@ -260,8 +261,9 @@ const DeliverPage: React.FC = () => {
               />
             </div>
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Town")}</label>
+              <label htmlFor="selectedTown" className={style.form_label}>{t("Town")}</label>
               <select
+                id="selectedTown"
                 className={style.form_select}
                 value={supplierFormData?.TownModelId ?? ""}
                 onChange={handleTownChange}
@@ -277,8 +279,9 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Supermarket")}</label>
+              <label htmlFor="supermarket" className={style.form_label}>{t("Supermarket")}</label>
               <input
+                id="supermarket"
                 className={style.form_input}
                 type="text"
                 value={supplierFormData?.Supermarket || ""}
@@ -290,10 +293,11 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={`${style.form_field_capacity} ${style.form_field__full}`}>
-              <label className={style.form_label}>{t("Trip Capacity")}</label>
+              <label id="capacityLabel" className={style.form_label}>{t("Trip Capacity")}</label>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Small items")}:</label>
+                <label htmlFor="smallCapacity" className={style.form_label_small}>{t("Small items")}:</label>
                 <input
+                  id="smallCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.SmallCapacity}
@@ -305,11 +309,13 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "small")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Medium items")}:</label>
+                <label htmlFor="mediumCapacity" className={style.form_label_small}>{t("Medium items")}:</label>
                 <input
+                  id="mediumCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.MediumCapacity}
@@ -321,11 +327,13 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "medium")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
               <div className={style.form_field_capacity_div}>
-                <label className={style.form_label_small}>{t("Large items")}:</label>
+                <label htmlFor="largeCapacity" className={style.form_label_small}>{t("Large items")}:</label>
                 <input
+                  id="largeCapacity"
                   className={style.form_input}
                   type="number"
                   value={capacityInputs.LargeCapacity}
@@ -337,17 +345,19 @@ const DeliverPage: React.FC = () => {
                   onKeyDown={handleCapacityKeyDown}
                   onPaste={handleCapacityPaste}
                   onChange={(e) => handleTripCapacityChange(e, "large")}
+                  aria-labelledby="capacityLabel"
                 />
               </div>
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Order cutoff time")}</label>
+              <label htmlFor="cutoffTime" className={style.form_label}>{t("Order cutoff time")}</label>
               <p className={style.form_hint}>
                 {t("Set the latest time neighbors can add items to your trip.")}
               </p>
               <div className={style.datepicker_field}>
                 <DatePicker
+                  id="cutoffTime"
                   selected={supplierFormData?.TripOffsetDate ?? null}
                   onChange={handleDateSelect("TripOffsetDate")}
                   showTimeSelect
@@ -364,10 +374,11 @@ const DeliverPage: React.FC = () => {
             </div>
 
             <div className={style.form_field}>
-              <label className={style.form_label}>{t("Trip date")}</label>
+              <label htmlFor="tripDate" className={style.form_label}>{t("Trip date")}</label>
               <p className={style.form_hint}>{t("Choose when you plan to go shopping.")}</p>
               <div className={style.datepicker_field}>
                 <DatePicker
+                  id="tripDate"
                   selected={supplierFormData?.TripStartDate ?? null}
                   onChange={handleDateSelect("TripStartDate")}
                   showTimeSelect

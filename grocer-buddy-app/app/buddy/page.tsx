@@ -108,10 +108,10 @@ const BuddyTripStatus: React.FC = () => {
   return (
     <div className={Style.main_div}>
       <HeaderHomeButton />
-      <label style={{marginBottom:"2vh", width: "80%", textAlign: "center"}}>Do you want to check the status of your buddy/grocery trip?</label>
-      <label style={{marginBottom:"5vh", width: "80%", textAlign: "center"}}>
+      <p style={{ marginBottom: "2vh", width: "80%", textAlign: "center" }}>Do you want to check the status of your buddy/grocery trip?</p>
+      <p style={{ marginBottom: "5vh", width: "80%", textAlign: "center" }}>
         Enter the trip id from the email you received to check the status of your buddy trip!
-      </label>
+      </p>
 
       <form className={Style.buddy_status__controls} onSubmit={handleSubmit}>
         <input

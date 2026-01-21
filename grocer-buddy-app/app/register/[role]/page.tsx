@@ -137,50 +137,51 @@ const Register: React.FC = () => {
         </div>
 
         <div className={style.register_form__field}>
-          <label>{t("First name")}</label>
-          <input name="firstName" value={form.firstName} onChange={handleChange} className={style.register_form__input} required />
+          <label htmlFor="firstName">{t("First name")}</label>
+          <input id="firstName" name="firstName" value={form.firstName} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={style.register_form__field}>
-          <label>{t("Last name")}</label>
-          <input name="lastName" value={form.lastName} onChange={handleChange} className={style.register_form__input} required />
+          <label htmlFor="lastName">{t("Last name")}</label>
+          <input id="lastName" name="lastName" value={form.lastName} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label>{t("Email")}</label>
-          <input type="email" name="email" value={form.email} onChange={handleChange} className={style.register_form__input} required />
+          <label htmlFor="email">{t("Email")}</label>
+          <input id="email" type="email" name="email" value={form.email} onChange={handleChange} className={style.register_form__input} required />
         </div>
         <div className={`${style.register_form__field} ${style.register_form__full}`}>
-          <label>{t("Password")}</label>
-          <input type="password" name="password" value={form.password} onChange={handleChange} className={style.register_form__input} required />
+          <label htmlFor="password">{t("Password")}</label>
+          <input id="password" type="password" name="password" value={form.password} onChange={handleChange} className={style.register_form__input} required />
         </div>
 
         {isReceiver && (
           <>
             <div className={`${style.register_form__field} ${style.register_form__full}`}>
-              <label>{t("Address line 1")}</label>
-              <input name="addressLine1" value={form.addressLine1} onChange={handleChange} className={style.register_form__input} required />
+              <label htmlFor="addressLine1">{t("Address line 1")}</label>
+              <input id="addressLine1" name="addressLine1" value={form.addressLine1} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={`${style.register_form__field} ${style.register_form__full}`}>
-              <label>{t("Address line 2")}</label>
-              <input name="addressLine2" value={form.addressLine2} onChange={handleChange} className={style.register_form__input} placeholder={t("Optional")} />
+              <label htmlFor="addressLine2">{t("Address line 2")}</label>
+              <input id="addressLine2" name="addressLine2" value={form.addressLine2} onChange={handleChange} className={style.register_form__input} placeholder={t("Optional")} />
             </div>
             <div className={style.register_form__field}>
-              <label>{t("City")}</label>
-              <input name="city" value={form.city} onChange={handleChange} className={style.register_form__input} required />
+              <label htmlFor="city">{t("City")}</label>
+              <input id="city" name="city" value={form.city} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={style.register_form__field}>
-              <label>{t("Province")}</label>
-              <input name="province" value={form.province} onChange={handleChange} className={style.register_form__input} required />
+              <label htmlFor="province">{t("Province")}</label>
+              <input id="province" name="province" value={form.province} onChange={handleChange} className={style.register_form__input} required />
             </div>
             <div className={style.register_form__field}>
-              <label>{t("Postal code")}</label>
-              <input name="postalCode" value={form.postalCode} onChange={handleChange} className={style.register_form__input} required />
+              <label htmlFor="postalCode">{t("Postal code")}</label>
+              <input id="postalCode" name="postalCode" value={form.postalCode} onChange={handleChange} className={style.register_form__input} required />
             </div>
           </>
         )}
 
         <div className={`${style.register_form__checkbox} ${style.register_form__full}`}>
-          <label>
+          <label htmlFor="acceptTerms">
             <input
+              id="acceptTerms"
               type="checkbox"
               checked={acceptedTerms}
               onChange={handleTermsChange}
