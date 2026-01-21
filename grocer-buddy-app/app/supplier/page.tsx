@@ -51,24 +51,7 @@ const SupplierHome = () => {
           <AccentButton href="/supplier/trips" icon={<Route size={16} />}>
             {t("My Trips")}
             {supplierContext?.anyTripsPending && (
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: "#dc2626",
-                  color: "white",
-                  borderRadius: "50%",
-                  width: "18px",
-                  height: "18px",
-                  marginLeft: "5px",
-                  fontWeight: "bold",
-                  fontSize: "13px",
-                  lineHeight: 1,
-                }}
-              >
-                !
-              </span>
+              <span className={style.notification_badge}>!</span>
             )}
           </AccentButton>
         </div>

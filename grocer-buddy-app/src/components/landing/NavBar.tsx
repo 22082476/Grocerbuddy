@@ -24,87 +24,23 @@ const NavBar: React.FC = () => {
   };
 
   // Prevent hydration mismatch by not rendering translated text until client-side
+  // Prevent hydration mismatch by not rendering translated text until client-side
   if (!mounted) {
     return (
       <nav className="fixed w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16 items-center">
-            <Link href="/" className="flex-shrink-0 flex items-center cursor-pointer">
+            {/* Render simplified skeleton or empty structure that matches server output to avoid mismatch */}
+            <div className="flex-shrink-0 flex items-center">
+              {/* Logo and title are static, safe to render if they don't use t() inside */}
               <ShoppingBasket className="h-8 w-8 text-amber-500" />
               <span className="ml-2 text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-500 to-orange-600">
                 GrocerBuddy
               </span>
-            </Link>
-
-            {/* Desktop Menu */}
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#about" className={navLinkClassName}>
-                About
-              </a>
-              <a href="#features" className={navLinkClassName}>
-                Features
-              </a>
-              <a href="#impact" className={navLinkClassName}>
-                Impact
-              </a>
-              <button
-                onClick={() => router.push('/login')}
-                className={navLinkClassName}
-              >
-                Login
-              </button>
-              <button
-                onClick={() => router.push('/register')}
-                className="bg-[#E7A400] hover:bg-[#c68f02] text-black px-5 py-2 rounded-full font-medium transition-all shadow-lg hover:shadow-orange-500/30 transform hover:-translate-y-0.5"
-              >
-                Get Started
-              </button>
-              <LanguageSwitcher variant="light" />
             </div>
-
-            {/* Mobile menu button */}
-            <div className="md:hidden flex items-center gap-4">
-              <LanguageSwitcher variant="light" />
-              <button
-                onClick={toggleMenu}
-                className="text-gray-600 hover:text-[#E7A400] focus:outline-none"
-              >
-                {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
+            {/* Hide dynamic parts */}
           </div>
         </div>
-
-        {/* Mobile Menu */}
-        {isOpen && (
-          <div className="md:hidden absolute w-full bg-white border-b border-gray-100 shadow-xl">
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              <a href="#about" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
-                About
-              </a>
-              <a href="#features" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
-                Features
-              </a>
-              <a href="#impact" onClick={() => setIsOpen(false)} className={mobileNavLinkClassName}>
-                Impact
-              </a>
-              <div className="pt-4 flex flex-col space-y-3">
-                <button
-                  onClick={() => router.push('/requester/order')}
-                  className="w-full text-center px-4 py-2 text-gray-600 font-medium border border-gray-200 rounded-lg hover:bg-gray-50"
-                >
-                  Login
-                </button>
-                <button
-                  onClick={() => router.push('/register')}
-                  className="w-full text-center px-4 py-2 bg-amber-500 text-white font-medium rounded-lg hover:bg-amber-600 shadow-md"
-                >
-                  Get Started
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </nav>
     );
   }

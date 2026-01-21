@@ -6,35 +6,41 @@
     border-radius: 999px;
     padding: 0.65rem 1.35rem;
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 700;
     background-color: var(--main-accent-colour);
-    color: #1e3d33;
+    color: #000;
     cursor: pointer;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     text-decoration: none;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
 .accent_button:not(:disabled):hover {
-    background-color: var(--main-accent-colour);
+    background-color: var(--secondary-accent-colour);
     filter: brightness(1.08);
     transform: translateY(-1px);
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
 }
 
 .accent_button:disabled,
 .accent_button[aria-disabled="true"] {
     cursor: not-allowed;
+    background-color: var(--field-bg-colour);
+    color: var(--main-text-colour-dark-placeholder);
+    box-shadow: none;
 }
 
 .accent_button:disabled:hover,
 .accent_button[aria-disabled="true"]:hover {
-    opacity: 0.55;
+    opacity: 1;
     filter: none;
     transform: none;
 }
 
 .accent_button:focus-visible {
-    outline: 3px solid rgba(48, 108, 89, 0.45);
+    outline: 3px solid var(--main-accent-colour);
     outline-offset: 3px;
+    box-shadow: 0 0 0 3px rgba(231, 164, 0, 0.3);
 }
 
 .accent_button__icon {

@@ -25,6 +25,7 @@ export const resources = {
       "Super Buddy": "Super Buddy",
       "Helping my neighbors has never been easier!": "Helping my neighbors has never been easier!",
       "Saving CO2 daily": "Saving CO2 daily",
+      "Helping neighbors daily": "Helping neighbors daily",
 
       // Features
       "Request Groceries": "Request Groceries",
@@ -461,6 +462,7 @@ export const resources = {
       "Super Buddy": "Súper Buddy",
       "Helping my neighbors has never been easier!": "¡Ayudar a mis vecinos nunca ha sido tan fácil!",
       "Saving CO2 daily": "Ahorrando CO2 diariamente",
+      "Helping neighbors daily": "Ayudando a vecinos diariamente",
 
       // Features
       "Request Groceries": "Solicitar Comestibles",

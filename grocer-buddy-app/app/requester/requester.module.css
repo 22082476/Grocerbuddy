@@ -2,14 +2,17 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     padding: 32px 16px;
+    background-color: var(--main-bg-colour);
+    min-height: 100vh;
 }
 
 .dashboard_intro {
-    color: #4a4f52;
+    color: var(--main-text-colour-dark);
     text-align: center;
     max-width: 640px;
+    line-height: 1.5;
 }
 
 .dashboard_actions {
@@ -17,18 +20,26 @@
     max-width: 560px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
 }
 
 .dashboard_card {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    background: #ffffff;
+    gap: 16px;
+    background: var(--bg-white-colour);
     border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 12px 30px rgba(47, 58, 60, 0.08);
+    padding: 20px 24px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.dashboard_card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    border-color: rgba(231, 164, 0, 0.1);
 }
 
 .dashboard_card__text {
@@ -38,18 +49,21 @@
 }
 
 .dashboard_card__title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
+    color: var(--main-text-colour-dark);
 }
 
 .dashboard_card__subtitle {
-    font-size: 13px;
-    color: #566166;
+    font-size: 14px;
+    color: var(--main-text-colour-dark-placeholder);
+    line-height: 1.4;
 }
 
 .dashboard_logout {
     width: 100%;
     max-width: 560px;
+    margin-top: 16px;
 }
 
 .dashboard_logout button {
@@ -60,5 +74,13 @@
     .dashboard_card {
         align-items: flex-start;
         flex-direction: column;
+        gap: 16px;
     }
+
+    .dashboard_card__text {
+        width: 100%;
+    }
+
+    /* Ensure button takes full width on mobile if needed, or allow it to be auto */
+    /* .dashboard_card button { width: 100%; } */
 }

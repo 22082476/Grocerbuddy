@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { useSession } from "@/contexts/SessionContext";
 import HeaderHomeButton from "@/components/homeButton/HomeButton";
 import style from "./open-orders.module.css";
 import { buildApiUrl } from "@/config/api";
-import { useRouter } from "next/navigation";
+import useSWR, { mutate } from "swr";
 
 // Types
 type Product = {
@@ -33,60 +33,41 @@ type SupplierTrip = {
     status: string;
 };
 
+// Fetcher for SWR
+const fetcher = (url: string) => fetch(buildApiUrl(url)).then(res => {
+    if (!res.ok) throw new Error("Failed to fetch");
+    return res.json();
+});
+
 const OpenOrdersPage = () => {
     const { t } = useTranslation();
     const session = useSession();
-    const router = useRouter();
 
-    const [orders, setOrders] = useState<OpenOrder[]>([]);
-    const [trips, setTrips] = useState<SupplierTrip[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    // SWR Hooks for real-time data
+    const { data: orders, error: ordersError, isLoading: ordersLoading } = useSWR<OpenOrder[]>(
+        session.id ? "/api/Order/open" : null,
+        fetcher,
+        { refreshInterval: 5000 } // Poll every 5 seconds
+    );
+
+    const { data: trips, error: tripsError } = useSWR<SupplierTrip[]>(
+        session.id ? `/api/Trip/supplier/${session.id}` : null,
+        fetcher
+    );
+
+    const activeTrips = trips?.filter(trip => {
+        const tripDate = new Date(trip.tripStartDate);
+        return tripDate > new Date() && (trip.status === "Open" || trip.status === "Pending");
+    }) || [];
+
     const [actionLoading, setActionLoading] = useState<number | null>(null);
 
     // Modal state
     const [selectedOrder, setSelectedOrder] = useState<OpenOrder | null>(null);
     const [showModal, setShowModal] = useState(false);
 
-    useEffect(() => {
-        if (session.id) {
-            loadData();
-        }
-    }, [session.id]);
-
-    const loadData = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const [ordersRes, tripsRes] = await Promise.all([
-                fetch(buildApiUrl("/api/Order/open")),
-                fetch(buildApiUrl(`/api/Trip/supplier/${session.id}`))
-            ]);
-
-            if (!ordersRes.ok || !tripsRes.ok) {
-                throw new Error(t("Failed to load data."));
-            }
-
-            const ordersData = await ordersRes.json();
-            const tripsData = await tripsRes.json();
-
-            const activeTrips = tripsData.filter((trip: SupplierTrip) => {
-                const tripDate = new Date(trip.tripStartDate);
-                return tripDate > new Date() && (trip.status === "Open" || trip.status === "Pending");
-            });
-
-            setOrders(ordersData);
-            setTrips(activeTrips);
-        } catch (err) {
-            console.error(err);
-            setError(t("Could not load open orders."));
-        } finally {
-            setLoading(false);
-        }
-    };
-
     const handleAcceptClick = (order: OpenOrder) => {
-        const matchingTrips = trips.filter(t => t.townModelId === order.townModelId);
+        const matchingTrips = activeTrips.filter(t => t.townModelId === order.townModelId);
 
         if (matchingTrips.length === 0) {
             alert(t("You don't have any active trips for this town. Please create a trip first."));
@@ -103,6 +84,15 @@ const OpenOrdersPage = () => {
 
     const assignOrder = async (orderId: number, tripId: number) => {
         setActionLoading(orderId);
+
+        // Optimistic update: Remove the order from the local cache immediately
+        const previousOrders = orders;
+        mutate(
+            "/api/Order/open",
+            (currentOrders: OpenOrder[] | undefined) => currentOrders?.filter(o => o.orderId !== orderId),
+            false // Don't revalidate immediately
+        );
+
         try {
             const res = await fetch(buildApiUrl(`/api/Order/assign/${orderId}`), {
                 method: "POST",
@@ -112,17 +102,27 @@ const OpenOrdersPage = () => {
 
             if (!res.ok) {
                 throw new Error(t("Failed to accept order."));
+                // Revert on error
+                mutate("/api/Order/open", previousOrders, true);
+            } else {
+                // Success: Revalidate to match server state (and update trips if needed)
+                mutate("/api/Order/open");
+                mutate(`/api/Trip/supplier/${session.id}`); // Update trips to show new accepted order count if applicable
             }
 
-            setOrders(prev => prev.filter(o => o.orderId !== orderId));
             setShowModal(false);
             setSelectedOrder(null);
         } catch (err) {
             alert(t("Something went wrong. Please try again."));
+            mutate("/api/Order/open", previousOrders, true);
         } finally {
             setActionLoading(null);
         }
     };
+
+    const loading = ordersLoading;
+    const error = ordersError ? t("Could not load open orders.") : null;
+    const ordersList = orders || [];
 
     return (
         <motion.div
@@ -141,7 +141,7 @@ const OpenOrdersPage = () => {
             {loading && <div className={style.empty}>{t("Loading open orders...")}</div>}
             {error && <div className={style.error}>{error}</div>}
 
-            {!loading && orders.length === 0 && !error && (
+            {!loading && ordersList.length === 0 && !error && (
                 <div className={style.empty}>
                     <h3>{t("No open orders right now")}</h3>
                     <p>{t("Check back later!")}</p>
@@ -149,7 +149,7 @@ const OpenOrdersPage = () => {
             )}
 
             <div className={style.list}>
-                {orders.map(order => (
+                {ordersList.map(order => (
                     <motion.div key={order.orderId} className={style.card} layout>
                         <div className={style.cardHeader}>
                             <h3>{order.requesterName}</h3>
@@ -188,7 +188,7 @@ const OpenOrdersPage = () => {
                         </div>
 
                         <div className={style.tripList}>
-                            {trips.filter(t => t.townModelId === selectedOrder.townModelId).map(trip => (
+                            {activeTrips.filter(t => t.townModelId === selectedOrder.townModelId).map(trip => (
                                 <button
                                     key={trip.tripId}
                                     className={style.tripBtn}
