@@ -231,9 +231,9 @@
 }
 
 .noticeInfo {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1d4ed8;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    color: var(--main-text-colour-dark);
 }
 
 .noticeStack {

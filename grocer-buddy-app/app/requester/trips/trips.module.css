@@ -241,6 +241,95 @@
     gap: 12px;
 }
 
+.order_summary {
+    background: var(--field-bg-colour);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.order_summary_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.order_label {
+    font-weight: 700;
+    color: var(--main-text-colour-dark);
+}
+
+.order_meta {
+    font-size: 0.85rem;
+    color: var(--main-text-colour-dark-placeholder);
+}
+
+.order_status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.order_status_pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.order_status_accepted {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.order_status_declined {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.order_items {
+    display: grid;
+    gap: 8px;
+}
+
+.order_item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+}
+
+.order_item_name {
+    font-weight: 600;
+    color: var(--main-text-colour-dark);
+}
+
+.order_item_meta {
+    color: var(--main-text-colour-dark-placeholder);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.order_item_empty {
+    color: var(--main-text-colour-dark-placeholder);
+    font-size: 0.9rem;
+}
+
+.order_hint {
+    font-size: 0.85rem;
+    color: var(--main-text-colour-dark-placeholder);
+}
+
 .modal_subtitle {
     color: var(--main-text-colour-dark-placeholder);
     margin: 4px 0 0 0;

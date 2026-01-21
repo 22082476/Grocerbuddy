@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
@@ -22,12 +22,28 @@ type TripCard = {
   };
 };
 
+type RequesterOrderProduct = {
+  id: number;
+  name: string;
+  description?: string | null;
+  category: "Small" | "Medium" | "Large";
+  quantity: number;
+};
+
+type RequesterOrder = {
+  orderId: number;
+  status: "Pending" | "Accepted" | "Declined";
+  tripId?: number | null;
+  products: RequesterOrderProduct[];
+};
+
 const TripsPage = () => {
   const { t, i18n } = useTranslation();
   const session = useSession();
   const [townFilter, setTownFilter] = useState<string>("");
   const [successTripId, setSuccessTripId] = useState<number | null>(null);
   const [trips, setTrips] = useState<TripCard[]>([]);
+  const [requesterOrders, setRequesterOrders] = useState<RequesterOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
@@ -56,6 +72,19 @@ const TripsPage = () => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectedTripId]);
+
+  const loadOrders = useCallback(async () => {
+    if (!session?.id) return;
+    try {
+      const response = await fetch(buildApiUrl(`/api/Order/requester/${session.id}`));
+      if (!response.ok) {
+        throw new Error(t("Failed to load orders."));
+      }
+      const data = await response.json();
+      setRequesterOrders(data as RequesterOrder[]);
+    } catch {
+    }
+  }, [session?.id, t]);
 
   useEffect(() => {
     const load = async () => {
@@ -89,6 +118,10 @@ const TripsPage = () => {
     load();
   }, [t]);
 
+  useEffect(() => {
+    loadOrders();
+  }, [loadOrders]);
+
   const dateFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat(i18n.language || "en-GB", {
@@ -117,6 +150,13 @@ const TripsPage = () => {
   const dashboardLabel = t("Back to dashboard");
 
   const selectedTrip = selectedTripId ? trips.find((t) => t.id === selectedTripId) ?? null : null;
+  const selectedOrder = useMemo(() => {
+    if (!selectedTripId) return null;
+    const ordersForTrip = requesterOrders.filter((order) => order.tripId === selectedTripId);
+    if (ordersForTrip.length === 0) return null;
+    return ordersForTrip.sort((a, b) => b.orderId - a.orderId)[0];
+  }, [requesterOrders, selectedTripId]);
+  const isOrderLocked = selectedOrder?.status === "Accepted";
 
   const computeTotals = (list: typeof products) =>
     list.reduce(
@@ -143,6 +183,7 @@ const TripsPage = () => {
     setProducts([]);
     setFormError(null);
     setPendingOrderId(null);
+    loadOrders();
 
     const loadPending = async () => {
       try {
@@ -179,6 +220,10 @@ const TripsPage = () => {
   };
 
   const addProduct = () => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     setProducts((prev) => [
       ...prev,
       {
@@ -212,6 +257,10 @@ const TripsPage = () => {
     field: "name" | "description" | "quantity" | "category" | "expanded",
     value: string | number | boolean
   ) => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     let nextProducts: typeof products = products;
 
     setProducts((prev) => {
@@ -278,6 +327,10 @@ const TripsPage = () => {
   };
 
   const removeProduct = async (id: string) => {
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     const next = products.filter((p) => p.id !== id);
     setProducts(next);
     setFormError(validateTotals(next));
@@ -287,6 +340,10 @@ const TripsPage = () => {
 
   const submitOrder = async () => {
     if (!selectedTrip) return;
+    if (isOrderLocked) {
+      setFormError(t("This order is already accepted and cannot be edited."));
+      return;
+    }
     if (products.length === 0) {
       setFormError(t("Add at least one product."));
       return;
@@ -322,6 +379,7 @@ const TripsPage = () => {
 
       setSuccessTripId(selectedTrip.id);
       closeModal();
+      await loadOrders();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : t("Unable to send request."));
     } finally {
@@ -464,6 +522,46 @@ const TripsPage = () => {
               </button>
             </div>
 
+            {selectedOrder && (
+              <div className={style.order_summary}>
+                <div className={style.order_summary_header}>
+                  <div>
+                    <div className={style.order_label}>{t("Your order")}</div>
+                    <div className={style.order_meta}>
+                      {t("Items")}: {selectedOrder.products.length}
+                    </div>
+                  </div>
+                  <span
+                    className={`${style.order_status} ${
+                      selectedOrder.status === "Accepted"
+                        ? style.order_status_accepted
+                        : selectedOrder.status === "Declined"
+                          ? style.order_status_declined
+                          : style.order_status_pending
+                    }`}
+                  >
+                    {t(selectedOrder.status)}
+                  </span>
+                </div>
+                <div className={style.order_items}>
+                  {selectedOrder.products.map((item) => (
+                    <div key={item.id} className={style.order_item}>
+                      <span className={style.order_item_name}>{item.name}</span>
+                      <span className={style.order_item_meta}>
+                        {t(item.category)} · {t("Qty")} {item.quantity}
+                      </span>
+                    </div>
+                  ))}
+                  {selectedOrder.products.length === 0 && (
+                    <div className={style.order_item_empty}>{t("No items yet.")}</div>
+                  )}
+                </div>
+                {isOrderLocked && (
+                  <div className={style.order_hint}>{t("This order is accepted and locked.")}</div>
+                )}
+              </div>
+            )}
+
             <div className={style.modal_capacity}>
               <div className={style.modal_capacity_info}>
                 <span className={style.remaining_label}>{t("Remaining capacity")}</span>
@@ -489,10 +587,13 @@ const TripsPage = () => {
                   {t("L")} {selectedTrip.remaining.large}
                 </span>
               </div>
-              <AccentButton onClick={addProduct}>{t("Add product")}</AccentButton>
+              <AccentButton onClick={addProduct} disabled={isOrderLocked}>
+                {t("Add product")}
+              </AccentButton>
             </div>
 
-            <div className={style.modal_list}>
+            {!isOrderLocked && (
+              <div className={style.modal_list}>
               {products.map((p) => {
                 const categoryKey = p.category.toLowerCase() as "small" | "medium" | "large";
                 const remainingForItem =
@@ -586,18 +687,21 @@ const TripsPage = () => {
                 );
               })}
               {products.length === 0 && <div className={style.empty}>{t("No products yet. Add a small/medium/large item.")}</div>}
-            </div>
+              </div>
+            )}
 
             {formError && <div className={style.modal_error}>{formError}</div>}
 
-            <div className={style.modal_footer}>
-              <AccentButton onClick={submitOrder} disabled={saving}>
-                {saving ? t("Sending...") : t("Send request")}
-              </AccentButton>
-              <button className={style.modal_cancel} onClick={closeModal}>
-                {t("Cancel")}
-              </button>
-            </div>
+            {!isOrderLocked && (
+              <div className={style.modal_footer}>
+                <AccentButton onClick={submitOrder} disabled={saving}>
+                  {saving ? t("Sending...") : t("Send request")}
+                </AccentButton>
+                <button className={style.modal_cancel} onClick={closeModal}>
+                  {t("Cancel")}
+                </button>
+              </div>
+            )}
           </motion.div>
         </div>
       )}
