@@ -614,7 +614,7 @@ public class TripControllerUnitTest
 
         var town = new TownModel { TownName = "Utrecht" };
         var supplier = new User { Id = 1, FirstName = "S", LastName = "S", Email = "s@t.com", Password = "h", Role = UserRole.Supplier };
-        var requester = new User { Id = 2, FirstName = "R", LastName = "R", Email = "r@t.com", Password = "h", Role = UserRole.Requester };
+        var requester = new User { Id = 2, FirstName = "R", LastName = "R", Email = "r@t.com", Password = "h", Role = UserRole.Receiver };
         context.TownModel.Add(town);
         context.Users.AddRange(supplier, requester);
         context.SaveChanges();
