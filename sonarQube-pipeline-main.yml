@@ -41,8 +41,10 @@ stages:
         projectKey: "$(TEAMPROJECT_PREFIX)-grocerbuddy-backend"
         projectName: "GrocerBuddy Backend"
         extraProperties: |
+          sonar.projectBaseDir=GrocerBuddyApi
           sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
           sonar.exclusions=**/bin/**,**/obj/**
+
 
     - task: DotNetCoreCLI@2
       displayName: "Restore Backend"
@@ -137,8 +139,10 @@ stages:
         cliProjectName: "GrocerBuddy Frontend"
         cliSources: grocer-buddy-app
         extraProperties: |
-          sonar.javascript.lcov.reportPaths=grocer-buddy-app/coverage/lcov.info
+          sonar.projectBaseDir=grocer-buddy-app
+          sonar.javascript.lcov.reportPaths=coverage/lcov.info
           sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**
+
 
     - task: SonarQubeAnalyze@7
       displayName: "Analyze Frontend"
