@@ -42,8 +42,7 @@ stages:
         projectName: "GrocerBuddy Backend"
         extraProperties: |
           sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
-          sonar.exclusions=**/bin/**,**/obj/**
-          sonar.projectBaseDir=GrocerBuddyApi
+          sonar.exclusions=**/bin/**,**/obj/**,**/grocer-buddy-app/**
 
 
 
@@ -141,8 +140,7 @@ stages:
         cliSources: grocer-buddy-app
         extraProperties: |
           sonar.javascript.lcov.reportPaths=coverage/lcov.info
-          sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**
-          sonar.projectBaseDir=grocer-buddy-app
+          sonar.exclusions=**/node_modules/**,**/.next/**,**/coverage/**,**/GrocerBuddyApi**
 
 
     - task: SonarQubeAnalyze@7
