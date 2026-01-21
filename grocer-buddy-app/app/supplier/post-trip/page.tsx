@@ -238,7 +238,7 @@ const DeliverPage: React.FC = () => {
         transition={{ duration: 0.28, delay: 0.05 }}
       >
         <div className={style.form_card__header}>
-          <h1 className={style.form_card__title}>{t("Offer a delivery")}</h1>
+          <h1 className={style.form_card__title}>{t("Post a trip")}</h1>
           <span className={style.form_card__subtitle}>
             {t("Thanks {{name}}! Share your trip details so neighbors can send requests.", {
               name: session.firstName || t("there"),

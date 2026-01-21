@@ -65,16 +65,6 @@ const RequesterHome = () => {
           </AccentButton>
         </div>
 
-        <div className={style.dashboard_card}>
-          <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>{t("Settings")}</span>
-            <span className={style.dashboard_card__subtitle}>{t("Manage notifications, language, and privacy.")}</span>
-          </div>
-          <AccentButton href="/requester/settings" icon={<Settings size={16} />}>
-            {t("Settings")}
-          </AccentButton>
-        </div>
-
         <form className={style.dashboard_logout} action="/api/auth/logout" method="post">
           <AccentButton type="submit" fullWidth>
             {t("Logout")}

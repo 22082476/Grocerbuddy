@@ -129,6 +129,95 @@ namespace GrocerBuddyApi.Controllers
             return Ok(pendingOrders);
         }
 
+        // Get all open orders (Status == Pending and TripId == null)
+        [HttpGet("open")]
+        public async Task<IActionResult> GetOpenOrders(CancellationToken cancellationToken)
+        {
+            var openOrders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Town)
+                .Include(o => o.Products)
+                .Where(o => o.Status == OrderStatus.Pending && o.TripId == null)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.RequesterId,
+                    RequesterName = $"{o.Requester.FirstName} {o.Requester.LastName}",
+                    Location = o.Town != null ? o.Town.TownName : "Unknown",
+                    o.TownModelId,
+                    Products = o.Products.Select(p => new
+                    {
+                        p.Id,
+                        p.Name,
+                        p.Category,
+                        p.Quantity
+                    })
+                })
+                .ToListAsync(cancellationToken);
+
+            return Ok(openOrders);
+        }
+
+        public class AssignOrderRequest
+        {
+            public int TripId { get; set; }
+        }
+
+        // Assign an open order to a trip
+        [HttpPost("assign/{orderId:int}")]
+        public async Task<IActionResult> AssignOrderToTrip(int orderId, [FromBody] AssignOrderRequest request, CancellationToken cancellationToken)
+        {
+            var order = await _context.Orders
+                .Include(o => o.Requester)
+                .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
+
+            if (order == null)
+            {
+                return NotFound("Order not found.");
+            }
+
+            if (order.Status != OrderStatus.Pending || order.TripId != null)
+            {
+                return BadRequest("Order is not open for assignment.");
+            }
+
+            var trip = await _context.Trips
+                .Include(t => t.Orders)
+                .Include(t => t.Supplier) // Include Supplier for email template
+                .FirstOrDefaultAsync(t => t.TripId == request.TripId, cancellationToken);
+
+            if (trip == null)
+            {
+                return NotFound("Trip not found.");
+            }
+
+            // Optional: Verify that the trip belongs to the authenticated supplier
+            // Assuming we have the supplier's ID from the session/token context (not implemented here, relying on client trust for now/demo)
+
+            order.TripId = request.TripId;
+            order.Trip = trip;
+            order.Status = OrderStatus.Accepted; // Automatically accept when proactively picking up
+
+            if (trip.Orders == null) trip.Orders = new List<OrderModel>();
+            trip.Orders.Add(order);
+
+            // If trip was 'Open', it stays 'Open' or becomes 'Pending' depending on rules. 
+            // If the supplier picks it, it's confirmed, so no 'Pending' state needed for the trip regarding this order.
+
+            _context.Orders.Update(order);
+            await _context.SaveChangesAsync(cancellationToken);
+
+            // Send notification to Requester
+            if (_emailService != null)
+            {
+                var supplierName = trip.Supplier != null ? $"{trip.Supplier.FirstName} {trip.Supplier.LastName}".Trim() : "A buddy";
+                var (subject, html) = OrderAcceptedEmailTemplates.ForRequester(order, trip, supplierName);
+                await _emailService.SendAsync(new SendEmailRequest(order.Requester.Email, subject, html), cancellationToken);
+            }
+
+            return Ok(new { Message = "Order assigned to trip successfully." });
+        }
+
         // Accept an order for a specific trip
         [HttpPost("accept/{orderId:int}")]
         public async Task<IActionResult> PostPendingOrdersAccept(int orderId, CancellationToken cancellationToken = default)

@@ -26,14 +26,23 @@ const SupplierHome = () => {
       <h1>{t("Welcome, {{name}}!", { name: displayName })}</h1>
       <p className={style.dashboard_intro}>{t("Share your upcoming supermarket trip so neighbors can send requests.")}</p>
 
-      <div className={style.dashboard_actions}>
-          <div className={style.dashboard_card}>
-          <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>{t("Order")}</span>
-            <span className={style.dashboard_card__subtitle}>{t("Post your route and timing to start receiving orders.")}</span>
-          </div>
-          <AccentButton href="/supplier/deliver" icon={<Route size={16} />}>{t("Order")}</AccentButton>
+      <div className={style.dashboard_card}>
+        <div className={style.dashboard_card__text}>
+          <span className={style.dashboard_card__title}>{t("Post Trip")}</span>
+          <span className={style.dashboard_card__subtitle}>{t("Post your Trip and timing to start receiving orders.")}</span>
         </div>
+        <AccentButton href="/supplier/post-trip" icon={<Route size={16} />}>{t("Post Trip")}</AccentButton>
+      </div>
+
+      <div className={style.dashboard_actions}>
+        <div className={style.dashboard_card}>
+          <div className={style.dashboard_card__text}>
+            <span className={style.dashboard_card__title}>{t("Open Orders")}</span>
+            <span className={style.dashboard_card__subtitle}>{t("Browse requests from neighbors who need a buddy.")}</span>
+          </div>
+          <AccentButton href="/supplier/open-orders" icon={<Route size={16} />}>{t("Open Orders")}</AccentButton>
+        </div>
+
         <div className={style.dashboard_card}>
           <div className={style.dashboard_card__text}>
             <span className={style.dashboard_card__title}>{t("My Trips")}</span>
@@ -70,14 +79,6 @@ const SupplierHome = () => {
             <span className={style.dashboard_card__subtitle}>{t("Update your details and delivery preferences.")}</span>
           </div>
           <AccentButton href="/profile" icon={<User size={16} />}>{t("Profile")}</AccentButton>
-        </div>
-
-        <div className={style.dashboard_card}>
-          <div className={style.dashboard_card__text}>
-            <span className={style.dashboard_card__title}>{t("Settings")}</span>
-            <span className={style.dashboard_card__subtitle}>{t("Manage notifications, language, and privacy.")}</span>
-          </div>
-          <AccentButton href="/supplier/settings" icon={<Settings size={16} />}>{t("Settings")}</AccentButton>
         </div>
 
         <form className={style.dashboard_logout} action="/api/auth/logout" method="post">
