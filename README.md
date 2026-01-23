@@ -33,6 +33,7 @@ Pipeline definitions live at the repo root (frontend, backend, IaC, and quality 
 
 ## Why Kubernetes + Rancher
 We chose Kubernetes with Rancher to stay cloud-provider independent and keep tighter control over hosting costs. Rancher gives a consistent control plane across providers, while Kubernetes keeps workloads portable and avoids lock-in. Terraform IaC manages our hosting infrastructure as code instead of manual configuration, making environments repeatable and auditable.
+Environment flow: unstable (push to `main`) -> testing (git tag `0.0.0-pre`) -> prod (git tag `0.0.0`).
 
 ```mermaid
 graph TD
