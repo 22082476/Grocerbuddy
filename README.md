@@ -2,10 +2,21 @@
 
 Simple, end-to-end grocery assistant with a web app, API, and supporting infrastructure. This repository groups the app, services, and deployment assets in one place for easy development and release.
 
-## What I Own Most
+## My Contribution
 **I mainly worked on the Infrastructure as Code (IaC) and CI/CD pipelines.** Expect the strongest activity and changes under:
 - `infrastructure-as-code/`
 - `*-pipeline*.yml`
+
+## Project Techstack
+- **Frontend:** <img alt="Next.js" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg"> Next.js + <img alt="React" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg"> React 19 + <img alt="Tailwind CSS" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg"> Tailwind CSS + <img alt="CSS3" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg"> CSS
+- **Backend:** <img alt=".NET" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dotnetcore/dotnetcore-original.svg"> ASP.NET Core (.NET 9) + <img alt="C#" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg"> C#
+- **Data:** <img alt="PostgreSQL" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg"> PostgreSQL
+- **Containers:** <img alt="Docker" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg"> Docker + DockerHub
+- **Orchestration:** <img alt="Kubernetes" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg"> Kubernetes + Rancher
+- **IaC:** <img alt="Terraform" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg"> Terraform
+- **CI/CD:** <img alt="Azure" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg"> Azure Pipelines
+- **Monitoring:** <img alt="Grafana" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/grafana/grafana-original.svg"> Grafana + <img alt="Prometheus" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/prometheus/prometheus-original.svg"> Prometheus + <img alt="Loki" height="18" src="https://raw.githubusercontent.com/grafana/loki/main/docs/sources/logo.png"> Loki
+- **Testing:** <img alt="Jest" height="18" src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/jest/jest-plain.svg"> Jest, xUnit, SpecFlow, Playwright
 
 ## Repo Layout
 - `grocer-buddy-app/` - Frontend application
