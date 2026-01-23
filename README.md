@@ -2,6 +2,9 @@
 
 Simple, end-to-end grocery assistant with a web app, API, and supporting infrastructure. This repository groups the app, services, and deployment assets in one place for easy development and release.
 
+## Project Value
+GrocerBuddy is a community-driven grocery support platform that connects people who need help with groceries to local volunteers. It makes it easy to request a grocery run, help a neighbor while shopping, and build local connections while reducing the carbon footprint through shared trips.
+
 ## My Contribution
 **I mainly worked on the Infrastructure as Code (IaC) and CI/CD pipelines.** Expect the strongest activity and changes under:
 - `infrastructure-as-code/`
@@ -33,7 +36,10 @@ Pipeline definitions live at the repo root (frontend, backend, IaC, and quality 
 
 ## Why Kubernetes + Rancher
 We chose Kubernetes with Rancher to stay cloud-provider independent and keep tighter control over hosting costs. Rancher gives a consistent control plane across providers, while Kubernetes keeps workloads portable and avoids lock-in. Terraform IaC manages our hosting infrastructure as code instead of manual configuration, making environments repeatable and auditable.
-Environment flow: unstable (push to `main`) -> testing (git tag `0.0.0-pre`) -> prod (git tag `0.0.0`).
+Environment flow:
+- Unstable: push to `main`
+- Acceptance: git tag `0.0.0-pre`
+- Production: git tag `0.0.0`
 
 ```mermaid
 graph TD
