@@ -1,20 +1,42 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# GrocerBuddy
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Simple, end-to-end grocery assistant with a web app, API, and supporting infrastructure. This repository groups the app, services, and deployment assets in one place for easy development and release.
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## What I Own Most
+**I mainly worked on the Infrastructure as Code (IaC) and CI/CD pipelines.** Expect the strongest activity and changes under:
+- `infrastructure-as-code/`
+- `*-pipeline*.yml`
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## Repo Layout
+- `grocer-buddy-app/` - Frontend application
+- `GrocerBuddyApi/` - Backend API service
+- `GrocerBuddy.Specs/` - Specs and tests
+- `infrastructure-as-code/` - IaC definitions
+- `docker-compose.yml` - Local multi-service setup voor Development
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+## Pipelines
+Pipeline definitions live at the repo root (frontend, backend, IaC, and quality gates). They cover:
+- Build and publish for frontend and backend
+- IaC deployment
+- SonarQube analysis
+
+## Why Kubernetes + Rancher
+We chose Kubernetes with Rancher to stay cloud-provider independent and keep tighter control over hosting costs. Rancher gives a consistent control plane across providers, while Kubernetes keeps workloads portable and avoids lock-in. Terraform IaC manages our hosting infrastructure as code instead of manual configuration, making environments repeatable and auditable.
+
+```mermaid
+graph TD
+    subgraph IaC_Pipeline
+        A[Azure Pipeline] --> B[Terraform Scripts]
+        B --> C[Rancher Managed Kubernetes Cluster]
+    end
+
+    subgraph CI_CD_Pipeline
+        D[Azure Pipeline] --> E[Build Docker Images]
+        E --> F[Push to DockerHub]
+        F --> C
+    end
+
+    C --> G[Deploy Frontend Pods]
+    C --> H[Deploy Backend Pods]
+    C --> I[Grafana Dashboard for Monitoring]
+```
